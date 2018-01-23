@@ -35,12 +35,12 @@ e := subs([variables=seq(cat(u,j), j=1..t_num),
   body=e], (variables -> body)):
 
 # Define our system of equations
-incompressibility := diff(Phi(ts,x,z),x,x) + diff(Phi(ts,x,z),z,z) = 0:
-bottom_bc := eval(diff(Phi(ts,x,z),z),z=-h) = 0:
-KIN_BC := (DT)(Eta)(ts,x) + e*diff(Eta(ts,x),x)*diff(Phi(ts,x,z),x) -
-  diff(Phi(ts,x,z),z)=0:
-DYN_BC := -P(ts,x) + Eta(ts,x) + (DT)(Phi)(ts,x,z) +
-  e*1/2*(diff(Phi(ts,x,z),x)^2 + diff(Phi(ts,x,z),z)^2)=0:
+incompressibility := diff(Phi(t,x,z),x,x) + diff(Phi(ts,x,z),z,z) = 0:
+bottom_bc := eval(diff(Phi(t,x,z),z),z=-h) = 0:
+KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(ts,x,z),x) -
+  diff(Phi(t,x,z),z)=0:
+DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
+  e*1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
