@@ -31,44 +31,50 @@ ts := seq(t[j],j=1..t_num):
 alias(epsilon=e): # replace e with epsilon
 
 # Define constant parameters
-e := subs([variables=seq(cat(u,j), j=1..t_num),
-  body=e], (variables -> body)):
+#e := subs([variables=seq(cat(u,j), j=1..t_num),
+#  body=e], (variables -> body)):
 
 # Define our system of equations
 incompressibility := diff(Phi(t,x,z),x,x) + diff(Phi(ts,x,z),z,z) = 0:
 bottom_bc := eval(diff(Phi(t,x,z),z),z=-h) = 0:
-KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(ts,x,z),x) -
+KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   e*1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
+
+# Define Phi and Eta in a perturbation series
+Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
+Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
+
+# Define t-dependence of t[j]
+Phi(t,x,z) := eval(Phi(t,x,z), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
+Eta(t,x) := eval(Eta(t,x), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
+
+# Substitute perturbation into BCs, and re-substitue t[j] back in
+KIN_BC := eval(KIN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
+DYN_BC := eval(DYN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
+
+#unassign(seq('t['j']',j=1..t_num)):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
 DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 
 # Evaluate at surface
-KIN_BC := eval(KIN_BC, z=e*Eta(ts,x)):
-DYN_BC := eval(DYN_BC, z=e*Eta(ts,x)):
+KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
+DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
 
-# Expand derivatives in slow time scales
-KIN_BC := subs(DT=sum('e^(i-1)*D[i]', 'i'=1..t_num), KIN_BC):
-DYN_BC := subs(DT=sum('e^(i-1)*D[i]', 'i'=1..t_num), DYN_BC):
-
-# Change equations to Inert Diff form
+## Change equations to Inert Diff form
 KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
-
-# Define Phi and Eta in a perturbation series
-Phi := sum('phi[i]*e^i', 'i'=0..e_order):
-Eta := sum('eta[i]*e^i', 'i'=0..e_order):
 
 # Change equations to diff form
 KIN_BC := convert(KIN_BC, diff):
 DYN_BC := convert(DYN_BC, diff):
 
-# Evaluate derivatives
-KIN_BC := value(KIN_BC);
-DYN_BC := value(DYN_BC):
+## Change equations to Inert Diff form
+KIN_BC := convert(KIN_BC, Diff):
+DYN_BC := convert(DYN_BC, Diff):
 
 # Substitute perturbation expansion of y and time-scale expansion into
 # ODE; remove terms above order $e_order$
