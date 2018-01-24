@@ -25,7 +25,7 @@ debugging := true: # if true, turn debugging output on
 with(DEtools):
 
 # Define group of time scales
-ts := seq(t[j],j=1..t_num):
+ts := seq(t[j](t),j=1..t_num):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
@@ -46,15 +46,19 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
 Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
 Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
 
+# # Define t-dependence of t[j]
+# Phi(t,x,z) := eval(Phi(t,x,z), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
+# Eta(t,x) := eval(Eta(t,x), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
+#
+# # Substitute perturbation into BCs, and re-substitue t[j] back in
+# KIN_BC := eval(KIN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
+# DYN_BC := eval(DYN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
+#
+# unassign(seq('t['j']',j=1..t_num)):
+
 # Define t-dependence of t[j]
-Phi(t,x,z) := eval(Phi(t,x,z), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
-Eta(t,x) := eval(Eta(t,x), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
-
-# Substitute perturbation into BCs, and re-substitue t[j] back in
-KIN_BC := eval(KIN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
-DYN_BC := eval(DYN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
-
-#unassign(seq('t['j']',j=1..t_num)):
+KIN_BC := simplify(KIN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
+DYN_BC := simplify(DYN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
@@ -68,16 +72,7 @@ DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
 KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
-# Change equations to diff form
-KIN_BC := convert(KIN_BC, diff):
-DYN_BC := convert(DYN_BC, diff):
-
-## Change equations to Inert Diff form
-KIN_BC := convert(KIN_BC, Diff):
-DYN_BC := convert(DYN_BC, Diff):
-
-# Substitute perturbation expansion of y and time-scale expansion into
-# ODE; remove terms above order $e_order$
+# Collect terms order-by-order; remove terms above order $e_order$
 KIN_BC := simplify(collect(KIN_BC,e), {e^(e_order+1)=0}):
 DYN_BC := simplify(collect(DYN_BC,e), {e^(e_order+1)=0}):
 
