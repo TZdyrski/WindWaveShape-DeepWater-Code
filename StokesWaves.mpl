@@ -7,6 +7,15 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2017
 
+# restart:
+# with(PDEtools):
+# ts := t[1]:
+# 
+# PDE := diff(phi[0](ts,x,z),x,x) + diff(phi[0](ts,x,z),z,z) = 0:
+# BCs := D[3](phi[0])(ts,x,-1) = 0: #, D[1,1](phi[0])(ts,x,0) + D[3](phi[0])(ts,x,0) = 0:
+# pdsolve({PDE, BCs}, HINT=f(z)*g(ts,x));
+# quit
+
 # Clear environment
 restart:
 
@@ -25,6 +34,7 @@ debugging := true: # if true, turn debugging output on
 P(t,x) := 0:
 
 # Load Modules
+with(DEtools):
 with(PDEtools):
 
 # Define group of time scales
@@ -39,7 +49,7 @@ alias(epsilon=e): # replace e with epsilon
 
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
-BOT_BC := diff(Phi(t,x,z),z) = 0:
+BOT_BC := limit(diff(Phi(t,x,z),z),z=-infinity) = 0:
 KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
@@ -73,7 +83,7 @@ DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 
 ## Change equations to Inert Diff form
 INCOMP := convert(INCOMP , Diff):
-BOT_BC := eval(diff(Phi(t,x,z),z),z=-h) = 0:
+BOT_BC := convert(BOT_BC, Diff):
 KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
@@ -91,24 +101,31 @@ for i from 0 to e_order do
 
 #  odes[i] := {incomp[i], bot_bc[i], kin_bc[i], dyn_bc[i]}:
   odes[i] := incomp[i]:
-  BCs[i] := {bot_bc[i], kin_bc[i], dyn_bc[i]}:
+  BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-unassign('j'):
-odes[0] := simplify(odes[0], {
-  phi[0](ts,x,z) = E^(-z)*A(tsLess)*sin(x-seq(c[i]*t[i],i=1..t_num)),
-  eta[0](ts,x) = B(tsLess)*cos(x-seq(c[i]*t[i],i=1..t_num))
+# Insert eigenfunction decomposition
+unassign('i'):
+odes[0] := eval(odes[0], {
+  phi[0] =
+    unapply(exp(z)*A(tsLess)*sin(x-sum(c[i]*t[i],i=1..t_num)), ts,x,z),
+  eta[0] = 
+    unapply(B(tsLess)*cos(x-sum(c[i]*t[i],i=1..t_num)),ts,x)
 }):
 BCs[0] := eval(BCs[0], {
-  phi[0](ts,x,z) = E^(-z)*A(tsLess)*sin(x-seq(c[i]*t[i],i=1..t_num)),
-  eta[j](ts,x) = B(tsLess)*cos(x-seq(c[i]*t[i],i=1..t_num))
+  phi[0] =
+    unapply(exp(z)*A(tsLess)*sin(x-sum(c[i]*t[i],i=1..t_num)), ts,x,z),
+  eta[0] = 
+    unapply(B(tsLess)*cos(x-sum(c[i]*t[i],i=1..t_num)),ts,x)
 }):
 
-print(odes[0], BCs[0]);
+# Create assumptions
+assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
+  cos(x-t[1]*c[1]) <> 0, sin(x-t[1]*c[1]) <> 0:
 
 unassign('i'):
-pdsolve({odes[0], bot_bc[0]}, {A(tsLess), B(tsLess),
-  seq(c[i],i=1..t_num)});
+solve({op(value({odes[0], BCs[0]})), assumptions}, {A(tsLess),
+  B(tsLess), seq(c[i],i=1..t_num)});
 quit:
 
 # Solve leading order equation separately (since there is no
@@ -117,21 +134,8 @@ unassign('i','j'):
 phi[0] := (ts,x,z) -> cosh(z+h)/sinh(h)*A(tsLess)*sin(x-sum(c[i]*t[i], i=1..t_num)):
 eta[0] := (ts,x) -> A(tsLess)*sin(x-sum(c[j]*t[j], j=1..t_num)):
 
- 
-#sols[0] := pdsolve(odes[0], BCs[0], {eta[0](ts,x), phi[0](ts,x,z)});
-value(BCs[0]);
 unassign('j'):
 sols[0] := pdsolve(value(BCs[0]), {A(tsLess), seq(c[j],j=1..t_num)});
-  
-
-quit:
-# Change form to mag-angle
-tsLess := seq(t[i], i=2..t_num):
-sols[0] := y[0] = A(tsLess)*sin(t[1] + B(tsLess)):
-if debugging then
-  print("Order 0"):
-  print(sols[0]):
-end if:
 
 # Verify this is a solution
 if(pdetest(sols[0], ode[0]) <> 0) then
@@ -141,9 +145,6 @@ end if:
 
 # Assign results to y[0]
 assign(sols[0]):
-
-# Create assumptions
-assumptions := A(tsLess) <> 0:
 
 quit:
 total_compat := {}:
