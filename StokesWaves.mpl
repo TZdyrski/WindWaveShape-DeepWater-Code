@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 1: # highest order in epsilon to keep (leading order is
+e_order := 0: # highest order in epsilon to keep (leading order is
               # e_order 0)
 t_num := e_order+1: # number of time scales to implement
 display_functional_form := false: # if true, display functional form of
@@ -21,22 +21,25 @@ display_functional_form := false: # if true, display functional form of
   # solution. Thus, it is better to set this to 'false'.
 debugging := true: # if true, turn debugging output on
 
+# Define form of pressure forcing
+P(t,x) := 0:
+
 # Load Modules
-with(DEtools):
+with(PDEtools):
 
 # Define group of time scales
 ts := seq(t[j](t),j=1..t_num):
+tsLess := seq(t[j](t),j=2..t_num):
+
+# Hide t-dependence of t[i]'s in output
+#declare(ts, quiet):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
 
-# Define constant parameters
-#e := subs([variables=seq(cat(u,j), j=1..t_num),
-#  body=e], (variables -> body)):
-
 # Define our system of equations
-incompressibility := diff(Phi(t,x,z),x,x) + diff(Phi(ts,x,z),z,z) = 0:
-bottom_bc := eval(diff(Phi(t,x,z),z),z=-h) = 0:
+INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
+BOT_BC := diff(Phi(t,x,z),z) = 0:
 KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
@@ -46,29 +49,31 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
 Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
 Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
 
-# # Define t-dependence of t[j]
-# Phi(t,x,z) := eval(Phi(t,x,z), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
-# Eta(t,x) := eval(Eta(t,x), {seq(t[j] = e^(j-1)*t,j=1..t_num)}):
-#
-# # Substitute perturbation into BCs, and re-substitue t[j] back in
-# KIN_BC := eval(KIN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
-# DYN_BC := eval(DYN_BC, {seq(e^(j-1)*t = t[j] ,j=1..t_num)}):
-#
-# unassign(seq('t['j']',j=1..t_num)):
-
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
 DYN_BC := simplify(DYN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
+
+# Undefine t-dependence (so t[j] are just variables, not functions of
+# t); this makes solving the systems easier
+ts := seq(t[j],j=1..t_num):
+tsLess := seq(t[j],j=2..t_num):
+unassign(i):
+KIN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, KIN_BC):
+DYN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, DYN_BC):
+Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
+Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
 DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 
 # Evaluate at surface
-KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
-DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
+#KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
+#DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
 
 ## Change equations to Inert Diff form
+INCOMP := convert(INCOMP , Diff):
+BOT_BC := eval(diff(Phi(t,x,z),z),z=-h) = 0:
 KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
@@ -79,22 +84,47 @@ DYN_BC := simplify(collect(DYN_BC,e), {e^(e_order+1)=0}):
 # Collect terms order-by-order
 unassign('i'):
 for i from 0 to e_order do
+  incomp[i] := coeff(lhs(INCOMP), e, i) = 0:
+  bot_bc[i] := coeff(lhs(BOT_BC), e, i) = 0:
   kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
   dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
 
-  print(kin_bc[i]):
-  print(dyn_bc[i]):
-  print():
+#  odes[i] := {incomp[i], bot_bc[i], kin_bc[i], dyn_bc[i]}:
+  odes[i] := incomp[i]:
+  BCs[i] := {bot_bc[i], kin_bc[i], dyn_bc[i]}:
 end do:
 
+unassign('j'):
+odes[0] := simplify(odes[0], {
+  phi[0](ts,x,z) = E^(-z)*A(tsLess)*sin(x-seq(c[i]*t[i],i=1..t_num)),
+  eta[0](ts,x) = B(tsLess)*cos(x-seq(c[i]*t[i],i=1..t_num))
+}):
+BCs[0] := eval(BCs[0], {
+  phi[0](ts,x,z) = E^(-z)*A(tsLess)*sin(x-seq(c[i]*t[i],i=1..t_num)),
+  eta[j](ts,x) = B(tsLess)*cos(x-seq(c[i]*t[i],i=1..t_num))
+}):
+
+print(odes[0], BCs[0]);
+
+unassign('i'):
+pdsolve({odes[0], bot_bc[0]}, {A(tsLess), B(tsLess),
+  seq(c[i],i=1..t_num)});
 quit:
 
 # Solve leading order equation separately (since there is no
 # compatibility condition
-ode[0] := convert(ode[0](ts), diff):
-# Solve for y[i]
-sols[0] := dsolve(ode[0], y[0]):
+unassign('i','j'):
+phi[0] := (ts,x,z) -> cosh(z+h)/sinh(h)*A(tsLess)*sin(x-sum(c[i]*t[i], i=1..t_num)):
+eta[0] := (ts,x) -> A(tsLess)*sin(x-sum(c[j]*t[j], j=1..t_num)):
 
+ 
+#sols[0] := pdsolve(odes[0], BCs[0], {eta[0](ts,x), phi[0](ts,x,z)});
+value(BCs[0]);
+unassign('j'):
+sols[0] := pdsolve(value(BCs[0]), {A(tsLess), seq(c[j],j=1..t_num)});
+  
+
+quit:
 # Change form to mag-angle
 tsLess := seq(t[i], i=2..t_num):
 sols[0] := y[0] = A(tsLess)*sin(t[1] + B(tsLess)):
@@ -115,6 +145,7 @@ assign(sols[0]):
 # Create assumptions
 assumptions := A(tsLess) <> 0:
 
+quit:
 total_compat := {}:
 unassign('i'):
 ## Start Loop
