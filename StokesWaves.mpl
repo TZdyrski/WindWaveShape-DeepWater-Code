@@ -7,15 +7,6 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2017
 
-# restart:
-# with(PDEtools):
-# ts := t[1]:
-# 
-# PDE := diff(phi[0](ts,x,z),x,x) + diff(phi[0](ts,x,z),z,z) = 0:
-# BCs := D[3](phi[0])(ts,x,-1) = 0: #, D[1,1](phi[0])(ts,x,0) + D[3](phi[0])(ts,x,0) = 0:
-# pdsolve({PDE, BCs}, HINT=f(z)*g(ts,x));
-# quit
-
 # Clear environment
 restart:
 
@@ -26,7 +17,7 @@ t_num := e_order+1: # number of time scales to implement
 display_functional_form := false: # if true, display functional form of
   # coefficients; otherwise, just display names
   # Note: It has trouble calculating the solutions eta[i] here because
-  # it doesn't recognize integration variables shouldn't affect the ODE
+  # it doesn't recognize integration variables shouldn't affect the PDE
   # solution. Thus, it is better to set this to 'false'.
 debugging := true: # if true, turn debugging output on
 
@@ -34,15 +25,9 @@ debugging := true: # if true, turn debugging output on
 P(t,x) := 0:
 
 # Load Modules
-with(DEtools):
-with(PDEtools):
 
 # Define group of time scales
 ts := seq(t[j](t),j=1..t_num):
-tsLess := seq(t[j](t),j=2..t_num):
-
-# Hide t-dependence of t[i]'s in output
-#declare(ts, quiet):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
@@ -56,8 +41,8 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   e*1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
-Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
-Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
+Phi := (t,x,z) -> sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
+Eta := (t,x) -> sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
@@ -70,16 +55,14 @@ tsLess := seq(t[j],j=2..t_num):
 unassign(i):
 KIN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, KIN_BC):
 DYN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, DYN_BC):
-Phi(t,x,z) := sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
-Eta(t,x) := sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
 DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 
 # Evaluate at surface
-#KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
-#DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
+KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
+DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
 
 ## Change equations to Inert Diff form
 INCOMP := convert(INCOMP , Diff):
@@ -99,14 +82,13 @@ for i from 0 to e_order do
   kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
   dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
 
-#  odes[i] := {incomp[i], bot_bc[i], kin_bc[i], dyn_bc[i]}:
-  odes[i] := incomp[i]:
+  pdes[i] := incomp[i]:
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-# Insert eigenfunction decomposition
+# Insert orthogonal decomposition
 unassign('i'):
-odes[0] := eval(odes[0], {
+pdes[0] := eval(pdes[0], {
   phi[0] =
     unapply(exp(z)*A(tsLess)*sin(x-sum(c[i]*t[i],i=1..t_num)), ts,x,z),
   eta[0] = 
@@ -123,19 +105,11 @@ BCs[0] := eval(BCs[0], {
 assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
   cos(x-t[1]*c[1]) <> 0, sin(x-t[1]*c[1]) <> 0:
 
+# Solve PDE with BCs
 unassign('i'):
-solve({op(value({odes[0], BCs[0]})), assumptions}, {A(tsLess),
+solve({op(value({pdes[0], BCs[0]})), assumptions}, {A(tsLess),
   B(tsLess), seq(c[i],i=1..t_num)});
 quit:
-
-# Solve leading order equation separately (since there is no
-# compatibility condition
-unassign('i','j'):
-phi[0] := (ts,x,z) -> cosh(z+h)/sinh(h)*A(tsLess)*sin(x-sum(c[i]*t[i], i=1..t_num)):
-eta[0] := (ts,x) -> A(tsLess)*sin(x-sum(c[j]*t[j], j=1..t_num)):
-
-unassign('j'):
-sols[0] := pdsolve(value(BCs[0]), {A(tsLess), seq(c[j],j=1..t_num)});
 
 # Verify this is a solution
 if(pdetest(sols[0], ode[0]) <> 0) then
@@ -143,17 +117,17 @@ if(pdetest(sols[0], ode[0]) <> 0) then
   quit:
 end if:
 
-# Assign results to y[0]
+# Assign results to functions
 assign(sols[0]):
 
 quit:
 total_compat := {}:
+
 unassign('i'):
 ## Start Loop
 for i from 1 to e_order do
   if debugging then
     print("########################################################################"):
-  #  print(y[0] + e*y[1] + e^2*y[2]):
     print(cat("Order ",i)):
   end if:
  
@@ -215,7 +189,7 @@ for i from 1 to e_order do
   # Apply compatibility conditions
   ode[i] := simplify(lhs(ode[i]), compatibility[i]) = 0:
 
-  # Solve ODE
+  # Solve PDE
   print({ode[i], assumptions}, eta[i](ts)):
   sols[i] := dsolve({ode[i], assumptions}, eta[i](ts)):
 
@@ -242,7 +216,7 @@ for i from 1 to e_order do
   # Solve equations to remove homogeneous solutions
   solve(leading_coeffs, [_F1(tsLess),_F2(tsLess)]):
   assign(%):
-  # Note: if ODE is expressed in terms of integrals, this will fail.
+  # Note: if PDE is expressed in terms of integrals, this will fail.
   # Maple seems unable to realize variables of integration should not be
   # considered in coeff().
 
