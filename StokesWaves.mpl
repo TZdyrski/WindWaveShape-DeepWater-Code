@@ -19,7 +19,7 @@ display_functional_form := false: # if true, display functional form of
   # Note: It has trouble calculating the solutions eta[i] here because
   # it doesn't recognize integration variables shouldn't affect the PDE
   # solution. Thus, it is better to set this to 'false'.
-debugging := true: # if true, turn debugging output on
+debugging := false: # if true, turn debugging output on
 inf_lim := true: # if true, set bottom boundary condition at -infinity;
   # otherwise, use finite depth
 
@@ -121,7 +121,7 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
 
 # Solve PDE with BCs
 sols[0] := solve({comb_bc[0], assumptions}, {A(tsLess),
-  seq(c[i],i=1..t_num)});
+  seq(c[i],i=1..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
