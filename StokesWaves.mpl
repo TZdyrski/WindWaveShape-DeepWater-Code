@@ -115,13 +115,12 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
   x-add(t[i]*c[i],i=1..t_num) <> 0, x-add(t[i]*c[i],i=1..t_num) <> Pi/2:
 
 # Solve PDE with BCs
-unassign('i'):
-solve({op(value({pdes[0], BCs[0]})), assumptions}, {A(tsLess),
+sols[0] := solve({op(value({pdes[0], BCs[0]})), assumptions}, {A(tsLess),
   B(tsLess), seq(c[i],i=1..t_num)});
 quit:
 
 # Verify this is a solution
-if(pdetest(sols[0], ode[0]) <> 0) then
+if(pdetest(sols[0], pde[0]) <> 0) then
   error "False solution at 0th order":
   quit:
 end if:
