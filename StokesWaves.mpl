@@ -68,7 +68,7 @@ DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
 DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
 
-## Change equations to Inert Diff form
+# Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
 BOT_BC := convert(BOT_BC, Diff):
 KIN_BC := convert(KIN_BC, Diff):
@@ -94,18 +94,24 @@ for i from 0 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
+# Eliminate eta[0] from dyn_bc
+isolate(dyn_bc[0], eta[0](ts,x)):
+# Substitute eta[0] into kin_bc
+eta_sol[0] := eta[0] = unapply(rhs(%), ts,x):
+eval(kin_bc[0], %):
+# Change to Diff form
+comb_bc[0] := convert(%, Diff):
+
 # Create orthogonal basis
 unassign('i'):
 phi_ansatz[0] := unapply(
   exp(z)*A(tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
-eta_ansatz[0] := unapply(
-  B(tsLess)*cos(x-add(c[i]*t[i],i=1..t_num)), ts, x):
 
 # Substitute orthogonal basis
-pde[0] := eval(pde[0], {phi[0] = phi_ansatz[0], eta[0] =
-  eta_ansatz[0]}):
-BCs[0] := eval(BCs[0], {phi[0] = phi_ansatz[0], eta[0] =
-  eta_ansatz[0]}):
+comb_bc[0] := eval(comb_bc[0], {phi[0] = phi_ansatz[0]}):
+
+# Evaluate derivatives
+comb_bc[0] := value(comb_bc[0]):
 
 # Create assumptions
 unassign('i'):
@@ -114,8 +120,8 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
    theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
-sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, [B(tsLess),
-  A(tsLess), seq(c[i],i=1..t_num)]):
+sols[0] := solve({comb_bc[0], assumptions}, {A(tsLess),
+  seq(c[i],i=1..t_num)});
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
@@ -123,15 +129,15 @@ sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, [B(tsLess),
 sols[0] := sols[0][1]:
 
 # Verify this is a solution
-if(pdetest(sols[0], pde[0]) <> 0) then
+if(pdetest(sols[0], comb_bc[0]) <> 0) then
   error "False solution at 0th order":
   quit:
 end if:
 
 # Assign results to functions
 assign(sols[0]):
-eta[0] := unapply(eta_ansatz[0](ts,x), ts, x):
 phi[0] := unapply(phi_ansatz[0](ts,x,z), ts, x, z):
+eta[0] := unapply(rhs(eta_sol[0](ts,x)), ts, x):
 
 total_compat := {}:
 
