@@ -113,8 +113,8 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
   x-add(t[i]*c[i],i=1..t_num) <> 0, x-add(t[i]*c[i],i=1..t_num) <> Pi/2:
 
 # Solve PDE with BCs
-sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, {A(tsLess),
-  B(tsLess), seq(c[i],i=1..t_num)}):
+sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, [B(tsLess),
+  A(tsLess), seq(c[i],i=1..t_num)]):
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
