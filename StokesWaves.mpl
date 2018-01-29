@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 0: # highest order in epsilon to keep (leading order is
+e_order := 1: # highest order in epsilon to keep (leading order is
               # e_order 0)
 t_num := e_order+1: # number of time scales to implement
 display_functional_form := false: # if true, display functional form of
@@ -25,8 +25,6 @@ inf_lim := true: # if true, set bottom boundary condition at -infinity;
 
 # Define form of pressure forcing
 P(t,x) := 0:
-
-# Load Modules
 
 # Define group of time scales
 ts := seq(t[j](t),j=1..t_num):
