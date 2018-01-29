@@ -86,20 +86,18 @@ for i from 0 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-# Insert orthogonal decomposition
+# Create orthogonal basis
 unassign('i'):
-pdes[0] := eval(pdes[0], {
-  phi[0] =
-    unapply(exp(z)*A(tsLess)*sin(x-sum(c[i]*t[i],i=1..t_num)), ts,x,z),
-  eta[0] = 
-    unapply(B(tsLess)*cos(x-sum(c[i]*t[i],i=1..t_num)),ts,x)
-}):
-BCs[0] := eval(BCs[0], {
-  phi[0] =
-    unapply(exp(z)*A(tsLess)*sin(x-sum(c[i]*t[i],i=1..t_num)), ts,x,z),
-  eta[0] = 
-    unapply(B(tsLess)*cos(x-sum(c[i]*t[i],i=1..t_num)),ts,x)
-}):
+phi_ansatz[0] := unapply(
+  exp(z)*A(tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
+eta_ansatz[0] := unapply(
+  B(tsLess)*cos(x-add(c[i]*t[i],i=1..t_num)), ts, x):
+
+# Substitute orthogonal basis
+pdes[0] := eval(pdes[0], {phi[0] = phi_ansatz[0], eta[0] =
+  eta_ansatz[0]}):
+BCs[0] := eval(BCs[0], {phi[0] = phi_ansatz[0], eta[0] =
+  eta_ansatz[0]}):
 
 # Create assumptions
 assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
