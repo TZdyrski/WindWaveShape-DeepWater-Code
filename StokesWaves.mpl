@@ -109,8 +109,9 @@ BCs[0] := eval(BCs[0], {phi[0] = phi_ansatz[0], eta[0] =
 
 # Create assumptions
 unassign('i'):
+theta := x-add(t[i]*c[i],i=1..t_num):
 assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
-  x-add(t[i]*c[i],i=1..t_num) <> 0, x-add(t[i]*c[i],i=1..t_num) <> Pi/2:
+   theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
 sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, [B(tsLess),
@@ -132,7 +133,6 @@ assign(sols[0]):
 eta[0] := unapply(eta_ansatz[0](ts,x), ts, x):
 phi[0] := unapply(phi_ansatz[0](ts,x,z), ts, x, z):
 
-quit:
 total_compat := {}:
 
 unassign('i'):
@@ -143,25 +143,29 @@ for i from 1 to e_order do
     print(cat("Order ",i)):
   end if:
  
-  # Convert D to diff so that we can combine functional dependencies
-  ode[i] := convert(ode[i](ts), diff):
-
   # Replace t[1]+B(tsLess) with theta so we can manipulate it
-  ode[i] := subs(t[1]+B(tsLess)=theta,ode[i]):
+  pde[i] := subs(theta=Theta,pde[i]):
+  BCs[i] := subs(theta=Theta,BCs[i]):
 
   # Combine and simplify
-  combine(ode[i], 'trig'):
+  combine(pde[i], 'trig'):
+  combine(BCs[i], 'trig'):
 
   # Gather terms
-  ode[i] := collect(%, [sin(theta),cos(theta)]):
+  pde[i] := collect(%, [sin(theta),cos(theta)]):
+  BCs[i] := collect(%%, [sin(theta),cos(theta)]):
 
   # Undo replacement
-  ode[i] := subs(theta = t[1]+B(tsLess),ode[i]):
+  pde[i] := subs(Theta=theta,pde[i]):
+  BCs[i] := subs(Theta=theta,BCs[i]):
+
+
+  quit:
 
   # Determine compatibility conditions to remove resonant terms
   compatibility[i] := [
-    coeff(lhs(ode[i]), cos(t[1] + B(tsLess))) = 0,
-    coeff(lhs(ode[i]), sin(t[1] + B(tsLess))) = 0]:
+    coeff(lhs(pde[i]), cos(t[1] + B(tsLess))) = 0,
+    coeff(lhs(pde[i]), sin(t[1] + B(tsLess))) = 0]:
 
   # For each current compatibility condition at this order...
   for j from 1 to numelems(compatibility[i]) do
@@ -199,11 +203,11 @@ for i from 1 to e_order do
   end if:
 
   # Apply compatibility conditions
-  ode[i] := simplify(lhs(ode[i]), compatibility[i]) = 0:
+  pde[i] := simplify(lhs(pde[i]), compatibility[i]) = 0:
 
   # Solve PDE
-  print({ode[i], assumptions}, eta[i](ts)):
-  sols[i] := dsolve({ode[i], assumptions}, eta[i](ts)):
+  print({pde[i], assumptions}, eta[i](ts)):
+  sols[i] := dsolve({pde[i], assumptions}, eta[i](ts)):
 
   ## Remove part proportional to homogeneous solutions (they're
   ## contained in the leading order solution
@@ -233,7 +237,7 @@ for i from 1 to e_order do
   # considered in coeff().
 
   # Verify this is a solution
-  if(pdetest(sols[i], ode[i]) <> 0) then
+  if(pdetest(sols[i], pde[i]) <> 0) then
     error cat("False solution at ",i,"th order"):
     quit:
   end if:
