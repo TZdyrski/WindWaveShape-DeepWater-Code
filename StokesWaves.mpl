@@ -92,7 +92,7 @@ for i from 0 to e_order do
     bot_bc[i] := limit(bot_bc[i], z=-infinity):
   end if:
 
-  pdes[i] := incomp[i]:
+  pde[i] := incomp[i]:
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
@@ -104,7 +104,7 @@ eta_ansatz[0] := unapply(
   B(tsLess)*cos(x-add(c[i]*t[i],i=1..t_num)), ts, x):
 
 # Substitute orthogonal basis
-pdes[0] := eval(pdes[0], {phi[0] = phi_ansatz[0], eta[0] =
+pde[0] := eval(pde[0], {phi[0] = phi_ansatz[0], eta[0] =
   eta_ansatz[0]}):
 BCs[0] := eval(BCs[0], {phi[0] = phi_ansatz[0], eta[0] =
   eta_ansatz[0]}):
@@ -115,9 +115,9 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
   x-add(t[i]*c[i],i=1..t_num) <> 0, x-add(t[i]*c[i],i=1..t_num) <> Pi/2:
 
 # Solve PDE with BCs
-sols[0] := solve({op(value({pdes[0], BCs[0]})), assumptions}, {A(tsLess),
-  B(tsLess), seq(c[i],i=1..t_num)});
-quit:
+sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, {A(tsLess),
+  B(tsLess), seq(c[i],i=1..t_num)}):
+
 
 # Verify this is a solution
 if(pdetest(sols[0], pde[0]) <> 0) then
