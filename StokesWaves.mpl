@@ -105,7 +105,7 @@ comb_bc[1] := convert(%, Diff):
 # Create orthogonal basis
 unassign('i'):
 phi_ansatz[1] := unapply(
-  exp(z)*A(tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
+  exp(z)*A[1,1](tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
 
 # Substitute orthogonal basis
 comb_bc[1] := eval(comb_bc[1], {phi[1] = phi_ansatz[1]}):
@@ -116,11 +116,11 @@ comb_bc[1] := value(comb_bc[1]):
 # Create assumptions
 unassign('i'):
 theta := x-add(t[i]*c[i],i=1..t_num):
-assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
+assumptions := A[1,1](tsLess) <> 0, B(tsLess) <> 0,
    theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
-sols[1] := solve({comb_bc[1], assumptions}, {A(tsLess),
+sols[1] := solve({comb_bc[1], assumptions}, {A[1,1](tsLess),
   seq(c[i],i=1..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
@@ -160,7 +160,8 @@ for n from 2 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   phi_ansatz[n] := unapply(
-    sum(exp(j*z)*A(tsLess)*sin(j*(x-add(c[i]*t[i],i=1..t_num))),j=1..n+1), ts, x, z):
+    sum(exp(j*z)*A[n,j](tsLess)*sin(j*(x-add(c[i]*t[i],i=1..t_num))),
+    j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
   comb_bc[n] := eval(comb_bc[n], {phi[n] = phi_ansatz[n]}):
@@ -175,8 +176,10 @@ for n from 2 to e_order do
      theta <> 0, theta <> Pi/2:
 
   # Solve PDE with BCs
-  sols[n] := solve({comb_bc[n], assumptions}, {A(tsLess),
-    seq(c[i],i=1..t_num)});
+  sols[n] := solve({comb_bc[n], assumptions},
+    {seq(A[n,j](tsLess),j=1..n), seq(c[i],i=n..t_num)}):
+
+quit:
 
   # Select solution traveling in +x direction (c[1] > 0)
   # NOTE: this method is dangerous; it would be much better to restrict to
