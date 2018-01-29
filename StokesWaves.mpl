@@ -118,6 +118,10 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
 sols[0] := solve({op(value({pde[0], BCs[0]})), assumptions}, {A(tsLess),
   B(tsLess), seq(c[i],i=1..t_num)}):
 
+# Select solution traveling in +x direction (c[1] > 0)
+# NOTE: this method is dangerous; it would be much better to restrict to
+# subsets with c[1] > 0
+sols[0] := sols[0][1]:
 
 # Verify this is a solution
 if(pdetest(sols[0], pde[0]) <> 0) then
