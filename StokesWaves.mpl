@@ -11,9 +11,9 @@
 restart:
 
 # Set runtime parameters
-e_order := 1: # highest order in epsilon to keep (leading order is
-              # e_order 0)
-t_num := e_order+1: # number of time scales to implement
+e_order := 2: # highest order in epsilon to keep (leading order is
+              # e_order 1)
+t_num := e_order: # number of time scales to implement
 display_functional_form := false: # if true, display functional form of
   # coefficients; otherwise, just display names
   # Note: It has trouble calculating the solutions eta[i] here because
@@ -39,14 +39,14 @@ if(inf_lim) then
 else
   BOT_BC := limit(diff(Phi(t,x,z),z),z=-h) = 0:
 end if:
-KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
+KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
-  e*1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
+  1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
-Phi := (t,x,z) -> sum(phi[i](ts,x,z)*e^i, 'i'=0..e_order):
-Eta := (t,x) -> sum(eta[i](ts,x)*e^i, 'i'=0..e_order):
+Phi := (t,x,z) -> sum(phi[i](ts,x,z)*e^i, 'i'=1..e_order):
+Eta := (t,x) -> sum(eta[i](ts,x)*e^i, 'i'=1..e_order):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
@@ -80,7 +80,7 @@ DYN_BC := simplify(collect(DYN_BC,e), {e^(e_order+1)=0}):
 
 # Collect terms order-by-order
 unassign('i'):
-for i from 0 to e_order do
+for i from 1 to e_order do
   incomp[i] := coeff(lhs(INCOMP), e, i) = 0:
   bot_bc[i] := coeff(lhs(BOT_BC), e, i) = 0:
   kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
@@ -94,24 +94,24 @@ for i from 0 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-# Eliminate eta[0] from dyn_bc
-isolate(dyn_bc[0], eta[0](ts,x)):
-# Substitute eta[0] into kin_bc
-eta_sol[0] := eta[0] = unapply(rhs(%), ts,x):
-eval(kin_bc[0], %):
+# Eliminate eta[1] from dyn_bc
+isolate(dyn_bc[1], eta[1](ts,x)):
+# Substitute eta[1] into kin_bc
+eta_sol[1] := eta[1] = unapply(rhs(%), ts,x):
+eval(kin_bc[1], %):
 # Change to Diff form
-comb_bc[0] := convert(%, Diff):
+comb_bc[1] := convert(%, Diff):
 
 # Create orthogonal basis
 unassign('i'):
-phi_ansatz[0] := unapply(
+phi_ansatz[1] := unapply(
   exp(z)*A(tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
 
 # Substitute orthogonal basis
-comb_bc[0] := eval(comb_bc[0], {phi[0] = phi_ansatz[0]}):
+comb_bc[1] := eval(comb_bc[1], {phi[1] = phi_ansatz[1]}):
 
 # Evaluate derivatives
-comb_bc[0] := value(comb_bc[0]):
+comb_bc[1] := value(comb_bc[1]):
 
 # Create assumptions
 unassign('i'):
@@ -120,30 +120,30 @@ assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
    theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
-sols[0] := solve({comb_bc[0], assumptions}, {A(tsLess),
+sols[1] := solve({comb_bc[1], assumptions}, {A(tsLess),
   seq(c[i],i=1..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
 # subsets with c[1] > 0
-sols[0] := sols[0][1]:
+sols[1] := sols[1][1]:
 
 # Verify this is a solution
-if(pdetest(sols[0], comb_bc[0]) <> 0) then
+if(pdetest(sols[1], comb_bc[1]) <> 0) then
   error "False solution at 0th order":
   quit:
 end if:
 
 # Assign results to functions
-assign(sols[0]):
-phi[0] := unapply(phi_ansatz[0](ts,x,z), ts, x, z):
-eta[0] := unapply(rhs(eta_sol[0](ts,x)), ts, x):
+assign(sols[1]):
+phi[1] := unapply(phi_ansatz[1](ts,x,z), ts, x, z):
+eta[1] := unapply(rhs(eta_sol[1](ts,x)), ts, x):
 
 total_compat := {}:
 
 unassign('n'):
 ## Start Loop
-for n from 1 to e_order do
+for n from 2 to e_order do
   if debugging then
     print("########################################################################"):
     print(cat("Order ",n)):
