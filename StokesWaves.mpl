@@ -141,14 +141,65 @@ eta[0] := unapply(rhs(eta_sol[0](ts,x)), ts, x):
 
 total_compat := {}:
 
-unassign('i'):
+unassign('n'):
 ## Start Loop
-for i from 1 to e_order do
+for n from 1 to e_order do
   if debugging then
     print("########################################################################"):
-    print(cat("Order ",i)):
+    print(cat("Order ",n)):
   end if:
  
+  # Eliminate eta[n] from dyn_bc
+  isolate(dyn_bc[n], eta[n](ts,x)):
+  # Substitute eta[n] into kin_bc
+  eta_sol[n] := eta[n] = unapply(rhs(%), ts,x):
+  eval(kin_bc[n], %):
+  # Change to Diff form
+  comb_bc[n] := convert(%, Diff):
+
+  # Create orthogonal basis
+  unassign('i','j'):
+  phi_ansatz[n] := unapply(
+    sum(exp(j*z)*A(tsLess)*sin(j*(x-add(c[i]*t[i],i=1..t_num))),j=1..n+1), ts, x, z):
+
+  # Substitute orthogonal basis
+  comb_bc[n] := eval(comb_bc[n], {phi[n] = phi_ansatz[n]}):
+
+  # Evaluate derivatives
+  comb_bc[n] := value(comb_bc[n]):
+
+  # Create assumptions
+  unassign('i'):
+  theta := x-add(t[i]*c[i],i=1..t_num):
+  assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
+     theta <> 0, theta <> Pi/2:
+
+  # Solve PDE with BCs
+  sols[n] := solve({comb_bc[n], assumptions}, {A(tsLess),
+    seq(c[i],i=1..t_num)});
+
+  # Select solution traveling in +x direction (c[1] > 0)
+  # NOTE: this method is dangerous; it would be much better to restrict to
+  # subsets with c[1] > 0
+  sols[n] := sols[n][1]:
+
+  # Verify this is a solution
+  if(pdetest(sols[n], comb_bc[n]) <> 0) then
+    error cat("False solution at ",i,"th order"):
+    quit:
+  end if:
+
+  quit:
+
+  # Assign results to functions
+  assign(sols[i]):
+  phi[i] := unapply(phi_ansatz[i](ts,x,z), ts, x, z):
+  eta[i] := unapply(eta_sol[i](ts,x), ts, x):
+
+  total_compat := {}:
+
+
+
   # Replace t[1]+B(tsLess) with theta so we can manipulate it
   pde[i] := subs(theta=Theta,pde[i]):
   BCs[i] := subs(theta=Theta,BCs[i]):
