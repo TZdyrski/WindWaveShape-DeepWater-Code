@@ -20,6 +20,8 @@ display_functional_form := false: # if true, display functional form of
   # it doesn't recognize integration variables shouldn't affect the PDE
   # solution. Thus, it is better to set this to 'false'.
 debugging := true: # if true, turn debugging output on
+inf_lim := true: # if true, set bottom boundary condition at -infinity;
+  # otherwise, use finite depth
 
 # Define form of pressure forcing
 P(t,x) := 0:
@@ -34,7 +36,11 @@ alias(epsilon=e): # replace e with epsilon
 
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
-BOT_BC := limit(diff(Phi(t,x,z),z),z=-infinity) = 0:
+if(inf_lim) then
+  BOT_BC := diff(Phi(t,x,z),z) = 0:
+else
+  BOT_BC := limit(diff(Phi(t,x,z),z),z=-h) = 0:
+end if:
 KIN_BC := diff(Eta(t,x),t) + e*diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
@@ -81,6 +87,10 @@ for i from 0 to e_order do
   bot_bc[i] := coeff(lhs(BOT_BC), e, i) = 0:
   kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
   dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
+
+  if(inf_lim) then
+    bot_bc[i] := limit(bot_bc[i], z=-infinity):
+  end if:
 
   pdes[i] := incomp[i]:
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
