@@ -110,8 +110,9 @@ BCs[0] := eval(BCs[0], {phi[0] = phi_ansatz[0], eta[0] =
   eta_ansatz[0]}):
 
 # Create assumptions
+unassign('i'):
 assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
-  cos(x-t[1]*c[1]) <> 0, sin(x-t[1]*c[1]) <> 0:
+  x-add(t[i]*c[i],i=1..t_num) <> 0, x-add(t[i]*c[i],i=1..t_num) <> Pi/2:
 
 # Solve PDE with BCs
 unassign('i'):
