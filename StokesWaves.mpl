@@ -136,8 +136,8 @@ end if:
 
 # Assign results to functions
 assign(sols[1]):
-phi[1] := unapply(phi_ansatz[1](ts,x,z), ts, x, z):
-eta[1] := unapply(rhs(eta_sol[1](ts,x)), ts, x):
+phi[1] := unapply(value(phi_ansatz[1](ts,x,z)), ts, x, z):
+eta[1] := unapply(value(rhs(eta_sol[1](ts,x))), ts, x):
 
 total_compat := {}:
 
