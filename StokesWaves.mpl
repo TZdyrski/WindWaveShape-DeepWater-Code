@@ -148,14 +148,43 @@ for n from 2 to e_order do
     print("########################################################################"):
     print(cat("Order ",n)):
   end if:
- 
+
   # Eliminate eta[n] from dyn_bc
   isolate(dyn_bc[n], eta[n](ts,x)):
+
+# DON'T APPLY phi[n] instead, keep as separate variable and eval() when
+# necessary
+
+# DELETE
+  0 = op(4, rhs(%)):
+
   # Substitute eta[n] into kin_bc
-  eta_sol[n] := eta[n] = unapply(rhs(%), ts,x):
-  eval(kin_bc[n], %):
+  eta_sol[n] := unapply(value(rhs(%)), ts,x):
+
+# DELETE
+  print(D[1](eta_sol[n])):
+
+  eval(kin_bc[n], eta[n] = eta_sol[n]):
+
+# DELETE
+  print(%):
+
+  quit:
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
+
+  # Replace argument of sin/cos with theta so we can manipulate it
+  comb_bc[n] := subs(
+    x-t[1] - c[2]*t[2]=Theta,comb_bc[n]):
+
+  # Combine and simplify
+  combine(comb_bc[n], 'trig'):
+
+  # Gather terms
+  comb_bc[n] := collect(%, [sin(theta),cos(theta)]):
+
+  # Undo replacement
+  comb_bc[n] := subs(Theta=theta,comb_bc[n]):
 
   # Create orthogonal basis
   unassign('i','j'):
@@ -168,12 +197,6 @@ for n from 2 to e_order do
 
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
-
-  # Create assumptions
-  unassign('i'):
-  theta := x-add(t[i]*c[i],i=1..t_num):
-  assumptions := A(tsLess) <> 0, B(tsLess) <> 0,
-     theta <> 0, theta <> Pi/2:
 
   # Solve PDE with BCs
   sols[n] := solve({comb_bc[n], assumptions},
@@ -188,20 +211,16 @@ quit:
 
   # Verify this is a solution
   if(pdetest(sols[n], comb_bc[n]) <> 0) then
-    error cat("False solution at ",i,"th order"):
+    error cat("False solution at ",n,"th order"):
     quit:
   end if:
 
-  quit:
-
   # Assign results to functions
-  assign(sols[i]):
-  phi[i] := unapply(phi_ansatz[i](ts,x,z), ts, x, z):
-  eta[i] := unapply(eta_sol[i](ts,x), ts, x):
+  assign(sols[n]):
+  phi[n] := unapply(phi_ansatz[n](ts,x,z), ts, x, z):
+  eta[n] := unapply(eta_sol[n](ts,x), ts, x):
 
-  total_compat := {}:
-
-
+  quit:
 
   # Replace t[1]+B(tsLess) with theta so we can manipulate it
   pde[i] := subs(theta=Theta,pde[i]):
