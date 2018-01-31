@@ -141,8 +141,6 @@ assign(sols[1]):
 phi__1 := unapply(value(phi_ansatz__1(ts,x,z)), ts, x, z):
 eta__1 := unapply(value(rhs(eta_sol__1(ts,x))), ts, x):
 
-total_compat := {}:
-
 unassign('n'):
 ## Start Loop
 for n from 2 to e_order do
@@ -214,7 +212,6 @@ for n from 2 to e_order do
 
   # Solve PDE with BCs
   sols[n] := pdsolve({comb_bc[n], assumptions}):
-#    {seq(A[n,j](tsLess),j=1..n), seq(cat(c__,i),i=n..t_num)}):
 
   # Verify this is a solution
   if(pdetest(sols[n], comb_bc[n]) <> 0) then
@@ -227,93 +224,8 @@ for n from 2 to e_order do
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
   cat(eta__,n) := unapply(cat(eta_sol__,n)(ts,x), ts, x):
 
-  quit:
-
-  # For each current compatibility condition at this order...
-  for j from 1 to numelems(compatibility[i]) do
-    # ...and for each previous set of compatibility conditions...
-    for k from 1 to i-1 do
-      # ...simplify the current compatibility condition using all past
-      # compatibility conditions...
-      compatibility[i][j] := simplify(lhs(compatibility[i][j]),
-        compatibility[k]) = 0:
-    end do:
-  end do:
-  # We still need this simplify because the i=1 case will skip the
-  # previous simplify loops
-  compatibility[i] := simplify(compatibility[i]):
-
-  # Make sure compatibility condition isn't already satisfied
-  if compatibility[i] <> {0 = 0} then
-
-    # Solve compatibility equations
-    compat_sols[i] := dsolve([op(Flatten([entries(compatibility)])), assumptions]):
-
-    # If we want the functional form, solve the compatibility equations
-    if display_functional_form then
-
-      # Assign results to y[i]
-      assign(compat_sols[i]):
-
-      # Substitute new results into previous orders
-      unassign('k'):
-      for k from 0 to i do
-        eta[k](ts) := eval(eta[k](ts)):
-        compatibility[k] := eval(compatibility[k]):
-      end do:
-    end if:
-  end if:
-
-  # Apply compatibility conditions
-  pde[i] := simplify(lhs(pde[i]), compatibility[i]) = 0:
-
-  # Solve PDE
-  print({pde[i], assumptions}, eta[i](ts)):
-  sols[i] := dsolve({pde[i], assumptions}, eta[i](ts)):
-
-  ## Remove part proportional to homogeneous solutions (they're
-  ## contained in the leading order solution
-
-    # We probably have some sin(t[1]) as well as sin(t[1] + B); we need
-    # to apply *only* the sum-to-product rule to break up sin(t[1] + B)
-    # into sin(t[1])*cos(B) + cos(t[1])*sin(B), but we don't want to
-    # break sin(3*t[1]) into a powers of sin(t[1])
-
-    # First, expand all trig functions
-    expand(op(sols[i])):
-    # Get rid of trig functions of B (so they won't be re-combined with
-    # sin(t[1]) or cos(t[1]) using product-to-sum rule
-    subs([cos(B(tsLess)) = BC, sin(B(tsLess)) = BS],%):
-    # Combine trig of t[1] using multiple angle formulas
-    combine(%, 'trig'):
-    # Resubstitute trig functions of B 
-    subs([BC = cos(B(tsLess)), BS = sin(B(tsLess))],%):
-  leading_coeffs := {
-    coeff(rhs(%), cos(t[1])) = 0,
-    coeff(rhs(%), sin(t[1])) = 0 }:
-  # Solve equations to remove homogeneous solutions
-  solve(leading_coeffs, [_F1(tsLess),_F2(tsLess)]):
-  assign(%):
-  # Note: if PDE is expressed in terms of integrals, this will fail.
-  # Maple seems unable to realize variables of integration should not be
-  # considered in coeff().
-
-  # Verify this is a solution
-  if(pdetest(sols[i], pde[i]) <> 0) then
-    error cat("False solution at ",i,"th order"):
-    quit:
-  end if:
-
-  if display_functional_form then
-    # Assign results to y[i]
-    assign(sols[i]):
-  end if:
 end do:
 
-# Now assign solutions
-for i from 1 to e_order do
-  assign(sols[i]):
-end do:
 
 print("########################################################################"):
 print("Final Answer"):
