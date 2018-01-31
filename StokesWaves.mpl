@@ -212,16 +212,9 @@ for n from 2 to e_order do
     end do:
   end if:
 
-  quit:
-
   # Solve PDE with BCs
-  sols[n] := solve({comb_bc[n], assumptions},
-    {seq(A[n,j](tsLess),j=1..n), seq(cat(c__,i),i=n..t_num)}):
-
-  # Select solution traveling in +x direction (c[1] > 0)
-  # NOTE: this method is dangerous; it would be much better to restrict to
-  # subsets with c[1] > 0
-  sols[n] := sols[n][1]:
+  sols[n] := pdsolve({comb_bc[n], assumptions}):
+#    {seq(A[n,j](tsLess),j=1..n), seq(cat(c__,i),i=n..t_num)}):
 
   # Verify this is a solution
   if(pdetest(sols[n], comb_bc[n]) <> 0) then
