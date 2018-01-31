@@ -193,6 +193,27 @@ for n from 2 to e_order do
   comb_bc[n] := algsubs(Theta=theta,comb_bc[n]):
   compatibility[n] := algsubs(Theta=theta,compatibility[n]):
 
+  # Make sure compatibility condition isn't already satisfied
+  if compatibility[n] <> {0 = 0} then
+
+    # Solve compatibility equations
+    unassign('j'):
+    compat_sols[n] := pdsolve([op(compatibility[n]), assumptions],
+      {seq(A[j,1](tsLess),j=1..n-1), cat(c__,n)}):
+
+    # Assign results to y[n]
+    assign(compat_sols[n]):
+
+    # Substitute new results into previous orders
+    unassign('k'):
+    for k from 0 to n do
+      cat(eta__,k)(ts,x) := eval(cat(eta__,k)(ts,x)):
+      cat(phi__,k)(ts,x,z) := eval(cat(phi__,k)(ts,x,z)):
+    end do:
+  end if:
+
+  quit:
+
   # Solve PDE with BCs
   sols[n] := solve({comb_bc[n], assumptions},
     {seq(A[n,j](tsLess),j=1..n), seq(cat(c__,i),i=n..t_num)}):
