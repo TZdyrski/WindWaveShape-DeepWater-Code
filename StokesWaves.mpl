@@ -27,7 +27,7 @@ inf_lim := true: # if true, set bottom boundary condition at -infinity;
 P(t,x) := 0:
 
 # Define group of time scales
-ts := seq(t[j](t),j=1..t_num):
+ts := seq(cat(t__,j)(t),j=1..t_num):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
@@ -45,20 +45,22 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
-Phi := (t,x,z) -> sum(phi[i](ts,x,z)*e^i, 'i'=1..e_order):
-Eta := (t,x) -> sum(eta[i](ts,x)*e^i, 'i'=1..e_order):
+Phi := (t,x,z) -> add(cat(phi__,i)(ts,x,z)*e^i, i=1..e_order):
+Eta := (t,x) -> add(cat(eta__,i)(ts,x)*e^i, i=1..e_order):
 
 # Define t-dependence of t[j]
-KIN_BC := simplify(KIN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
-DYN_BC := simplify(DYN_BC, {seq(diff(t[j](t),t) = e^(j-1), j=1..t_num)}):
+KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^(j-1),
+  j=1..t_num)}):
+DYN_BC := simplify(DYN_BC, {seq(diff(cat(t__,j)(t),t) = e^(j-1),
+  j=1..t_num)}):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes solving the systems easier
-ts := seq(t[j],j=1..t_num):
-tsLess := seq(t[j],j=2..t_num):
+ts := seq(cat(t__,j),j=1..t_num):
+tsLess := seq(cat(t__,j),j=2..t_num):
 unassign(i):
-KIN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, KIN_BC):
-DYN_BC := subs({seq(t[i](t) = t[i],i=1..t_num)}, DYN_BC):
+KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=1..t_num)}, KIN_BC):
+DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=1..t_num)}, DYN_BC):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
@@ -98,19 +100,19 @@ end do:
 theta := x-add(cat(t__,i)*cat(c__,i),i=1..t_num):
 
 # Eliminate eta[1] from dyn_bc
-isolate(dyn_bc[1], eta[1](ts,x)):
+isolate(dyn_bc[1], eta__1(ts,x)):
 # Substitute eta[1] into kin_bc
-eta_sol[1] := eta[1] = unapply(rhs(%), ts,x):
+eta_sol__1 := eta__1 = unapply(rhs(%), ts,x):
 eval(kin_bc[1], %):
 # Change to Diff form
 comb_bc[1] := convert(%, Diff):
 
 # Create orthogonal basis
 unassign('i'):
-phi_ansatz[1] := unapply(exp(z)*A[1,1](tsLess)*sin(theta), ts, x, z):
+phi_ansatz__1 := unapply(exp(z)*A[1,1](tsLess)*sin(theta), ts, x, z):
 
 # Substitute orthogonal basis
-comb_bc[1] := eval(comb_bc[1], {phi[1] = phi_ansatz[1]}):
+comb_bc[1] := eval(comb_bc[1], {phi__1 = phi_ansatz__1}):
 
 # Evaluate derivatives
 comb_bc[1] := value(comb_bc[1]):
@@ -122,7 +124,7 @@ assumptions := A[1,1](tsLess) <> 0, B(tsLess) <> 0,
 
 # Solve PDE with BCs
 sols[1] := solve({comb_bc[1], assumptions}, {A[1,1](tsLess),
-  seq(c[i],i=1..t_num)}):
+  seq(cat(c__,i),i=1..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
@@ -137,8 +139,8 @@ end if:
 
 # Assign results to functions
 assign(sols[1]):
-phi[1] := unapply(value(phi_ansatz[1](ts,x,z)), ts, x, z):
-eta[1] := unapply(value(rhs(eta_sol[1](ts,x))), ts, x):
+phi__1 := unapply(value(phi_ansatz__1(ts,x,z)), ts, x, z):
+eta__1 := unapply(value(rhs(eta_sol__1(ts,x))), ts, x):
 
 total_compat := {}:
 
@@ -151,26 +153,12 @@ for n from 2 to e_order do
   end if:
 
   # Eliminate eta[n] from dyn_bc
-  isolate(dyn_bc[n], eta[n](ts,x)):
-
-# DON'T APPLY phi[n] instead, keep as separate variable and eval() when
-# necessary
-
-# DELETE
-  0 = op(4, rhs(%)):
+  isolate(dyn_bc[n], cat(eta__,n)(ts,x)):
 
   # Substitute eta[n] into kin_bc
-  eta_sol[n] := unapply(value(rhs(%)), ts,x):
+  cat(eta_sol__,n) := unapply(value(rhs(%)), ts,x):
+  eval(kin_bc[n], cat(eta__,n) = cat(eta_sol__,n)):
 
-# DELETE
-  print(D[1](eta_sol[n])):
-
-  eval(kin_bc[n], eta[n] = eta_sol[n]):
-
-# DELETE
-  print(%):
-
-  quit:
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
 
@@ -188,21 +176,19 @@ for n from 2 to e_order do
 
   # Create orthogonal basis
   unassign('i','j'):
-  phi_ansatz[n] := unapply(
+  cat(phi_ansatz__,n) := unapply(
     sum(exp(j*z)*A[n,j](tsLess)*sin(j*theta),
     j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
-  comb_bc[n] := eval(comb_bc[n], {phi[n] = phi_ansatz[n]}):
+  comb_bc[n] := eval(comb_bc[n], {cat(phi__,n) = cat(phi_ansatz__,n)}):
 
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
 
   # Solve PDE with BCs
   sols[n] := solve({comb_bc[n], assumptions},
-    {seq(A[n,j](tsLess),j=1..n), seq(c[i],i=n..t_num)}):
-
-quit:
+    {seq(A[n,j](tsLess),j=1..n), seq(cat(c__,i),i=n..t_num)}):
 
   # Select solution traveling in +x direction (c[1] > 0)
   # NOTE: this method is dangerous; it would be much better to restrict to
@@ -217,8 +203,8 @@ quit:
 
   # Assign results to functions
   assign(sols[n]):
-  phi[n] := unapply(phi_ansatz[n](ts,x,z), ts, x, z):
-  eta[n] := unapply(eta_sol[n](ts,x), ts, x):
+  cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
+  cat(eta__,n) := unapply(cat(eta_sol__,n)(ts,x), ts, x):
 
   quit:
 
