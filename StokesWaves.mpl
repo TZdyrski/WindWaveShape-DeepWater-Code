@@ -13,7 +13,7 @@ restart:
 # Set runtime parameters
 e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
-t_num := e_order: # number of time scales to implement
+t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
 inf_lim := true: # if true, set bottom boundary condition at -infinity;
   # otherwise, use finite depth
@@ -22,7 +22,7 @@ inf_lim := true: # if true, set bottom boundary condition at -infinity;
 P(t,x) := 0:
 
 # Define group of time scales
-ts := seq(cat(t__,j)(t),j=1..t_num):
+ts := seq(cat(t__,j)(t),j=0..t_num):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
@@ -44,18 +44,18 @@ Phi := (t,x,z) -> add(cat(phi__,i)(ts,x,z)*e^i, i=1..e_order):
 Eta := (t,x) -> add(cat(eta__,i)(ts,x)*e^i, i=1..e_order):
 
 # Define t-dependence of t[j]
-KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^(j-1),
-  j=1..t_num)}):
-DYN_BC := simplify(DYN_BC, {seq(diff(cat(t__,j)(t),t) = e^(j-1),
-  j=1..t_num)}):
+KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
+  j=0..t_num)}):
+DYN_BC := simplify(DYN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
+  j=0..t_num)}):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes solving the systems easier
-ts := seq(cat(t__,j),j=1..t_num):
-tsLess := seq(cat(t__,j),j=2..t_num):
+ts := seq(cat(t__,j),j=0..t_num):
+tsLess := seq(cat(t__,j),j=1..t_num):
 unassign(i):
-KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=1..t_num)}, KIN_BC):
-DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=1..t_num)}, DYN_BC):
+KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, KIN_BC):
+DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, DYN_BC):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
@@ -92,7 +92,7 @@ for i from 1 to e_order do
 end do:
 
 # Define argument of sin/cosine
-theta := x-add(cat(t__,i)*cat(c__,i),i=1..t_num):
+theta := x-add(cat(t__,i)*cat(c__,i),i=0..t_num):
 
 # Eliminate eta[1] from dyn_bc
 isolate(dyn_bc[1], eta__1(ts,x)):
@@ -118,7 +118,7 @@ assumptions := A[1,1](tsLess) <> 0, theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
 sols[1] := solve({comb_bc[1], assumptions}, {A[1,1](tsLess),
-  seq(cat(c__,i),i=1..t_num)}):
+  seq(cat(c__,i),i=0..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
 # NOTE: this method is dangerous; it would be much better to restrict to
@@ -192,7 +192,7 @@ for n from 2 to e_order do
     # Solve compatibility equations
     unassign('j'):
     compat_sols[n] := pdsolve([op(compatibility[n]), assumptions],
-      {seq(A[j,1](tsLess),j=1..n-1), cat(c__,n)}):
+      {seq(A[j,1](tsLess),j=1..n-1), cat(c__,n-1)}):
 
     # Assign results to y[n]
     assign(compat_sols[n]):
