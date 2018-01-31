@@ -119,8 +119,7 @@ comb_bc[1] := value(comb_bc[1]):
 
 # Create assumptions
 unassign('i'):
-assumptions := A[1,1](tsLess) <> 0, B(tsLess) <> 0,
-   theta <> 0, theta <> Pi/2:
+assumptions := A[1,1](tsLess) <> 0, theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
 sols[1] := solve({comb_bc[1], assumptions}, {A[1,1](tsLess),
