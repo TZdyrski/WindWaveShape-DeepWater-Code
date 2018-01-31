@@ -14,11 +14,6 @@ restart:
 e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order: # number of time scales to implement
-display_functional_form := false: # if true, display functional form of
-  # coefficients; otherwise, just display names
-  # Note: It has trouble calculating the solutions eta[i] here because
-  # it doesn't recognize integration variables shouldn't affect the PDE
-  # solution. Thus, it is better to set this to 'false'.
 debugging := false: # if true, turn debugging output on
 inf_lim := true: # if true, set bottom boundary condition at -infinity;
   # otherwise, use finite depth
@@ -226,12 +221,10 @@ for n from 2 to e_order do
 
 end do:
 
+if debugging then
+  print("########################################################################"):
+end if:
 
-print("########################################################################"):
 print("Final Answer"):
 unassign('i'):
-print(sum(eta[i](ts)*e^i,i=0..e_order)):
-if not display_functional_form then
-  print("with"):
-  print(compat_sols[e_order]):
-end if:
+print(add(cat(eta__,i)(ts,x)*e^i,i=1..e_order)):
