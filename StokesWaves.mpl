@@ -159,7 +159,7 @@ for n from 2 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
-    sum(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta),
+    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta),
     j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
