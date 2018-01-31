@@ -232,10 +232,35 @@ for n from 2 to e_order do
 
 end do:
 
+# Clean up result
+simplify(Eta(t,x)):
+combine(%,'trig'):
+Eta := unapply(collect(%,e),ts,x):
+
+## Redefine epsilon
+# Define epsilon to be the coefficient of the first harmonic, sin(theta)
+Eta(ts,x):
+algsubs(theta=Theta,%):
+eps_old := coeff(%,cos(Theta)):
+# Invert relation
+eps_temp = series(eps_old + O(e^(e_order+1)),e):
+solve(%,e):
+#algsubs(Theta=theta,%):
+eps_new := convert(%, polynom):
+
+# Substitute new epsilon into Eta
+subs(e = eps_new,Eta(ts,x)):
+subs(eps_temp = e, %):
+# Remove terms above order $e_order$
+simplify(%, {e^(e_order+1)=0}):
+# Simplify
+combine(%,'trig'):
+Eta := unapply(collect(%,e),ts,x):
+
+# Print results
 if debugging then
   print("########################################################################"):
 end if:
 
 print("Final Answer"):
-unassign('i'):
-print(add(cat(eta__,i)(ts,x)*e^i,i=1..e_order)):
+print(Eta(ts,x)):
