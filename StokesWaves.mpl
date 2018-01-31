@@ -164,18 +164,6 @@ for n from 2 to e_order do
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
 
-  # Replace argument of sin/cos with theta so we can manipulate it
-  comb_bc[n] := subs(theta=Theta,comb_bc[n]):
-
-  # Combine and simplify
-  combine(comb_bc[n], 'trig'):
-
-  # Gather terms
-  comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
-
-  # Undo replacement
-  comb_bc[n] := subs(Theta=theta,comb_bc[n]):
-
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
@@ -187,6 +175,19 @@ for n from 2 to e_order do
 
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
+
+  # Replace argument of sin/cos with theta so we can manipulate it
+  comb_bc[n] := algsubs(theta=Theta,comb_bc[n]):
+
+  # Combine and simplify
+  combine(comb_bc[n], 'trig'):
+
+  # Gather terms
+  comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
+
+  # Undo replacement
+  comb_bc[n] := algsubs(Theta=theta,comb_bc[n]):
+  compatibility[n] := algsubs(Theta=theta,compatibility[n]):
 
   # Solve PDE with BCs
   sols[n] := solve({comb_bc[n], assumptions},
