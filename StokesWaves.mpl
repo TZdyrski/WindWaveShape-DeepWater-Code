@@ -62,8 +62,8 @@ KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
 DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 
 # Evaluate at surface
-KIN_BC := eval(KIN_BC, z=e*Eta(t,x)):
-DYN_BC := eval(DYN_BC, z=e*Eta(t,x)):
+KIN_BC := eval(KIN_BC, z=Eta(t,x)):
+DYN_BC := eval(DYN_BC, z=Eta(t,x)):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
