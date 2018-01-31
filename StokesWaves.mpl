@@ -94,6 +94,9 @@ for i from 1 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
+# Define argument of sin/cosine
+theta := x-add(cat(t__,i)*cat(c__,i),i=1..t_num):
+
 # Eliminate eta[1] from dyn_bc
 isolate(dyn_bc[1], eta[1](ts,x)):
 # Substitute eta[1] into kin_bc
@@ -104,8 +107,7 @@ comb_bc[1] := convert(%, Diff):
 
 # Create orthogonal basis
 unassign('i'):
-phi_ansatz[1] := unapply(
-  exp(z)*A[1,1](tsLess)*sin(x-add(c[i]*t[i],i=1..t_num)), ts, x, z):
+phi_ansatz[1] := unapply(exp(z)*A[1,1](tsLess)*sin(theta), ts, x, z):
 
 # Substitute orthogonal basis
 comb_bc[1] := eval(comb_bc[1], {phi[1] = phi_ansatz[1]}):
@@ -115,7 +117,6 @@ comb_bc[1] := value(comb_bc[1]):
 
 # Create assumptions
 unassign('i'):
-theta := x-add(t[i]*c[i],i=1..t_num):
 assumptions := A[1,1](tsLess) <> 0, B(tsLess) <> 0,
    theta <> 0, theta <> Pi/2:
 
@@ -174,14 +175,13 @@ for n from 2 to e_order do
   comb_bc[n] := convert(%, Diff):
 
   # Replace argument of sin/cos with theta so we can manipulate it
-  comb_bc[n] := subs(
-    x-t[1] - c[2]*t[2]=Theta,comb_bc[n]):
+  comb_bc[n] := subs(theta=Theta,comb_bc[n]):
 
   # Combine and simplify
   combine(comb_bc[n], 'trig'):
 
   # Gather terms
-  comb_bc[n] := collect(%, [sin(theta),cos(theta)]):
+  comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
 
   # Undo replacement
   comb_bc[n] := subs(Theta=theta,comb_bc[n]):
@@ -189,7 +189,7 @@ for n from 2 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   phi_ansatz[n] := unapply(
-    sum(exp(j*z)*A[n,j](tsLess)*sin(j*(x-add(c[i]*t[i],i=1..t_num))),
+    sum(exp(j*z)*A[n,j](tsLess)*sin(j*theta),
     j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
