@@ -224,6 +224,12 @@ for n from 2 to e_order do
     simplify(%):
   cat(eta__,n) := unapply(%, ts, x):
 
+  #TEMP: remove solutions proportional to lower orders
+  unassign('j'):
+  for j from 1 to n-1 do
+    cat(`A__`,n,`,`,j) := 0:
+  end do:
+
 end do:
 
 if debugging then
