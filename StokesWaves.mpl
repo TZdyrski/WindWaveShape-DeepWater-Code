@@ -157,7 +157,9 @@ for n from 2 to e_order do
 
   # Substitute eta[n] into kin_bc
   cat(eta_sol__,n) := unapply(value(rhs(%)), ts,x):
-  eval(kin_bc[n], cat(eta__,n) = cat(eta_sol__,n)):
+  # Ensure that all derivatives are evaluating using previous solutions
+  convert(kin_bc[n],Diff):
+  eval(%, cat(eta__,n) = cat(eta_sol__,n)):
 
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
