@@ -104,7 +104,7 @@ comb_bc[1] := convert(%, Diff):
 
 # Create orthogonal basis
 unassign('i'):
-phi_ansatz__1 := unapply(exp(z)*A[1,1](tsLess)*sin(theta), ts, x, z):
+phi_ansatz__1 := unapply(exp(z)*`A__1,1`(tsLess)*sin(theta), ts, x, z):
 
 # Substitute orthogonal basis
 comb_bc[1] := eval(comb_bc[1], {phi__1 = phi_ansatz__1}):
@@ -114,10 +114,10 @@ comb_bc[1] := value(comb_bc[1]):
 
 # Create assumptions
 unassign('i'):
-assumptions := A[1,1](tsLess) <> 0, theta <> 0, theta <> Pi/2:
+assumptions := `A__1,1`(tsLess) <> 0, theta <> 0, theta <> Pi/2:
 
 # Solve PDE with BCs
-sols[1] := solve({comb_bc[1], assumptions}, {A[1,1](tsLess),
+sols[1] := solve({comb_bc[1], assumptions}, {`A__1,1`(tsLess),
   seq(cat(c__,i),i=0..t_num)}):
 
 # Select solution traveling in +x direction (c[1] > 0)
@@ -159,7 +159,7 @@ for n from 2 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
-    sum(exp(j*z)*A[n,j](tsLess)*sin(j*theta),
+    sum(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta),
     j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
@@ -191,8 +191,9 @@ for n from 2 to e_order do
 
     # Solve compatibility equations
     unassign('j'):
+
     compat_sols[n] := pdsolve([op(compatibility[n]), assumptions],
-      {seq(A[j,1](tsLess),j=1..n-1), cat(c__,n-1)}):
+      {seq(cat(`A__`,j,`,1`)(tsLess),j=1..n-1), cat(c__,n-1)}):
 
     # Assign results to y[n]
     assign(compat_sols[n]):
