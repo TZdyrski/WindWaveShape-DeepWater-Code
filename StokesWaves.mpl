@@ -217,7 +217,11 @@ for n from 2 to e_order do
   # Assign results to functions
   assign(sols[n]):
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
-  cat(eta__,n) := unapply(cat(eta_sol__,n)(ts,x), ts, x):
+    # Ensure that all derivatives are evaluating using previous solutions
+    cat(eta_sol__,n)(ts,x):
+    convert(%,Diff):
+    simplify(%):
+  cat(eta__,n) := unapply(%, ts, x):
 
 end do:
 
