@@ -185,6 +185,11 @@ for n from 2 to e_order do
   # Gather terms
   comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
 
+  # Determine compatibility conditions to remove resonant terms
+  compatibility[n] := [
+    coeff(lhs(%), cos(Theta)) = 0,
+    coeff(lhs(%), sin(Theta)) = 0]:
+
   # Undo replacement
   comb_bc[n] := algsubs(Theta=theta,comb_bc[n]):
   compatibility[n] := algsubs(Theta=theta,compatibility[n]):
@@ -210,30 +215,6 @@ for n from 2 to e_order do
   cat(eta__,n) := unapply(cat(eta_sol__,n)(ts,x), ts, x):
 
   quit:
-
-  # Replace t[1]+B(tsLess) with theta so we can manipulate it
-  pde[i] := subs(theta=Theta,pde[i]):
-  BCs[i] := subs(theta=Theta,BCs[i]):
-
-  # Combine and simplify
-  combine(pde[i], 'trig'):
-  combine(BCs[i], 'trig'):
-
-  # Gather terms
-  pde[i] := collect(%, [sin(theta),cos(theta)]):
-  BCs[i] := collect(%%, [sin(theta),cos(theta)]):
-
-  # Undo replacement
-  pde[i] := subs(Theta=theta,pde[i]):
-  BCs[i] := subs(Theta=theta,BCs[i]):
-
-
-  quit:
-
-  # Determine compatibility conditions to remove resonant terms
-  compatibility[i] := [
-    coeff(lhs(pde[i]), cos(t[1] + B(tsLess))) = 0,
-    coeff(lhs(pde[i]), sin(t[1] + B(tsLess))) = 0]:
 
   # For each current compatibility condition at this order...
   for j from 1 to numelems(compatibility[i]) do
