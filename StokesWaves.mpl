@@ -158,7 +158,6 @@ for n from 1 to e_order do
   eval(%):
 
   indets(%, function) union indets(%, name):
-  remove(type, %, constant):
   % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
