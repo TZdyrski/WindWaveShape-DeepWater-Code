@@ -186,25 +186,26 @@ for n from 2 to e_order do
 
   # Solve each harmonic separately
   unassign('m'):
+  trig_coeffs[n] := {}:
   for m from 1 to n do
     # Extract coefficients of m-th harmonic
-    trig_coeffs[n,m] := [
-      coeff(lhs(comb_bc[n]), cos(m*Theta)) = 0,
-      coeff(lhs(comb_bc[n]), sin(m*Theta)) = 0]:
-
-    # Create list of variables for which to solve
-    unassign('i', 'j'):
-    {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
-    indets(%):
-    % minus {ts,x,z}:
-
-    # Ensure coefficients of each harmonic vanish (by orthogonality)
-    pdsolve([op(trig_coeffs[n,m]), assumptions], %):
-
-    # Assign results
-    assign(%):
+    trig_coeffs[n] := trig_coeffs[n] union 
+    { coeff(lhs(comb_bc[n]), cos(m*Theta)) = 0,
+      coeff(lhs(comb_bc[n]), sin(m*Theta)) = 0 }:
 
   end do:
+
+  # Create list of variables for which to solve
+  unassign('i', 'j'):
+  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
+  indets(%):
+  % minus {ts,x,z}:
+
+  # Ensure coefficients of each harmonic vanish (by orthogonality)
+  pdsolve(trig_coeffs[n] union {assumptions}, %):
+
+  # Assign results
+  assign(%):
 
 
   # Assign results to functions
