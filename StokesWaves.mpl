@@ -7,11 +7,19 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2017
 
+#restart:
+##Order:=4:
+#a = series(3*e + 4*e^2 + 12*e^3 + O(e^4),e);
+#solve(%,e):
+#e = convert(%, polynom);
+##simplify(%,e^4 = 0);
+#quit:
+
 # Clear environment
 restart:
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 4: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -207,7 +215,6 @@ for n from 2 to e_order do
   # Assign results
   assign(%):
 
-
   # Assign results to functions
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
     # Ensure that all derivatives are evaluating using previous solutions
@@ -216,13 +223,11 @@ for n from 2 to e_order do
     simplify(%):
   cat(eta__,n) := unapply(%, ts, x):
 
-
   # Verify this is a solution
   if(lhs(comb_bc[n]) <> 0) then
     error cat("False solution at ",n,"th order"):
     quit:
   end if:
-
 
 end do:
 
@@ -273,3 +278,5 @@ print("Final Answer"):
 print(Eta(Theta,x)):
 print("with"):
 print(Theta = theta_new):
+
+## TODO: Add sin/cos solutions to eta
