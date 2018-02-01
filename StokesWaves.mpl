@@ -7,14 +7,6 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2017
 
-#restart:
-##Order:=4:
-#a = series(3*e + 4*e^2 + 12*e^3 + O(e^4),e);
-#solve(%,e):
-#e = convert(%, polynom);
-##simplify(%,e^4 = 0);
-#quit:
-
 # Clear environment
 restart:
 
@@ -128,13 +120,6 @@ for n from 1 to e_order do
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
 
-#  # Evaluate derivatives
-#  comb_bc[n] := value(%):
-#
-#  # Simplify
-#  comb_bc[n] := simplify(%, size):
-#  comb_bc[n] := simplify(%, trig):
-
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
@@ -208,12 +193,11 @@ Eta := unapply(collect(%,e),ts,x):
 ## Redefine epsilon
 # Define epsilon to be the coefficient of the first harmonic, sin(theta)
 Eta(ts,x):
-algsubs(theta=Theta,%):
+algsubs(theta=Theta, %):
 eps_old := coeff(%,cos(Theta)):
 # Invert relation
 eps_temp = series(eps_old + O(e^(e_order+1)),e):
 solve(%,e):
-#algsubs(Theta=theta,%):
 eps_new := convert(%, polynom):
 
 # Re-insert defintions of t[i] into theta
@@ -245,5 +229,3 @@ print("Final Answer"):
 print(Eta(Theta,x)):
 print("with"):
 print(Theta = theta_new):
-
-## TODO: Add sin/cos solutions to eta
