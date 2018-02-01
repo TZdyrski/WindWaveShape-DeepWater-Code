@@ -146,7 +146,7 @@ for n from 1 to e_order do
   comb_bc[n] := eval(comb_bc[n], theta_deriv):
 
   # Combine and simplify
-  combine(comb_bc[n], 'trig'):
+  combine(comb_bc[n], trig):
 
   # Gather terms
   comb_bc[n] := collect(%, [sin(theta(ts,x)),cos(theta(ts,x))]):
@@ -210,7 +210,7 @@ unassign('i'):
 
 # Clean up result
 simplify(Eta(t,x)):
-full_Eta := combine(%,'trig'):
+full_Eta := combine(%,trig):
 
 ## Redefine epsilon
 # Define epsilon to be the coefficient of the first harmonic, sin(theta)
@@ -239,7 +239,7 @@ subs(eps_temp = e, %):
 # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
-combine(%,'trig'):
+combine(%,trig):
 algsubs(theta(ts,x) = Theta, %):
 simplify(%):
 Eta := unapply(collect(%,e),Theta,x):
