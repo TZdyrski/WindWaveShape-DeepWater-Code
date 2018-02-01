@@ -102,51 +102,15 @@ end do:
 # Define argument of sin/cosine
 theta := x-add(cat(t__,i)*cat(c__,i),i=0..t_num):
 
-# Eliminate eta[1] from dyn_bc
-isolate(dyn_bc[1], eta__1(ts,x)):
-# Substitute eta[1] into kin_bc
-eta_sol__1 := eta__1 = unapply(rhs(%), ts,x):
-eval(kin_bc[1], %):
-# Change to Diff form
-comb_bc[1] := convert(%, Diff):
-
-# Create orthogonal basis
+# Create assumptions (c__0 will have solutions {-1,1}; since we want to
+# restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-phi_ansatz__1 := unapply(exp(z)*`A__1,1`(tsLess)*sin(theta), ts, x, z):
-
-# Substitute orthogonal basis
-comb_bc[1] := eval(comb_bc[1], {phi__1 = phi_ansatz__1}):
-
-# Evaluate derivatives
-comb_bc[1] := value(comb_bc[1]):
-
-# Create assumptions
-unassign('i'):
-assumptions := `A__1,1`(tsLess) <> 0, theta <> 0, theta <> Pi/2:
-
-# Solve PDE with BCs
-sols[1] := solve({comb_bc[1], assumptions}, {`A__1,1`(tsLess),
-  seq(cat(c__,i),i=0..t_num)}):
-
-# Select solution traveling in +x direction (c[1] > 0)
-# NOTE: this method is dangerous; it would be much better to restrict to
-# subsets with c[1] > 0
-sols[1] := sols[1][1]:
-
-# Verify this is a solution
-if(pdetest(sols[1], comb_bc[1]) <> 0) then
-  error "False solution at 0th order":
-  quit:
-end if:
-
-# Assign results to functions
-assign(sols[1]):
-phi__1 := unapply(value(phi_ansatz__1(ts,x,z)), ts, x, z):
-eta__1 := unapply(value(rhs(eta_sol__1(ts,x))), ts, x):
+assumptions := `A__1,1`(tsLess) <> 0, theta <> 0, theta <> Pi/2,
+  c__0 <> -1:
 
 unassign('n'):
 ## Start Loop
-for n from 2 to e_order do
+for n from 1 to e_order do
   if debugging then
     print("########################################################################"):
     print(cat("Order ",n)):
