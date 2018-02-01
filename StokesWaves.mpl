@@ -164,11 +164,12 @@ for n from 1 to e_order do
   % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
-  pdsolve(trig_coeffs[n] union eval({assumptions}), %):
+  sols := pdsolve(trig_coeffs[n] union eval({assumptions}), %):
 
-  # If more than one solution is found, we have a set of sets; choose
-  # the first one
-  if type(%[1],set) then
+  # If more than one solution is found, we have a set of sets; remove
+  # any sets containing imaginary solutions; then, choose the first one
+  if type(sols[1],set) then
+    remove(has,{sols},I):
     %[1]:
   end if:
 
