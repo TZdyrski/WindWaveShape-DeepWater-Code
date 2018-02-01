@@ -156,6 +156,13 @@ for n from 2 to e_order do
   # Change to Diff form
   comb_bc[n] := convert(%, Diff):
 
+#  # Evaluate derivatives
+#  comb_bc[n] := value(%):
+#
+#  # Simplify
+#  comb_bc[n] := simplify(%, size):
+#  comb_bc[n] := simplify(%, trig):
+
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
