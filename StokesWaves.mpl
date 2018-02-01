@@ -174,7 +174,7 @@ for n from 1 to e_order do
   % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
-  pdsolve(trig_coeffs[n] union {assumptions}, %):
+  pdsolve(trig_coeffs[n] union eval({assumptions}), %):
 
   # Assign results
   assign(%):
