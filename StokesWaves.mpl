@@ -225,6 +225,8 @@ for n from 2 to e_order do
 
 end do:
 
+unassign('i'):
+
 # Clean up result
 simplify(Eta(t,x)):
 combine(%,'trig'):
@@ -241,14 +243,16 @@ solve(%,e):
 #algsubs(Theta=theta,%):
 eps_new := convert(%, polynom):
 
+# Re-insert defintions of t[i]
+eval(Eta(ts,x), {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into Eta
-subs(e = eps_new,Eta(ts,x)):
+eval(%, e = eps_new):
 subs(eps_temp = e, %):
 # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,'trig'):
-Eta := unapply(collect(%,e),ts,x):
+Eta := unapply(collect(%,e),t,x):
 
 # Print results
 if debugging then
@@ -256,4 +260,4 @@ if debugging then
 end if:
 
 print("Final Answer"):
-print(Eta(ts,x)):
+print(Eta(t,x)):
