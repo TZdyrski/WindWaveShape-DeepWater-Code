@@ -218,6 +218,9 @@ eps_old := coeff(full_Eta,cos(theta(ts,x))):
 # Define epsilon as half the wave height
 eps_old := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) - algsubs(theta(ts,x) = Pi,
   full_Eta)):
+
+# Collect by order and simplify
+eps_old := collect(eps_old, e, simplify):
 # Invert relation
 eps_temp = series(eps_old + O(e^(e_order+1)),e):
 solve(%,e):
@@ -231,7 +234,7 @@ eval(%, e = eps_new):
 subs(eps_temp = e, %):
  # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
-theta_new := collect(%,[e,t]):
+theta_new := collect(%,[e,t], simplify):
 
 # Substitute new epsilon into Eta
 eval(full_Eta, e = eps_new):
@@ -241,8 +244,9 @@ simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,trig):
 algsubs(theta(ts,x) = Theta, %):
-simplify(%):
-Eta := unapply(collect(%,e),Theta,x):
+Eta := unapply(collect(%,
+[e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
+simplify),Theta,x):
 
 # Print results
 if debugging then
