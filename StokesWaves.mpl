@@ -15,7 +15,7 @@ e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
-bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
+bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
 
 # Define constants
@@ -26,8 +26,11 @@ bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
 op(indets(bot_depth)):
 constants := constants, %:
 
+# Define constants
+Physics:-Parameters('p', 'e'):
+
 # Define form of pressure forcing
-P(t,x) := 0:
+P := e*p*Eta:
 
 # Define group of time scales
 ts := seq(cat(t__,j)(t),j=0..t_num):
