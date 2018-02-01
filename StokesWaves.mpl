@@ -11,12 +11,13 @@
 restart:
 
 # Set runtime parameters
-e_order := 6: # highest order in epsilon to keep (leading order is
+e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
-inf_lim := true: # if true, set bottom boundary condition at -infinity;
-  # otherwise, use finite depth
+
+# Define constants
+constants := constants, h:
 
 # Define form of pressure forcing
 P(t,x) := 0:
@@ -29,11 +30,7 @@ alias(epsilon=e): # replace e with epsilon
 
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
-if(inf_lim) then
-  BOT_BC := diff(Phi(t,x,z),z) = 0:
-else
-  BOT_BC := limit(diff(Phi(t,x,z),z),z=-h) = 0:
-end if:
+BOT_BC := diff(Phi(t,x,z),z) = 0:
 KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
 DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
@@ -83,9 +80,8 @@ for i from 1 to e_order do
   kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
   dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
 
-  if(inf_lim) then
-    bot_bc[i] := limit(bot_bc[i], z=-infinity):
-  end if:
+  # Evaluate bot_bc limit now
+  bot_bc[i] := limit(bot_bc[i], z=-h):
 
   pde[i] := incomp[i]:
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
@@ -125,9 +121,9 @@ for n from 1 to e_order do
 
   # Create orthogonal basis
   unassign('i','j'):
-  cat(phi_ansatz__,n) := unapply(
-    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)),
-    j=1..n), ts, x, z):
+  add(cosh(j*(z+h))*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+  convert(%,expsincos):
+  cat(phi_ansatz__,n) := unapply(%, ts, x, z):
 
   # Substitute orthogonal basis
   comb_bc[n] := eval(comb_bc[n], {cat(phi__,n) = cat(phi_ansatz__,n)}):
@@ -161,6 +157,7 @@ for n from 1 to e_order do
   eval(%):
 
   indets(%, function) union indets(%, name):
+  remove(type,%,constant):
   % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
@@ -172,6 +169,10 @@ for n from 1 to e_order do
     remove(has,{sols},I):
     %[1]:
   end if:
+
+  # It's possible we'll have both exponentials and trig functions;
+  # convert all trigh to exp
+  convert(%, expsincos):
 
   # Assign results
   assign(%):
@@ -187,7 +188,7 @@ for n from 1 to e_order do
   cat(eta__,n) := unapply(%, ts, x):
 
   # Verify this is a solution
-  if(simplify(lhs(comb_bc[n])) <> 0) then
+  if(simplify(convert(lhs(comb_bc[n]),expsincos)) <> 0) then
     error cat("False solution at ",n,"th order"):
     quit:
   end if:
