@@ -92,13 +92,16 @@ for i from 1 to e_order do
 end do:
 
 # Define argument of sin/cosine
-theta := x-add(cat(t__,i)*cat(c__,i),i=0..t_num):
+#theta := x-add(cat(t__,i)*cat(c__,i),i=0..t_num):
+theta_deriv := {
+  diff(theta(ts,x),x) = 1,
+  seq(diff(theta(ts,x),cat(t__,j)) = -cat(c__,j),j=0..t_num) }:
 
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-assumptions := `A__1,1`(tsLess) <> 0, theta <> 0, theta <> Pi/2,
-  c__0 <> -1:
+assumptions := `A__1,1`(tsLess) <> 0, theta(ts,x) <> 0, theta(ts,x) <>
+  Pi/2, c__0 <> -1:
 
 unassign('n'):
 ## Start Loop
@@ -123,7 +126,7 @@ for n from 1 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   cat(phi_ansatz__,n) := unapply(
-    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta),
+    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)),
     j=1..n), ts, x, z):
 
   # Substitute orthogonal basis
@@ -132,14 +135,14 @@ for n from 1 to e_order do
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
 
-  # Replace argument of sin/cos with theta so we can manipulate it
-  comb_bc[n] := algsubs(theta=Theta,comb_bc[n]):
+  # Substitute derivatives of theta
+  comb_bc[n] := eval(comb_bc[n], theta_deriv):
 
   # Combine and simplify
   combine(comb_bc[n], 'trig'):
 
   # Gather terms
-  comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
+  comb_bc[n] := collect(%, [sin(theta(ts,x)),cos(theta(ts,x))]):
 
   # Solve each harmonic separately
   unassign('m'):
@@ -147,8 +150,8 @@ for n from 1 to e_order do
   for m from 1 to n do
     # Extract coefficients of m-th harmonic
     trig_coeffs[n] := trig_coeffs[n] union 
-    { coeff(lhs(comb_bc[n]), cos(m*Theta)) = 0,
-      coeff(lhs(comb_bc[n]), sin(m*Theta)) = 0 }:
+    { coeff(lhs(comb_bc[n]), cos(m*theta(ts,x))) = 0,
+      coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
 
   end do:
 
@@ -178,6 +181,8 @@ for n from 1 to e_order do
     cat(eta_sol__,n)(ts,x):
     convert(%,Diff):
     simplify(%):
+    value(%):
+    eval(%,theta_deriv):
   cat(eta__,n) := unapply(%, ts, x):
 
   # Verify this is a solution
@@ -192,27 +197,25 @@ unassign('i'):
 
 # Clean up result
 simplify(Eta(t,x)):
-combine(%,'trig'):
-Eta := unapply(collect(%,e),ts,x):
+full_Eta := combine(%,'trig'):
 
 ## Redefine epsilon
 # Define epsilon to be the coefficient of the first harmonic, sin(theta)
-simplify(Eta(ts,x)):
-full_Eta := applyrule(simplify(theta)=Theta, %):
-eps_old := coeff(%,cos(Theta)):
+eps_old := coeff(%,cos(theta(ts,x))):
 # Invert relation
 eps_temp = series(eps_old + O(e^(e_order+1)),e):
 solve(%,e):
 eps_new := convert(%, polynom):
 
 # Re-insert defintions of t[i] into theta
-eval(theta, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+x - add(seq(cat(t__,i)*cat(c__,i),i=0..t_num)):
+eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
 eval(%, e = eps_new):
 subs(eps_temp = e, %):
  # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
-theta_new := collect(%,e):
+theta_new := collect(%,[e,t]):
 
 # Substitute new epsilon into Eta
 eval(full_Eta, e = eps_new):
@@ -221,6 +224,7 @@ subs(eps_temp = e, %):
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,'trig'):
+algsubs(theta(ts,x) = Theta, %):
 Eta := unapply(collect(%,e),Theta,x):
 
 # Print results
