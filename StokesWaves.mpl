@@ -170,7 +170,10 @@ for n from 1 to e_order do
   # Create list of variables for which to solve
   unassign('i', 'j'):
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
-  indets(%):
+  eval(%):
+
+  indets(%, function) union indets(%, name):
+  remove(type, %, constant):
   % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
