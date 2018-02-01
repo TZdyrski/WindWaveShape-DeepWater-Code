@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 5: # highest order in epsilon to keep (leading order is
+e_order := 6: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -202,7 +202,10 @@ full_Eta := combine(%,'trig'):
 
 ## Redefine epsilon
 # Define epsilon to be the coefficient of the first harmonic, sin(theta)
-eps_old := coeff(%,cos(theta(ts,x))):
+eps_old := coeff(full_Eta,cos(theta(ts,x))):
+# Define epsilon as half the wave height
+eps_old := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) - algsubs(theta(ts,x) = Pi,
+  full_Eta)):
 # Invert relation
 eps_temp = series(eps_old + O(e^(e_order+1)),e):
 solve(%,e):
