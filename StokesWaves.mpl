@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 4: # highest order in epsilon to keep (leading order is
+e_order := 5: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -192,8 +192,8 @@ Eta := unapply(collect(%,e),ts,x):
 
 ## Redefine epsilon
 # Define epsilon to be the coefficient of the first harmonic, sin(theta)
-Eta(ts,x):
-algsubs(theta=Theta, %):
+simplify(Eta(ts,x)):
+full_Eta := applyrule(simplify(theta)=Theta, %):
 eps_old := coeff(%,cos(Theta)):
 # Invert relation
 eps_temp = series(eps_old + O(e^(e_order+1)),e):
@@ -209,10 +209,8 @@ subs(eps_temp = e, %):
 simplify(%, {e^(e_order+1)=0}):
 theta_new := collect(%,e):
 
-# Replace theta with temporary variable Theta
-algsubs(theta=Theta, Eta(ts,x)):
 # Substitute new epsilon into Eta
-eval(%, e = eps_new):
+eval(full_Eta, e = eps_new):
 subs(eps_temp = e, %):
 # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
