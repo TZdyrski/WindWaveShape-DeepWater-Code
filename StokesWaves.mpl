@@ -164,6 +164,12 @@ for n from 1 to e_order do
   # Ensure coefficients of each harmonic vanish (by orthogonality)
   pdsolve(trig_coeffs[n] union eval({assumptions}), %):
 
+  # If more than one solution is found, we have a set of sets; choose
+  # the first one
+  if type(%[1],set) then
+    %[1]:
+  end if:
+
   # Assign results
   assign(%):
 
