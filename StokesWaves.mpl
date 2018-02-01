@@ -184,46 +184,30 @@ for n from 2 to e_order do
   # Gather terms
   comb_bc[n] := collect(%, [sin(Theta),cos(Theta)]):
 
-  # Determine compatibility conditions to remove resonant terms
-  compatibility[n] := [
-    coeff(lhs(%), cos(Theta)) = 0,
-    coeff(lhs(%), sin(Theta)) = 0]:
+  # Solve each harmonic separately
+  unassign('m'):
+  for m from 1 to n do
+    # Extract coefficients of m-th harmonic
+    trig_coeffs[n,m] := [
+      coeff(lhs(comb_bc[n]), cos(m*Theta)) = 0,
+      coeff(lhs(comb_bc[n]), sin(m*Theta)) = 0]:
 
-  # Undo replacement
-  comb_bc[n] := algsubs(Theta=theta,comb_bc[n]):
-  compatibility[n] := algsubs(Theta=theta,compatibility[n]):
+    # Create list of variables for which to solve
+    unassign('i', 'j'):
+    {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
+    indets(%):
+    % minus {ts,x,z}:
 
-  # Make sure compatibility condition isn't already satisfied
-  if compatibility[n] <> {0 = 0} then
+    # Ensure coefficients of each harmonic vanish (by orthogonality)
+    pdsolve([op(trig_coeffs[n,m]), assumptions], %):
 
-    # Solve compatibility equations
-    unassign('j'):
+    # Assign results
+    assign(%):
 
-    compat_sols[n] := pdsolve([op(compatibility[n]), assumptions],
-      {seq(cat(`A__`,j,`,1`)(tsLess),j=1..n-1), cat(c__,n-1)}):
+  end do:
 
-    # Assign results to y[n]
-    assign(compat_sols[n]):
-
-    # Substitute new results into previous orders
-    unassign('k'):
-    for k from 0 to n do
-      cat(eta__,k)(ts,x) := eval(cat(eta__,k)(ts,x)):
-      cat(phi__,k)(ts,x,z) := eval(cat(phi__,k)(ts,x,z)):
-    end do:
-  end if:
-
-  # Solve PDE with BCs
-  sols[n] := pdsolve({comb_bc[n], assumptions}):
-
-  # Verify this is a solution
-  if(pdetest(sols[n], comb_bc[n]) <> 0) then
-    error cat("False solution at ",n,"th order"):
-    quit:
-  end if:
 
   # Assign results to functions
-  assign(sols[n]):
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
     # Ensure that all derivatives are evaluating using previous solutions
     cat(eta_sol__,n)(ts,x):
@@ -231,11 +215,13 @@ for n from 2 to e_order do
     simplify(%):
   cat(eta__,n) := unapply(%, ts, x):
 
-  #TEMP: remove solutions proportional to lower orders
-  unassign('j'):
-  for j from 1 to n-1 do
-    cat(`A__`,n,`,`,j) := 0:
-  end do:
+
+  # Verify this is a solution
+  if(lhs(comb_bc[n]) <> 0) then
+    error cat("False solution at ",n,"th order"):
+    quit:
+  end if:
+
 
 end do:
 
