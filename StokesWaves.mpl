@@ -243,8 +243,17 @@ solve(%,e):
 #algsubs(Theta=theta,%):
 eps_new := convert(%, polynom):
 
-# Re-insert defintions of t[i]
-eval(Eta(ts,x), {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+# Re-insert defintions of t[i] into theta
+eval(theta, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+# Substitute new epsilon into theta
+eval(%, e = eps_new):
+subs(eps_temp = e, %):
+ # Remove terms above order $e_order$
+simplify(%, {e^(e_order+1)=0}):
+theta_new := collect(%,e):
+
+# Replace theta with temporary variable Theta
+algsubs(theta=Theta, Eta(ts,x)):
 # Substitute new epsilon into Eta
 eval(%, e = eps_new):
 subs(eps_temp = e, %):
@@ -252,7 +261,7 @@ subs(eps_temp = e, %):
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,'trig'):
-Eta := unapply(collect(%,e),t,x):
+Eta := unapply(collect(%,e),Theta,x):
 
 # Print results
 if debugging then
@@ -260,4 +269,6 @@ if debugging then
 end if:
 
 print("Final Answer"):
-print(Eta(t,x)):
+print(Eta(Theta,x)):
+print("with"):
+print(Theta = theta_new):
