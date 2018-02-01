@@ -11,13 +11,20 @@
 restart:
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
+bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
+			# upwards) of the bottom; can be -infinity
 
 # Define constants
-constants := constants, h:
+# Note: this is a hack-y way of doing this: MAPLE doesn't recognize that
+# bot_depth :: constant implies -bot_depth :: const. So, we extract all the
+# indeterminants (in this case, variable names) from the expression for
+# bot_depth
+op(indets(bot_depth)):
+constants := constants, %:
 
 # Define form of pressure forcing
 P(t,x) := 0:
@@ -81,7 +88,7 @@ for i from 1 to e_order do
   dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
 
   # Evaluate bot_bc limit now
-  bot_bc[i] := limit(bot_bc[i], z=-h):
+  bot_bc[i] := limit(bot_bc[i], z=bot_depth):
 
   pde[i] := incomp[i]:
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
@@ -121,7 +128,11 @@ for n from 1 to e_order do
 
   # Create orthogonal basis
   unassign('i','j'):
-  add(cosh(j*(z+h))*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+  if bot_depth <> -infinity then
+    add(cosh(j*(z-bot_depth))*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+  else
+    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+  end if:
   convert(%,expsincos):
   cat(phi_ansatz__,n) := unapply(%, ts, x, z):
 
