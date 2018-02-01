@@ -226,6 +226,7 @@ simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,'trig'):
 algsubs(theta(ts,x) = Theta, %):
+simplify(%):
 Eta := unapply(collect(%,e),Theta,x):
 
 # Print results
