@@ -191,7 +191,7 @@ for n from 1 to e_order do
   cat(eta__,n) := unapply(%, ts, x):
 
   # Verify this is a solution
-  if(lhs(comb_bc[n]) <> 0) then
+  if(simplify(lhs(comb_bc[n])) <> 0) then
     error cat("False solution at ",n,"th order"):
     quit:
   end if:
