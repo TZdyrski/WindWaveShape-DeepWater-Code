@@ -99,7 +99,6 @@ for i from 1 to e_order do
 end do:
 
 # Define argument of sin/cosine
-#theta := x-add(cat(t__,i)*cat(c__,i),i=0..t_num):
 theta_deriv := {
   diff(theta(ts,x),x) = 1,
   seq(diff(theta(ts,x),cat(t__,j)) = -cat(c__,j),j=0..t_num) }:
