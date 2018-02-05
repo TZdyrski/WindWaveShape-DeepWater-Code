@@ -15,7 +15,7 @@ e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
-bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
+bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
 
 # Define constants
@@ -24,10 +24,11 @@ bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
 # indeterminants (in this case, variable names) from the expression for
 # bot_depth
 op(indets(bot_depth)):
-constants := constants, %:
+assume(e > 0):
+constants := constants, %, e:
 
-# Define constants
-Physics:-Parameters('p', 'e'):
+# Hide tilde from variables with "assume" properties
+interface(showassumed=0):
 
 # Define form of pressure forcing
 P := 0:
@@ -224,19 +225,28 @@ nonlin_param_def := coeff(full_Eta,cos(theta(ts,x))):
 
 # Collect by order and simplify
 nonlin_param_def := collect(nonlin_param_def, e, simplify):
-nonlin_param_def := series(% + O(e^(e_order+1)),e):
-  # Make inverting the series computationally easier by replacing epsilon
-  # coefficients with constants
-  seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e^i)),
-    i=1..e_order):
-  eps_new = subs(seq(coeff(nonlin_param_def, e^i) = cat(B__,i),
-    i=1..e_order), nonlin_param_def):
+# Replace e (a constant) with a temporary (non-constant) variable,
+# e_var, so we can invert
+nonlin_param_def := subs(e = e_var, nonlin_param_def):
+#Convert to a series
+nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
+
+# Make inverting the series computationally easier by replacing epsilon
+# coefficients with constants
+seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e_var^i)),
+i=1..e_order):
+eps_new = subs(seq(coeff(nonlin_param_def, e_var^i) = cat(B__,i),
+i=1..e_order), nonlin_param_def):
+
 # Invert relation from eps_new(e) to e(eps_new)
-solve(%,e):
-  # Undo replacement
-  subs(seq(cat(B__,i) = cat(eps_coeff__,i), i=1..e_order), %):
+solve(%,e_var):
+
+# Undo replacement of coefficients with constants
+subs(seq(cat(B__,i) = cat(eps_coeff__,i), i=1..e_order), %):
 # Redefine nonlinear parameter in terms of eps_new
 nonlin_param_def := convert(%, polynom):
+# Undo replacement of e with temporary variable e_var
+nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
 # Re-insert defintions of t[i] into theta
 x - add(seq(cat(t__,i)*cat(c__,i),i=0..t_num)):
