@@ -15,7 +15,7 @@ e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
-bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
+bot_depth := -h:        # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
 
 # Define constants
@@ -30,7 +30,7 @@ constants := constants, %:
 Physics:-Parameters('p', 'e'):
 
 # Define form of pressure forcing
-P := e*p*Eta:
+P := 0:
 
 # Define group of time scales
 ts := seq(cat(t__,j)(t),j=0..t_num):
@@ -215,33 +215,42 @@ unassign('i'):
 simplify(Eta(t,x)):
 full_Eta := combine(%,trig):
 
-## Redefine epsilon
-# Define epsilon to be the coefficient of the first harmonic, sin(theta)
-eps_old := coeff(full_Eta,cos(theta(ts,x))):
-# Define epsilon as half the wave height
-eps_old := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) - algsubs(theta(ts,x) = Pi,
-  full_Eta)):
+# Define nonlinearity parameter (in terms of e) to be the coefficient of
+# the first harmonic, sin(theta)
+nonlin_param_def := coeff(full_Eta,cos(theta(ts,x))):
+# Define nonlinearity parameter (in terms of e) to be half the wave height
+#nonlin_param_def := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) -
+#  algsubs(theta(ts,x) = Pi, full_Eta)):
 
 # Collect by order and simplify
-eps_old := collect(eps_old, e, simplify):
-# Invert relation
-eps_temp = series(eps_old + O(e^(e_order+1)),e):
+nonlin_param_def := collect(nonlin_param_def, e, simplify):
+nonlin_param_def := series(% + O(e^(e_order+1)),e):
+  # Make inverting the series computationally easier by replacing epsilon
+  # coefficients with constants
+  seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e^i)),
+    i=1..e_order):
+  eps_new = subs(seq(coeff(nonlin_param_def, e^i) = cat(B__,i),
+    i=1..e_order), nonlin_param_def):
+# Invert relation from eps_new(e) to e(eps_new)
 solve(%,e):
-eps_new := convert(%, polynom):
+  # Undo replacement
+  subs(seq(cat(B__,i) = cat(eps_coeff__,i), i=1..e_order), %):
+# Redefine nonlinear parameter in terms of eps_new
+nonlin_param_def := convert(%, polynom):
 
 # Re-insert defintions of t[i] into theta
 x - add(seq(cat(t__,i)*cat(c__,i),i=0..t_num)):
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
-eval(%, e = eps_new):
-subs(eps_temp = e, %):
+eval(%, e = nonlin_param_def):
+subs(eps_new = e, %):
  # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 theta_new := collect(%,[e,t], simplify):
 
 # Substitute new epsilon into Eta
-eval(full_Eta, e = eps_new):
-subs(eps_temp = e, %):
+eval(full_Eta, e = nonlin_param_def):
+subs(eps_new = e, %):
 # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
