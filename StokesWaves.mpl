@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 3: # highest order in epsilon to keep (leading order is
+e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -79,9 +79,13 @@ BOT_BC := convert(BOT_BC, Diff):
 KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
-# Collect terms order-by-order; remove terms above order $e_order$
-KIN_BC := simplify(collect(KIN_BC,e), {e^(e_order+1)=0}):
-DYN_BC := simplify(collect(DYN_BC,e), {e^(e_order+1)=0}):
+# Remove terms above order $e_order$
+KIN_BC := simplify(KIN_BC, {e^(e_order+1) = 0}):
+DYN_BC := simplify(DYN_BC, {e^(e_order+1) = 0}):
+
+# Expand equations for coeff()
+KIN_BC := expand(KIN_BC):
+DYN_BC := expand(DYN_BC):
 
 # Collect terms order-by-order
 unassign('i'):
