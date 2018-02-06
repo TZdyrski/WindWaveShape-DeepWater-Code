@@ -33,8 +33,8 @@ interface(showassumed=0):
 # Define form of pressure forcing
 P := 0:
 
-# Define group of time scales
-ts := seq(cat(t__,j)(t),j=0..t_num):
+# Define group of time scales dependent on t
+ts__t := seq(cat(t__,j)(t),j=0..t_num):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
@@ -48,22 +48,14 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
-Phi := (t,x,z) -> add(cat(phi__,i)(ts,x,z)*e^i, i=1..e_order):
-Eta := (t,x) -> add(cat(eta__,i)(ts,x)*e^i, i=1..e_order):
+Phi := unapply(add(cat(phi__,i)(ts__t,x,z)*e^i, i=1..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,i)(ts__t,x)*e^i, i=1..e_order),t,x):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
   j=0..t_num)}):
 DYN_BC := simplify(DYN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
   j=0..t_num)}):
-
-# Undefine t-dependence (so t[j] are just variables, not functions of
-# t); this makes solving the systems easier
-ts := seq(cat(t__,j),j=0..t_num):
-tsLess := seq(cat(t__,j),j=1..t_num):
-unassign(i):
-KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, KIN_BC):
-DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, DYN_BC):
 
 # Taylor Expand
 KIN_BC := convert(taylor(lhs(KIN_BC), z=0, e_order+1), polynom) = 0:
@@ -72,6 +64,14 @@ DYN_BC := convert(taylor(lhs(DYN_BC), z=0, e_order+1), polynom) = 0:
 # Evaluate at surface
 KIN_BC := eval(KIN_BC, z=Eta(t,x)):
 DYN_BC := eval(DYN_BC, z=Eta(t,x)):
+
+# Undefine t-dependence (so t[j] are just variables, not functions of
+# t); this makes solving the systems easier
+ts := seq(cat(t__,j),j=0..t_num):
+tsLess := seq(cat(t__,j),j=1..t_num):
+unassign(i):
+KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, KIN_BC):
+DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, DYN_BC):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
@@ -217,6 +217,7 @@ unassign('i'):
 
 # Clean up result
 simplify(Eta(t,x)):
+subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 full_Eta := combine(%,trig):
 
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
