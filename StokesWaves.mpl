@@ -179,9 +179,6 @@ for n from 1 to e_order do
   comb_bc[n] := subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
     -1), comb_bc[n]): 
 
-  # Gather terms
-  comb_bc[n] := collect(%, [sin(theta(ts,x)),cos(theta(ts,x))]):
-
   # Solve each harmonic separately
   unassign('m'):
   trig_coeffs[n] := {}:
