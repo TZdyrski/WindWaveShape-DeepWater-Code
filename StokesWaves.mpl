@@ -24,14 +24,18 @@ bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 # indeterminants (in this case, variable names) from the expression for
 # bot_depth
 op(indets(bot_depth)):
-assume(e > 0):
-constants := constants, %, e:
+assume(e > 0, psi__p::real, p>0):
+constants := constants, %, e, psi__p, p:
 
 # Hide tilde from variables with "assume" properties
 interface(showassumed=0):
 
 # Define form of pressure forcing
-P := 0:
+#P := 0:
+# Since P is proportional to e*Eta, p__n will be defined in terms of
+# eta__(n-1); therefore, we need eta__0 to be defined
+unassign('j'):
+eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num),x):
 
 # Define group of time scales dependent on t
 ts__t := seq(cat(t__,j)(t),j=0..t_num):
@@ -50,6 +54,7 @@ DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
 # Define Phi and Eta in a perturbation series
 Phi := unapply(add(cat(phi__,i)(ts__t,x,z)*e^i, i=1..e_order),t,x,z):
 Eta := unapply(add(cat(eta__,i)(ts__t,x)*e^i, i=1..e_order),t,x):
+P := unapply(add(cat(p__,i)(ts__t,x)*e^i, i=1..e_order),t,x):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
@@ -146,6 +151,13 @@ for n from 1 to e_order do
   # Substitute orthogonal basis
   comb_bc[n] := eval(comb_bc[n], {cat(phi__,n) = cat(phi_ansatz__,n)}):
 
+  # Determine pressure at this order
+  p*cat(eta__,n-1)(ts,x):
+
+  cat(p__,n) := unapply(
+    subsindets(%, specfunc(cos), expr -> apply(op(0,expr),op(1,expr)+
+    psi__p)) ,ts,x):
+
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
 
@@ -153,7 +165,19 @@ for n from 1 to e_order do
   comb_bc[n] := eval(comb_bc[n], theta_deriv):
 
   # Combine and simplify
-  combine(comb_bc[n], trig):
+  comb_bc[n] := combine(comb_bc[n], trig):
+
+  # Replace j*theta with theta__j
+  unassign('j'):
+  comb_bc[n] := subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
+    -1), comb_bc[n]): 
+
+  # Expand trig so that any sin(theta + phi__p) terms are split
+  comb_bc[n] := expand(comb_bc[n]):
+
+  # Undo replacement of j*theta with theta__j
+  comb_bc[n] := subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
+    -1), comb_bc[n]): 
 
   # Gather terms
   comb_bc[n] := collect(%, [sin(theta(ts,x)),cos(theta(ts,x))]):
