@@ -276,12 +276,17 @@ nonlin_param_def := convert(%, polynom):
 # Undo replacement of e with temporary variable e_var
 nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
-# Re-insert defintions of t[i] into theta
+# Define theta
 x - add(seq(cat(t__,i)*cat(c__,i),i=0..t_num)):
+# Re-insert defintions of t[i] into theta
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
 eval(%, e = nonlin_param_def):
 subs(eps_new = e, %):
+# Re-insert defintions of t[i] into theta (again)
+eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+# Taylor expand in t to make sure we don't have any *functions* of epsilon
+convert(taylor(%, t=0, e_order+1),polynom):
  # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 theta_new := collect(%,[e,t], simplify):
@@ -289,6 +294,20 @@ theta_new := collect(%,[e,t], simplify):
 # Substitute new epsilon into Eta
 eval(full_Eta, e = nonlin_param_def):
 subs(eps_new = e, %):
+
+# Now, the coeffs of cos/sin may have functions of t[i]; since these
+# would imply higher precision than we really have, Taylor expand the
+# coefficients
+
+  # Replace theta(ts,x) with a constant Theta so it won't be expanded
+  algsubs(theta(ts,x)=Theta,%):
+  # Re-insert defintions of t[i] into theta
+  eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+  # Taylor expand
+  convert(taylor(%,t=0,e_order+1),polynom):
+  # Undo replacement
+  algsubs(Theta=theta(ts,x),%):
+
 # Remove terms above order $e_order$
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
