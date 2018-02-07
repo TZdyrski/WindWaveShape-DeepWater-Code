@@ -122,8 +122,8 @@ unassign('n'):
 ## Start Loop
 for n from 1 to e_order do
   if debugging then
-    print("########################################################################"):
-    print(cat("Order ",n)):
+    print(`########################################################################`):
+    print(cat(`Order `,n)):
   end if:
 
   # Eliminate eta[n] from dyn_bc
@@ -228,7 +228,7 @@ for n from 1 to e_order do
 
   # Verify this is a solution
   if(simplify(convert(lhs(comb_bc[n]),expsincos)) <> 0) then
-    error cat("False solution at ",n,"th order"):
+    error cat(`False solution at `,n,`th order`):
     quit:
   end if:
 
@@ -318,10 +318,10 @@ simplify),Theta,x):
 
 # Print results
 if debugging then
-  print("########################################################################"):
+  print(`########################################################################`):
 end if:
 
-print("Final Answer"):
+print(`Final Answer`):
 print(Eta(Theta,x)):
-print("with"):
+print('with'):
 print(Theta = theta_new):
