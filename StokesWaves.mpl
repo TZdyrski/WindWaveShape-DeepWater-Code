@@ -137,6 +137,7 @@ TaylorExpand := proc(expr,n) local j,k:
   eval(%, {seq(cat(t__,j) = alpha^j*cat(t__,j), j=0..t_num)}):
 
   # Remove terms above order $e_order$
+  expand(%):
   simplify(%, {alpha^(n+1)=0}):
 
   # Remove dummy perturbation parameter alpha
@@ -317,6 +318,7 @@ eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Taylor expand in t to make sure we don't have any *functions* of epsilon
 convert(taylor(%, t=0, e_order+1),polynom):
  # Remove terms above order $e_order$
+expand(%):
 simplify(%, {e^(e_order+1)=0}):
 theta_new := collect(%,[e,t], simplify):
 
@@ -338,6 +340,7 @@ subs(eps_new = e, %):
   algsubs(Theta=theta(ts,x),%):
 
 # Remove terms above order $e_order$
+expand(%):
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,trig):
