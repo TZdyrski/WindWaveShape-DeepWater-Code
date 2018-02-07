@@ -11,7 +11,7 @@
 restart:
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -260,7 +260,26 @@ for n from 1 to e_order do
   cat(eta__,n) := unapply(%, ts, x):
 
   # Verify this is a solution
-  if(simplify(convert(lhs(comb_bc[n]),expsincos)) <> 0) then
+  # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
+  # automatically satisified by our basis functions
+  convert({KIN_BC, DYN_BC},Diff):
+  value(%):
+
+  # Evaluate derivatives
+  eval(%, theta_deriv):
+
+  # Re-insert defintions of t[i] into theta
+  eval(%, {seq(cat(t__,i) = e^i*t, i=0..n)}):
+
+  # Remove terms above order n
+  expand(%):
+  simplify(%, {e^(n+1)=0}):
+
+  # Simplify expressions
+  convert(%, expsincos):
+  simplify(%):
+
+  if(% <> {0=0}) then
     error cat(`False solution at `,n,`th order`):
     quit:
   end if:
