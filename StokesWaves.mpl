@@ -312,7 +312,9 @@ subs(eps_new = e, %):
 simplify(%, {e^(e_order+1)=0}):
 # Simplify
 combine(%,trig):
+# Replace theta(ts,x) with Theta to make it look nicer
 algsubs(theta(ts,x) = Theta, %):
+# Collect terms and simplify
 Eta := unapply(collect(%,
 [e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
 simplify),Theta,x):
