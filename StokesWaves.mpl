@@ -195,7 +195,7 @@ for n from 1 to e_order do
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
   eval(%):
 
-  indets(%, function) union indets(%, name):
+  indets(%, `assignable`):
   remove(type,%,constant):
   % minus {ts,x,z}:
 
