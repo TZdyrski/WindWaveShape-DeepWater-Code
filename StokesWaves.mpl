@@ -317,7 +317,7 @@ subs(eps_new = e, %):
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Taylor expand in t to make sure we don't have any *functions* of epsilon
 convert(taylor(%, t=0, e_order+1),polynom):
- # Remove terms above order $e_order$
+# Remove terms above order $e_order$
 expand(%):
 simplify(%, {e^(e_order+1)=0}):
 theta_new := collect(%,[e,t], simplify):
