@@ -206,7 +206,7 @@ for n from 1 to e_order do
   # Combine and simplify
   comb_bc[n] := combine(comb_bc[n], trig):
 
-  # Expand trigso that any sin(theta + phi__p) terms are split
+  # Expand trig so that any sin(theta + phi__p) terms are split
   comb_bc[n] := TrigExpand(comb_bc[n]):
 
   # Solve each harmonic separately
