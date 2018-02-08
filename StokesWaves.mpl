@@ -61,6 +61,22 @@ TruncateExpr := proc(expr, trunc_order)
   return %:
 end proc:
 
+TrigExpand := proc(expr) local j:
+  description "Expand trig functions but doesn't expand multiples of theta":
+
+  unassign('j'):
+  # Replace j*theta with theta__j
+  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
+    -1), expr):
+  # Expand trig so that any sin(theta + phi__p) terms are split
+  expand(%):
+  # Undo replacement of j*theta with theta__j
+  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
+    -1), %):
+
+  return %:
+end proc:
+
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
 BOT_BC := diff(Phi(t,x,z),z) = 0:
@@ -135,29 +151,6 @@ theta_deriv := {
 unassign('i'):
 assumptions := `A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
   theta(ts,x) <> 0, theta(ts,x) <> Pi/2, c__0 <> -1:
-
-# Define function that expands trig functions but doesn't expand
-# multiples of theta
-TrigExpand := proc(expr) local j:
-  description "Expand trig functions but doesn't expand multiples of theta":
-
-  unassign('j'):
-
-  # Replace j*theta with theta__j
-  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
-    -1), expr):
-
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  expand(%):
-
-  # Undo replacement of j*theta with theta__j
-  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
-    -1), %):
-
-  return %:
-
-end proc:
-
 
 unassign('n'):
 ## Start Loop
