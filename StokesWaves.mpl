@@ -171,6 +171,7 @@ for n from 1 to e_order do
 
   # Substitute eta[n] into kin_bc
   cat(eta_sol__,n) := unapply(value(rhs(%)), ts,x):
+
   # Ensure that all derivatives are evaluating using previous solutions
   convert(kin_bc[n],Diff):
   eval(%, cat(eta__,n) = cat(eta_sol__,n)):
