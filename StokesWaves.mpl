@@ -155,7 +155,7 @@ theta_deriv := {
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-assumptions := `A__1,1`(tsLess) = 0, `B__1,1`(tsLess) <> 0,
+assumptions := `A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
   theta(ts,x) <> 0, theta(ts,x) <> Pi/2, c__0 <> -1:
 
 unassign('n'):
