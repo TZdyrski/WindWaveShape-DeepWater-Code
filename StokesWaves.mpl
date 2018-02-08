@@ -111,6 +111,8 @@ tsLess := seq(cat(t__,j),j=1..t_num):
 unassign(i):
 KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, KIN_BC):
 DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, DYN_BC):
+Phi := unapply(add(cat(phi__,i)(ts,x,z)*e^i, i=1..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,i)(ts,x)*e^i, i=1..e_order),t,x):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
