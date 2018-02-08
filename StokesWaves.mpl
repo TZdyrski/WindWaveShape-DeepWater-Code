@@ -154,9 +154,21 @@ for n from 1 to e_order do
   # Determine pressure at this order
   p*cat(eta__,n-1)(ts,x):
 
-  cat(p__,n) := unapply(
-    subsindets(%, specfunc(cos), expr -> apply(op(0,expr),op(1,expr)+
-    psi__p)) ,ts,x):
+  # Combine trig functions so we only shift things like sin(2*theta) ->
+  # sin(2*theta + psi__p), and not 2*sin(theta)*cos(theta) ->
+  # 2*sin(theta+psi__p)*cos(theta+psi__p)
+  combine(%,trig):
+
+  # Replace a*theta with a*theta + psi__p
+  # Note: here we need to replace theta with another variable or else
+  # applyrule will recursively replace a*theta -> a*theta + psi__p
+  # infinitely many times
+  applyrule([sin(a::integer*theta(ts,x)+b::anything) = sin(a*Theta(ts,x) +
+    b + psi__p),cos(a::integer*theta(ts,x)+b::anything) =
+    cos(a*Theta(ts,x) + b + psi__p)], %):
+  # Undo replacement
+  subs(Theta(ts,x) = theta(ts,x),%);
+  cat(p__,n) := unapply(%, ts, x):
 
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
