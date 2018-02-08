@@ -238,9 +238,9 @@ for n from 1 to e_order do
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
    seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
    cat(c__,n-1)}:
-  eval(%):
+  indets(%):
+  % intersect indets(trig_coeffs[n],`assignable`):
 
-  indets(%, `assignable`):
   remove(type,%,constant):
   % minus {ts,x,z}:
 
