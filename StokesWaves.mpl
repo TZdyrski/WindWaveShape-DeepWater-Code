@@ -18,6 +18,9 @@ debugging := false: # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
 
+# Define global order of expansions
+Order := e_order+1:
+
 # Define constants
 # Note: this is a hack-y way of doing this: MAPLE doesn't recognize that
 # bot_depth :: constant implies -bot_depth :: const. So, we extract all the
@@ -42,6 +45,21 @@ ts__t := seq(cat(t__,j)(t),j=0..t_num):
 
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
+
+# Define local procedures
+TruncateExpr := proc(expr, trunc_order)
+  description "truncate expression to order trunc_order":
+
+  # Replace e (a constant) with a temporary (non-constant) variable,
+  # e_var, so we can convert to a series
+  subs(e = e_var, expr):
+  # Remove terms above order $e_order$
+  convert(series(%+O(e_var^(trunc_order+1)),e_var), polynom):
+  # Undo replacement of e with temporary variable e_var
+  subs(e_var = e, %):
+
+  return %:
+end proc:
 
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
@@ -85,8 +103,8 @@ KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
 # Remove terms above order $e_order$
-KIN_BC := simplify(KIN_BC, {e^(e_order+1) = 0}):
-DYN_BC := simplify(DYN_BC, {e^(e_order+1) = 0}):
+KIN_BC := TruncateExpr(lhs(KIN_BC),e_order) = 0:
+DYN_BC := TruncateExpr(lhs(DYN_BC),e_order) = 0:
 
 # Expand equations for coeff()
 KIN_BC := expand(KIN_BC):
@@ -377,7 +395,7 @@ eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 convert(taylor(%, t=0, e_order+1),polynom):
 # Remove terms above order $e_order$
 expand(%):
-simplify(%, {e^(e_order+1)=0}):
+TruncateExpr(%,e_order):
 theta_new := collect(%,[e,t], simplify):
 
 # Substitute new epsilon into Eta
@@ -399,7 +417,7 @@ subs(eps_new = e, %):
 
 # Remove terms above order $e_order$
 expand(%):
-simplify(%, {e^(e_order+1)=0}):
+TruncateExpr(%,e_order):
 # Simplify
 combine(%,trig):
 # Replace theta(ts,x) with Theta to make it look nicer
