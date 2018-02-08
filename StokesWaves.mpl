@@ -367,6 +367,12 @@ i=1..e_order), nonlin_param_def):
 
 # Invert relation from eps_new(e) to e(eps_new)
 solve(%,e_var):
+# If more than one solution is found, we have a set of sets; remove
+# any sets containing imaginary solutions; then, choose the first one
+if numelems({%}) > 1 then
+  remove(has,{%},I):
+  %[1]:
+end if:
 
 # Undo replacement of coefficients with constants
 subs(seq(cat(M__,i) = cat(eps_coeff__,i), i=1..e_order), %):
