@@ -187,8 +187,10 @@ for n from 1 to e_order do
     trig_coeffs[n] := trig_coeffs[n] union 
     { coeff(lhs(comb_bc[n]), cos(m*theta(ts,x))) = 0,
       coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
-
   end do:
+
+  # Simplify equations
+  trig_coeffs[n] := simplify(trig_coeffs[n]):
 
   # Create list of variables for which to solve
   unassign('i', 'j'):
