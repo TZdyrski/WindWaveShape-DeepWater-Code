@@ -17,6 +17,10 @@ t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
+pres_forcing := false: # if true, apply pressure forcing to the surface
+		       # as P(theta) = e*p*eta(theta + psi__p); if
+		       # false, set P(theta) = 0. Here,
+		       # theta=x-c__0*t[0]-c__1*t[1]-...
 
 # Define global order of expansions
 Order := e_order+1:
@@ -34,7 +38,7 @@ constants := constants, %, e, psi__p, p:
 interface(showassumed=0):
 
 # Define form of pressure forcing
-P := 0:
+if not pres_forcing then P := 0 end if:
 # Since P is proportional to e*Eta, p__n will be defined in terms of
 # eta__(n-1); therefore, we need eta__0 to be defined
 unassign('j'):
