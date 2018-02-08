@@ -31,7 +31,7 @@ constants := constants, %, e, psi__p, p:
 interface(showassumed=0):
 
 # Define form of pressure forcing
-#P := 0:
+P := 0:
 # Since P is proportional to e*Eta, p__n will be defined in terms of
 # eta__(n-1); therefore, we need eta__0 to be defined
 unassign('j'):
@@ -266,6 +266,32 @@ for n from 1 to e_order do
 
   # Assign results to eta__n
   cat(eta__,n) := unapply(%, ts, x):
+
+  # For n > 1, remove the homogenous term
+  if n > 1 then
+
+    # Expand trig so that any sin(theta + phi__p) terms are split
+    TrigExpand(cat(eta__,n)(ts,x)):
+
+    # Select homogenous terms
+    { coeff(%, cos(theta(ts,x))) = 0,
+      coeff(%, sin(theta(ts,x))) = 0 }:
+
+    # Simplify equations
+    simplify(%):
+
+    # Eliminate homogenous term
+    sols := solve(%, {cat(`A__`,n,`,1`)(tsLess),
+      cat(`B__`,n,`,1`)(tsLess)}):
+
+    # Assign results
+    assign(%):
+
+    # Re-apply results to phi__n and eta__n
+    cat(phi__,n) := unapply(cat(phi__,n)(ts,x,z), ts, x, z):
+    cat(eta__,n) := unapply(cat(eta__,n)(ts,x,z), ts, x, z):
+
+  end if:
 
   ## Verify this is a solution
   # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
