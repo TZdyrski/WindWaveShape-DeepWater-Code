@@ -118,34 +118,6 @@ unassign('i'):
 assumptions := `A__1,1`(tsLess) <> 0, theta(ts,x) <> 0, theta(ts,x) <>
   Pi/2, c__0 <> -1:
 
-# Define function to Taylor expand in epsilon to order n
-TaylorExpand := proc(expr,n) local j,k:
-  description "Taylor expand expr in epsilon to order n":
-
-  # Initialize loop
-  expr:
-
-  # Taylor expand in t[j] to make sure we don't have any *functions* of
-  # epsilon
-  unassign('k'):
-  for k from 0 to t_num do
-    convert(taylor(%, cat(t__,k)=0, n+1),polynom):
-  end do:
-
-  # Multiply t[j] by a dummy perturbation parameter, alpha^j
-  unassign('j'):
-  eval(%, {seq(cat(t__,j) = alpha^j*cat(t__,j), j=0..t_num)}):
-
-  # Remove terms above order $e_order$
-  expand(%):
-  simplify(%, {alpha^(n+1)=0}):
-
-  # Remove dummy perturbation parameter alpha
-  eval(%, alpha=1):
-
-  return %:
-end proc:
-
 unassign('n'):
 ## Start Loop
 for n from 1 to e_order do
@@ -236,11 +208,6 @@ for n from 1 to e_order do
     remove(has,{sols},I):
     %[1]:
   end if:
-
-  # Taylor expand solutions in t[i] to appropriate order so we don't
-  # overestimate precision
-  subsindets(%,And(function, Not(assignable), Not(constant)),
-    expr -> TaylorExpand(expr,n)):
 
   # It's possible we'll have both exponentials and trig functions;
   # convert all trigh to exp
