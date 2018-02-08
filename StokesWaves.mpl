@@ -11,13 +11,13 @@
 restart:
 
 # Set runtime parameters
-e_order := 3: # highest order in epsilon to keep (leading order is
+e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
 			# upwards) of the bottom; can be -infinity
-pres_forcing := false: # if true, apply pressure forcing to the surface
+pres_forcing := true:  # if true, apply pressure forcing to the surface
 		       # as P(theta) = e*p*eta(theta + psi__p); if
 		       # false, set P(theta) = 0. Here,
 		       # theta=x-c__0*t[0]-c__1*t[1]-...
@@ -155,7 +155,7 @@ theta_deriv := {
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-assumptions := `A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
+assumptions := `A__1,1`(tsLess) = 0, `B__1,1`(tsLess) <> 0,
   theta(ts,x) <> 0, theta(ts,x) <> Pi/2, c__0 <> -1:
 
 unassign('n'):
@@ -349,9 +349,19 @@ simplify(Eta(t,x)):
 subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 full_Eta := combine(%,trig):
 
+# First expand trig functions using sum rule
+TrigExpand(full_Eta):
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
-# the first harmonic, cos(theta)
-nonlin_param_def := coeff(TrigExpand(full_Eta),cos(theta(ts,x))):
+# the first harmonic, cos(theta) or sin(theta)
+{coeff(%, cos(theta(ts,x))), coeff(%, sin(theta(ts,x)))}:
+# Since Eta should only have a primary sin OR a primary cosine, one of
+# the preceding should be zero; remove this one
+% minus {0}:
+# Now, convert the set to a single element; bonus: if we were wrong and
+# there were both a primary sin AND a primary cosine term, we simply
+# choose one here
+nonlin_param_def := %[1]:
+
 # Define nonlinearity parameter (in terms of e) to be half the wave height
 #nonlin_param_def := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) -
 #  algsubs(theta(ts,x) = Pi, full_Eta)):
