@@ -118,6 +118,29 @@ unassign('i'):
 assumptions := `A__1,1`(tsLess) <> 0, theta(ts,x) <> 0, theta(ts,x) <>
   Pi/2, c__0 <> -1:
 
+# Define function that expands trig functions but doesn't expand
+# multiples of theta
+TrigExpand := proc(expr) local j:
+  description "Expand trig functions but doesn't expand multiples of theta":
+
+  unassign('j'):
+
+  # Replace j*theta with theta__j
+  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
+    -1), expr):
+
+  # Expand trig so that any sin(theta + phi__p) terms are split
+  expand(%):
+
+  # Undo replacement of j*theta with theta__j
+  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
+    -1), %):
+
+  return %:
+
+end proc:
+
+
 unassign('n'):
 ## Start Loop
 for n from 1 to e_order do
@@ -179,17 +202,8 @@ for n from 1 to e_order do
   # Combine and simplify
   comb_bc[n] := combine(comb_bc[n], trig):
 
-  # Replace j*theta with theta__j
-  unassign('j'):
-  comb_bc[n] := subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
-    -1), comb_bc[n]): 
-
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  comb_bc[n] := expand(comb_bc[n]):
-
-  # Undo replacement of j*theta with theta__j
-  comb_bc[n] := subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
-    -1), comb_bc[n]): 
+  # Expand trigso that any sin(theta + phi__p) terms are split
+  comb_bc[n] := TrigExpand(comb_bc[n]):
 
   # Solve each harmonic separately
   unassign('m'):
