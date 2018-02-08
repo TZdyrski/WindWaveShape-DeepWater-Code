@@ -288,8 +288,10 @@ for n from 1 to e_order do
     assign(%):
 
     # Re-apply results to phi__n and eta__n
-    cat(phi__,n) := unapply(cat(phi__,n)(ts,x,z), ts, x, z):
-    cat(eta__,n) := unapply(cat(eta__,n)(ts,x,z), ts, x, z):
+    combine(cat(phi__,n)(ts,x,z), trig):
+    cat(phi__,n) := unapply(%, ts, x, z):
+    combine(cat(eta__,n)(ts,x), trig):
+    cat(eta__,n) := unapply(%, ts,x):
 
   end if:
 
