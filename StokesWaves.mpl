@@ -278,8 +278,8 @@ for n from 1 to e_order do
   # Evaluate theta derivatives
   eval(%,theta_deriv):
 
-  # Simplify
-  simplify(%):
+  # Combine trig functions
+  combine(%, trig):
 
   # Assign results to eta__n
   cat(eta__,n) := unapply(%, ts, x):
