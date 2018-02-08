@@ -230,17 +230,24 @@ for n from 1 to e_order do
   # Assign results
   assign(%):
 
-  # Assign results to functions
+  # Assign results to phi__n
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
-    # Ensure that all derivatives are evaluating using previous solutions
-    cat(eta_sol__,n)(ts,x):
-    convert(%,Diff):
-    simplify(%):
-    value(%):
-    eval(%,theta_deriv):
+
+  # Apply solution to eta__n
+  # Ensure that all derivatives are evaluating using previous solutions
+  convert(cat(eta_sol__,n)(ts,x),Diff):
+  value(%):
+
+  # Evaluate theta derivatives
+  eval(%,theta_deriv):
+
+  # Simplify
+  simplify(%):
+
+  # Assign results to eta__n
   cat(eta__,n) := unapply(%, ts, x):
 
-  # Verify this is a solution
+  ## Verify this is a solution
   # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
   # automatically satisified by our basis functions
   convert({KIN_BC, DYN_BC},Diff):
