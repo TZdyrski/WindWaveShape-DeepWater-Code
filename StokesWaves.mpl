@@ -115,8 +115,8 @@ theta_deriv := {
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-assumptions := `A__1,1`(tsLess) <> 0, theta(ts,x) <> 0, theta(ts,x) <>
-  Pi/2, c__0 <> -1:
+assumptions := `A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
+  theta(ts,x) <> 0, theta(ts,x) <> Pi/2, c__0 <> -1:
 
 # Define function that expands trig functions but doesn't expand
 # multiples of theta
@@ -164,9 +164,13 @@ for n from 1 to e_order do
   # Create orthogonal basis
   unassign('i','j'):
   if bot_depth <> -infinity then
-    add(cosh(j*(z-bot_depth))*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+    add(cosh(j*(z-bot_depth))*cat(`A__`,n,`,`,j)(tsLess)*
+      sin(j*theta(ts,x)), j=1..n) +
+    add(cosh(j*(z-bot_depth))*cat(`B__`,n,`,`,j)(tsLess)*
+      cos(j*theta(ts,x)), j=1..n):
   else
-    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n):
+    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n)+
+    add(exp(j*z)*cat(`B__`,n,`,`,j)(tsLess)*cos(j*theta(ts,x)), j=1..n):
   end if:
   convert(%,expsincos):
   cat(phi_ansatz__,n) := unapply(%, ts, x, z):
@@ -220,7 +224,9 @@ for n from 1 to e_order do
 
   # Create list of variables for which to solve
   unassign('i', 'j'):
-  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n), cat(c__,n-1)}:
+  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
+   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
+   cat(c__,n-1)}:
   eval(%):
 
   indets(%, `assignable`):
@@ -314,14 +320,14 @@ nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
 # coefficients with constants
 seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e_var^i)),
 i=1..e_order):
-eps_new = subs(seq(coeff(nonlin_param_def, e_var^i) = cat(B__,i),
+eps_new = subs(seq(coeff(nonlin_param_def, e_var^i) = cat(M__,i),
 i=1..e_order), nonlin_param_def):
 
 # Invert relation from eps_new(e) to e(eps_new)
 solve(%,e_var):
 
 # Undo replacement of coefficients with constants
-subs(seq(cat(B__,i) = cat(eps_coeff__,i), i=1..e_order), %):
+subs(seq(cat(M__,i) = cat(eps_coeff__,i), i=1..e_order), %):
 # Redefine nonlinear parameter in terms of eps_new
 nonlin_param_def := convert(%, polynom):
 # Undo replacement of e with temporary variable e_var
