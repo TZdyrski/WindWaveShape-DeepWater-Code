@@ -346,7 +346,7 @@ subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 full_Eta := combine(%,trig):
 
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
-# the first harmonic, sin(theta)
+# the first harmonic, cos(theta)
 nonlin_param_def := coeff(full_Eta,cos(theta(ts,x))):
 # Define nonlinearity parameter (in terms of e) to be half the wave height
 #nonlin_param_def := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) -
