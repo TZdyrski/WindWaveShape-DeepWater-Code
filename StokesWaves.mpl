@@ -270,8 +270,11 @@ for n from 1 to e_order do
   # For n > 1, remove the homogenous term
   if n > 1 then
 
+    # Combine trig functions to sin(n*trig)
+    combine(cat(eta__,n)(ts,x), trig):
+
     # Expand trig so that any sin(theta + phi__p) terms are split
-    TrigExpand(cat(eta__,n)(ts,x)):
+    TrigExpand(%):
 
     # Select homogenous terms
     { coeff(%, cos(theta(ts,x))) = 0,
