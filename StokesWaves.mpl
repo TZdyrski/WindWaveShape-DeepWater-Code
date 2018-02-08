@@ -86,7 +86,7 @@ INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
 BOT_BC := diff(Phi(t,x,z),z) = 0:
 KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
   diff(Phi(t,x,z),z)=0:
-DYN_BC := -P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
+DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
