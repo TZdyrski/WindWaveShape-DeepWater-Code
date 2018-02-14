@@ -16,11 +16,11 @@ e_order := 2: # highest order in epsilon to keep (leading order is
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
-			# upwards) of the bottom; can be -infinity
-pres_forcing := true:  # if true, apply pressure forcing to the surface
-		       # as P(theta) = e*p*eta(theta + psi__p); if
-		       # false, set P(theta) = 0. Here,
-		       # theta=x-c__0*t[0]-c__1*t[1]-...
+                        # upwards) of the bottom; can be -infinity
+pres_forcing := false:  # if true, apply pressure forcing to the surface
+                       # as P(theta) = e*p*eta(theta + psi__p); if
+                       # false, set P(theta) = 0. Here,
+                       # theta=x-c__0*t[0]-c__1*t[1]-...
 
 # Define global order of expansions
 Order := e_order+1:
