@@ -254,6 +254,11 @@ for n from 1 to e_order do
   # Ensure coefficients of each harmonic vanish (by orthogonality)
   sols := pdsolve(trig_coeffs[n] union eval({assumptions}), %):
 
+  if({sols} = {}) then
+    print(cat(`No solution found at order `, n)):
+    quit:
+  end if:
+
   # If more than one solution is found, we have a set of sets; remove
   # any sets containing imaginary solutions; then, choose the first one
   if type(sols[1],set) then
