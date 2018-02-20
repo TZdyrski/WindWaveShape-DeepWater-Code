@@ -13,7 +13,7 @@ restart:
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 3: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -71,9 +71,10 @@ TrigExpand := proc(expr) local j:
   description "Expand trig functions but doesn't expand multiples of theta":
 
   unassign('j'):
+  expr:
   # Replace j*theta with theta__j
   subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
-    -1), expr):
+    -1), %):
   # Expand trig so that any sin(theta + phi__p) terms are split
   expand(%):
   # Undo replacement of j*theta with theta__j
@@ -81,6 +82,28 @@ TrigExpand := proc(expr) local j:
     -1), %):
 
   return %:
+end proc:
+
+ExtractDerivs := proc(eq) local derivs, func, expr, ind_vars, var:
+  description "Given f(ts,x) = g(ts,x), return set of equations giving the first order derivatives of f: {df/dx = expr_1, df/dt__0 = expr_2,...}":
+
+  # Extract the independent variables
+  ind_vars := op(lhs(eq)):
+  # Extract the function name
+  func := lhs(eq):
+  # Unassign the variable on the lhs of eq
+  unassign(func):
+  # Extract the defining relationships
+  expr := rhs(eq):
+
+  # Make a set of all first-order derivatives
+  derivs :=  {}:
+  for var in ind_vars do
+    derivs := derivs union
+      {diff(func, var) = diff(expr,var)}:
+  end do:
+
+  return derivs:
 end proc:
 
 # Define our system of equations
@@ -150,15 +173,13 @@ for i from 1 to e_order do
 end do:
 
 # Define argument of sin/cosine
-theta_deriv := {
-  diff(theta(ts,x),x) = 1,
-  seq(diff(theta(ts,x),cat(t__,j)) = -cat(c__,j),j=0..t_num) }:
+theta_deriv := {}:
 
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
-assumptions := `A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
-  theta(ts,x) <> 0, theta(ts,x) <> Pi/2, c__0 <> -1:
+assumptions := {`A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
+  theta(ts,x) <> 0, diff(theta(ts,x),x) = -diff(theta(ts,x),t__0)}:
 
 unassign('n'):
 ## Start Loop
@@ -245,16 +266,18 @@ for n from 1 to e_order do
   # Create list of variables for which to solve
   unassign('i', 'j'):
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
-   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
-   cat(c__,n-1)}:
+   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n)} union
+   theta_deriv:
   indets(%):
   % intersect indets(trig_coeffs[n],`assignable`):
 
   remove(type,%,constant):
   % minus {ts,x,z}:
+  % union {theta(ts,x)}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
-  sols := pdsolve(trig_coeffs[n] union eval({assumptions}), %):
+  sols := pdsolve(trig_coeffs[n] union eval(assumptions) union
+    theta_deriv, %):
 
   if({sols} = {}) then
     print(cat(`No solution found at order `, n)):
@@ -274,6 +297,10 @@ for n from 1 to e_order do
 
   # Assign results
   assign(%):
+
+  # Remove theta solutions
+  theta_deriv := ExtractDerivs('theta'(ts,x) = theta(ts,x)):
+  unassign('theta'):
 
   # Assign results to phi__n
   cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
@@ -392,7 +419,10 @@ nonlin_param_def := convert(%, polynom):
 nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
 # Define theta
-x - add(seq(cat(t__,i)*cat(c__,i),i=0..t_num)):
+pdsolve(theta_deriv, theta(ts,x)):
+assign(%):
+# Evaluate theta
+theta(ts,x):
 # Re-insert defintions of t[i] into theta
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
