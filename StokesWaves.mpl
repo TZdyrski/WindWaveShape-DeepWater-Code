@@ -293,22 +293,8 @@ for n from 1 to e_order do
   # For n > 1, remove the homogenous term
   if n > 1 then
 
-    # Combine trig functions to sin(n*trig)
-    combine(cat(eta__,n)(ts,x), trig):
-
-    # Expand trig so that any sin(theta + phi__p) terms are split
-    TrigExpand(%):
-
-    # Select homogenous terms
-    { coeff(%, cos(theta(ts,x))) = 0,
-      coeff(%, sin(theta(ts,x))) = 0 }:
-
-    # Simplify equations
-    simplify(%):
-
-    # Eliminate homogenous term
-    sols := solve(%, {cat(`A__`,n,`,1`)(tsLess),
-      cat(`B__`,n,`,1`)(tsLess)}):
+    # Set homogenous terms equal to zero
+    {cat(`A__`,n,`,1`) = 0, cat(`B__`,n,`,1`) = 0}:
 
     # Assign results
     assign(%):
