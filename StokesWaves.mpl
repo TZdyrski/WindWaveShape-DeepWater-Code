@@ -10,6 +10,8 @@
 # Clear environment
 restart:
 
+interface(ansi=true, errorbreak=2):
+
 # Set runtime parameters
 e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
