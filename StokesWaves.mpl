@@ -195,11 +195,10 @@ for i from 1 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-# Create assumptions (c__0 will have solutions {-1,1}; since we want to
-# restrict to right moving waves, exclude c__0 = -1
+# Create assumptions (c__0 will have solutions {-1,1}
 unassign('i'):
 assumptions := {`A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
-  theta(ts,x) <> 0, diff(theta(ts,x),x) = -diff(theta(ts,x),t__0)}:
+  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1}:
 
 theta_Solved := theta:
 
@@ -310,11 +309,22 @@ for n from 1 to e_order do
     quit:
   end if:
 
-  # If more than one solution is found, we have a set of sets; remove
-  # any sets containing imaginary solutions; then, choose the first one
+  # If more than one solution is found, we have a set of sets
   if type(sols[1],set) then
-    remove(has,{sols},I):
-    %[1]:
+    # remove any sets containing imaginary solutions
+    sols := remove(has,{sols},I):
+
+    # Remove any left-moving waves
+    for sol_set in sols do
+      select(expr -> has(lhs(expr), theta(ts,x)), sol_set, theta(ts,x)):
+      rhs(%[1]):
+      if signum(coeff(%,x)) = signum(coeff(%,t__0)) then
+        sols := sols minus sol_set:
+      end if:
+    end do:
+
+    # then, choose the first one
+    sols := sols[1]:
   end if:
 
   # It's possible we'll have both exponentials and trig functions;
