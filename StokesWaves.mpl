@@ -281,6 +281,9 @@ for n from 1 to e_order do
     theta_Solved := unapply(theta(ts,x),ts,x):
   end if:
 
+  # Ensure theta_Solved is fully evaluated
+  theta_Solved := unapply(eval(theta_Solved(ts,x)),ts,x):
+
   # Remove theta solutions
   unassign('theta'):
 
