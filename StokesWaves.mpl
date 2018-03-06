@@ -32,9 +32,16 @@ Order := e_order+1:
 # bot_depth :: constant implies -bot_depth :: const. So, we extract all the
 # indeterminants (in this case, variable names) from the expression for
 # bot_depth
-op(indets(bot_depth)):
-assume(e > 0, psi__p::real, p>0):
-constants := constants, %, e, psi__p, p:
+bot := op(indets(bot_depth)):
+if bot <> NULL then
+  # Finite depth
+  assume(e > 0, psi__p::real, p>0, bot>0):
+  constants := constants, bot, e, psi__p, p:
+else
+  # Infinite depth
+  assume(e > 0, psi__p::real, p>0):
+  constants := constants, e, psi__p, p:
+end if:
 
 # Hide tilde from variables with "assume" properties
 interface(showassumed=0):
