@@ -13,7 +13,7 @@ restart:
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 4: # highest order in epsilon to keep (leading order is
+e_order := 7: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -82,6 +82,44 @@ TrigExpand := proc(expr) local j:
     -1), %):
 
   return %:
+end proc:
+
+UnapplyFuncs := proc(expr) local eqtn, output:
+  description "Given a set of equalities with names or functions on the LHS and algebraic expressions on the RHS, unapply any functions on the LHS":
+
+  # Make sure this is a set of equations
+  if not type(expr, set({name,function}=algebraic)) and not type(expr,
+    list({name,function}=algebraic)) then
+
+    error "Input expr must be a set or list of equations; LHS must be a name or function, while the RHS must be an algebraic expression":
+  end if:
+
+  # Return set of equations
+  output := {};
+
+  # Convert list to set
+  convert(expr, set):
+
+  for eqtn in % do
+    eqtn:
+
+    if lhs(eqtn) = rhs(eqtn) then
+      # If LHS = RHS, no point assigning; doing so for functions
+      # introduces infinite recursion problems
+      next:
+    end if:
+
+    # Check if LHS(eqtn) is a function
+    if type(lhs(eqtn), function) then
+      'op(0,lhs(eqtn))' = unapply(rhs(eqtn), op(lhs(eqtn))):
+      output := output union {%}:
+    else
+      output := output union {eqtn}:
+    end if:
+  end do:
+
+  return output:
+
 end proc:
 
 # Define our system of equations
@@ -274,6 +312,7 @@ for n from 1 to e_order do
   convert(%, expsincos):
 
   # Assign results
+  UnapplyFuncs(%):
   assign(%):
 
   if n = 1 then
