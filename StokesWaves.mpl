@@ -370,8 +370,15 @@ for n from 1 to e_order do
   # For n > 1, remove the homogenous term
   if n > 1 then
 
+    # Expand trig functions in eta__n
+    cat(eta__,n)(ts,x):
+    TrigExpand(%):
+
+    # Collect first harmonic terms
+    {coeff(%,sin(theta(ts,x))),coeff(%,cos(theta(ts,x)))}:
+
     # Set homogenous terms equal to zero
-    {cat(`A__`,n,`,1`) = 0, cat(`B__`,n,`,1`) = 0}:
+    dsolve(%,{cat(`A__`,n,`,1`), cat(`B__`,n,`,1`)}):
 
     # Assign results
     assign(%):
