@@ -367,8 +367,6 @@ for n from 1 to e_order do
   # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
   # automatically satisified by our basis functions
   convert({KIN_BC, DYN_BC},Diff):
-  # Evaluate "assign"ed variables
-  eval(%):
   # Evaulate indeterminate "diff"s
   value(%):
 
@@ -456,7 +454,7 @@ nonlin_param_def := convert(%, polynom):
 nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
 # Evaluate theta
-eval(theta_Solved(ts,x)):
+theta_Solved(ts,x):
 # Re-insert defintions of t[i] into theta
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
