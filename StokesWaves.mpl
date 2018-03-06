@@ -429,14 +429,15 @@ TrigExpand(%):
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
 # the first harmonic, cos(theta) or sin(theta)
 {coeff(%, cos(theta(ts,x))), coeff(%, sin(theta(ts,x)))}:
-# Since Eta should only have a primary sin OR a primary cosine, one of
+# If Eta had only a primary sin OR a primary cosine, one of
 # the preceding should be zero; remove this one
 % minus {0}:
-# Now, convert the set to a single element; bonus: if we were wrong and
-# there were both a primary sin AND a primary cosine term, we simply
-# choose one here
-
-nonlin_param_def := %[1]:
+# Now, convert the set to a single element; if there were both a primary
+# sin AND a primary cosine term, choose the one with the lowest degree
+# epsilon
+convert(%,list):
+%[min[index](map(ldegree,%,e))]:
+nonlin_param_def := %:
 
 # Define nonlinearity parameter (in terms of e) to be half the wave height
 #nonlin_param_def := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) -
