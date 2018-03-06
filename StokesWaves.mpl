@@ -325,6 +325,9 @@ for n from 1 to e_order do
   # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
   # automatically satisified by our basis functions
   convert({KIN_BC, DYN_BC},Diff):
+  # Evaluate "assign"ed variables
+  eval(%):
+  # Evaulate indeterminate "diff"s
   value(%):
 
   # Evaluate theta
