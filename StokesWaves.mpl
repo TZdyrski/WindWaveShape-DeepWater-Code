@@ -422,13 +422,15 @@ subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 full_Eta := combine(%,trig):
 
 # In order to redefine nonlinearity parameter, evaluate Eta at t=0
-simplify(Eta(0,x)):
+simplify(Eta(t,x)):
+eval(%, {seq(cat(t__,i) = 0,i=0..t_num)}):
 combine(%,trig):
 # Expand trig functions using sum rule
 TrigExpand(%):
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
 # the first harmonic, cos(theta) or sin(theta)
-{coeff(%, cos(theta(ts,x))), coeff(%, sin(theta(ts,x)))}:
+{coeff(%, cos(theta(seq(0,i=0..t_num),x))), coeff(%,
+  sin(theta(seq(0,i=0..t_num),x)))}:
 # If Eta had only a primary sin OR a primary cosine, one of
 # the preceding should be zero; remove this one
 % minus {0}:
