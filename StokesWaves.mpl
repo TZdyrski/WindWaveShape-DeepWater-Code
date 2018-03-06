@@ -281,6 +281,9 @@ for n from 1 to e_order do
   # Evaluate theta derivatives
   pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
 
+  # Expand
+  pde_sys := expand(pde_sys):
+
   # Create list of variables for which to solve
   unassign('i', 'j'):
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
