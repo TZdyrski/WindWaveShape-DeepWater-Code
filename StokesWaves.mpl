@@ -242,10 +242,6 @@ for n from 1 to e_order do
 
   # Evaluate theta derivatives
   pde_sys := simplify(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
-  evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), expr ->
-    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
-  convert(%,diff):
 
   # Create list of variables for which to solve
   unassign('i', 'j'):
@@ -430,12 +426,6 @@ theta_new := collect(%,[e,t], simplify):
 # Substitute new epsilon into Eta
 eval(full_Eta, e = nonlin_param_def):
 subs(eps_new = e, %):
-
-# Evaluate theta derivatives
-evalindets(convert(%,D), typefunc(anything,
-  typefunc(identical(theta),specindex(posint,D))), expr ->
-  simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
-convert(%,diff):
 
 # Now, the coeffs of cos/sin may have functions of t[i]; since these
 # would imply higher precision than we really have, Taylor expand the
