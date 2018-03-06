@@ -13,7 +13,7 @@ restart:
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 3: # highest order in epsilon to keep (leading order is
+e_order := 4: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false: # if true, turn debugging output on
@@ -84,28 +84,6 @@ TrigExpand := proc(expr) local j:
   return %:
 end proc:
 
-ExtractDerivs := proc(eq) local derivs, func, expr, ind_vars, var:
-  description "Given f(ts,x) = g(ts,x), return set of equations giving the first order derivatives of f: {df/dx = expr_1, df/dt__0 = expr_2,...}":
-
-  # Extract the independent variables
-  ind_vars := op(lhs(eq)):
-  # Extract the function name
-  func := lhs(eq):
-  # Unassign the variable on the lhs of eq
-  unassign(func):
-  # Extract the defining relationships
-  expr := rhs(eq):
-
-  # Make a set of all first-order derivatives
-  derivs :=  {}:
-  for var in ind_vars do
-    derivs := derivs union
-      {diff(func, var) = diff(expr,var)}:
-  end do:
-
-  return derivs:
-end proc:
-
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
 BOT_BC := diff(Phi(t,x,z),z) = 0:
@@ -172,14 +150,13 @@ for i from 1 to e_order do
   BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
 end do:
 
-# Define argument of sin/cosine
-theta_deriv := {}:
-
 # Create assumptions (c__0 will have solutions {-1,1}; since we want to
 # restrict to right moving waves, exclude c__0 = -1
 unassign('i'):
 assumptions := {`A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = -diff(theta(ts,x),t__0)}:
+
+theta_Solved := theta:
 
 unassign('n'):
 ## Start Loop
@@ -241,9 +218,6 @@ for n from 1 to e_order do
   # Evaluate derivatives
   comb_bc[n] := value(comb_bc[n]):
 
-  # Substitute derivatives of theta
-  comb_bc[n] := eval(comb_bc[n], theta_deriv):
-
   # Combine and simplify
   comb_bc[n] := combine(comb_bc[n], trig):
 
@@ -260,24 +234,32 @@ for n from 1 to e_order do
       coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
   end do:
 
+  # Create pde system
+  pde_sys := trig_coeffs[n] union eval(assumptions):
+
   # Simplify equations
-  trig_coeffs[n] := simplify(trig_coeffs[n]):
+  pde_sys := simplify(pde_sys):
+
+  # Evaluate theta derivatives
+  pde_sys := simplify(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
+  evalindets(convert(%,D), typefunc(anything,
+    typefunc(identical(theta),specindex(posint,D))), expr ->
+    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+  convert(%,diff):
 
   # Create list of variables for which to solve
   unassign('i', 'j'):
   {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
    seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n)} union
-   theta_deriv:
+   {theta_Solved(ts,x)}:
   indets(%):
-  % intersect indets(trig_coeffs[n],`assignable`):
+  % intersect indets(pde_sys,`assignable`):
 
   remove(type,%,constant):
   % minus {ts,x,z}:
-  % union {theta(ts,x)}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
-  sols := pdsolve(trig_coeffs[n] union eval(assumptions) union
-    theta_deriv, %):
+  sols := pdsolve(pde_sys, %):
 
   if({sols} = {}) then
     print(cat(`No solution found at order `, n)):
@@ -298,8 +280,12 @@ for n from 1 to e_order do
   # Assign results
   assign(%):
 
+  if n = 1 then
+    # Assign theta solution to theta_Solved
+    theta_Solved := unapply(theta(ts,x),ts,x):
+  end if:
+
   # Remove theta solutions
-  theta_deriv := ExtractDerivs('theta'(ts,x) = theta(ts,x)):
   unassign('theta'):
 
   # Assign results to phi__n
@@ -311,7 +297,10 @@ for n from 1 to e_order do
   value(%):
 
   # Evaluate theta derivatives
-  eval(%,theta_deriv):
+  evalindets(convert(%,D), typefunc(anything,
+    typefunc(identical(theta),specindex(posint,D))), expr ->
+    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+  convert(%,diff):
 
   # Combine trig functions
   combine(%, trig):
@@ -342,8 +331,11 @@ for n from 1 to e_order do
   convert({KIN_BC, DYN_BC},Diff):
   value(%):
 
-  # Evaluate derivatives
-  eval(%, theta_deriv):
+  # Evaluate theta
+  evalindets(convert(%,D), typefunc(anything,
+    typefunc(identical(theta),specindex(posint,D))), expr ->
+    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+  convert(%,diff):
 
   # Re-insert defintions of t[i] into theta
   eval(%, {seq(cat(t__,i) = e^i*t, i=0..n)}):
@@ -381,6 +373,7 @@ TrigExpand(full_Eta):
 # Now, convert the set to a single element; bonus: if we were wrong and
 # there were both a primary sin AND a primary cosine term, we simply
 # choose one here
+
 nonlin_param_def := %[1]:
 
 # Define nonlinearity parameter (in terms of e) to be half the wave height
@@ -418,11 +411,8 @@ nonlin_param_def := convert(%, polynom):
 # Undo replacement of e with temporary variable e_var
 nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
-# Define theta
-pdsolve(theta_deriv, theta(ts,x)):
-assign(%):
 # Evaluate theta
-theta(ts,x):
+theta_Solved(ts,x):
 # Re-insert defintions of t[i] into theta
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
@@ -440,6 +430,12 @@ theta_new := collect(%,[e,t], simplify):
 # Substitute new epsilon into Eta
 eval(full_Eta, e = nonlin_param_def):
 subs(eps_new = e, %):
+
+# Evaluate theta derivatives
+evalindets(convert(%,D), typefunc(anything,
+  typefunc(identical(theta),specindex(posint,D))), expr ->
+  simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+convert(%,diff):
 
 # Now, the coeffs of cos/sin may have functions of t[i]; since these
 # would imply higher precision than we really have, Taylor expand the
