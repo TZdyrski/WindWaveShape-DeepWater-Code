@@ -303,6 +303,7 @@ for n from 1 to e_order do
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
   sols := pdsolve(pde_sys, vars):
+  sols := op(value({sols})):
 
   if({sols} = {}) then
     print(cat(`No solution found at order `, n)):
