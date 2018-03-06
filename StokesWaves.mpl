@@ -358,8 +358,11 @@ simplify(Eta(t,x)):
 subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 full_Eta := combine(%,trig):
 
-# First expand trig functions using sum rule
-TrigExpand(full_Eta):
+# In order to redefine nonlinearity parameter, evaluate Eta at t=0
+simplify(Eta(0,x)):
+combine(%,trig):
+# Expand trig functions using sum rule
+TrigExpand(%):
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
 # the first harmonic, cos(theta) or sin(theta)
 {coeff(%, cos(theta(ts,x))), coeff(%, sin(theta(ts,x)))}:
