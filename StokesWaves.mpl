@@ -279,7 +279,7 @@ for n from 1 to e_order do
   pde_sys := simplify(pde_sys):
 
   # Evaluate theta derivatives
-  pde_sys := simplify(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
+  pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
 
   # Create list of variables for which to solve
   unassign('i', 'j'):
@@ -336,8 +336,8 @@ for n from 1 to e_order do
 
   # Evaluate theta derivatives
   evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), expr ->
-    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
+    theta_Solved}):
   convert(%,diff):
 
   # Combine trig functions
@@ -372,8 +372,8 @@ for n from 1 to e_order do
 
   # Evaluate theta
   evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), expr ->
-    simplify(convert(expr,diff), {theta(ts,x) = theta_Solved(ts,x)})):
+    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
+    theta_Solved}):
   convert(%,diff):
 
   # Re-insert defintions of t[i] into theta
