@@ -408,7 +408,7 @@ nonlin_param_def := convert(%, polynom):
 nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
 # Evaluate theta
-theta_Solved(ts,x):
+eval(theta_Solved(ts,x)):
 # Re-insert defintions of t[i] into theta
 eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Substitute new epsilon into theta
