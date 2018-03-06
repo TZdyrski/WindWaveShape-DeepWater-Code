@@ -252,10 +252,10 @@ for n from 1 to e_order do
   % intersect indets(pde_sys,`assignable`):
 
   remove(type,%,constant):
-  % minus {ts,x,z}:
+  vars := % minus {ts,x,z}:
 
   # Ensure coefficients of each harmonic vanish (by orthogonality)
-  sols := pdsolve(pde_sys, %):
+  sols := pdsolve(pde_sys, vars):
 
   if({sols} = {}) then
     print(cat(`No solution found at order `, n)):
