@@ -60,6 +60,54 @@ ts__t := seq(cat(t__,j)(t),j=0..t_num):
 alias(epsilon=e): # replace e with epsilon
 
 # Define local procedures
+SolvingVars := proc(eqn_sys) local i,j:
+  description "Return a set of variables which appear in the input eqn_sys and for which we should solve":
+
+  # Create list of variables for which to solve
+  unassign('i', 'j'):
+  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
+   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n)} union
+   {theta_Solved(ts,x)}:
+  indets(%):
+  % intersect indets(eqn_sys,`assignable`):
+
+  remove(type,%,constant):
+  % minus {ts,x,z}:
+
+  return %:
+end proc:
+
+PruneSols := proc(sol_set) local sols:
+  description "Ensure solution set is single-valued and simplified":
+
+  sols := sol_set:
+
+  # If more than one solution is found, we have a set of sets
+  if type(sols[1],set) then
+    # remove any sets containing imaginary solutions
+    sols := remove(has,{sols},I):
+
+    # Remove any left-moving waves
+    for sol_set in sols do
+      select(expr -> has(lhs(expr), theta(ts,x)), sol_set, theta(ts,x)):
+      rhs(%[1]):
+      if signum(coeff(%,x)) = signum(coeff(%,t__0)) then
+        sols := sols minus sol_set:
+      end if:
+    end do:
+
+    # then, choose the first one
+    sols := sols[1]:
+  end if:
+
+  # It's possible we'll have both exponentials and trig functions;
+  # convert all trigh to exp
+  convert(%, expsincos):
+
+  return(%):
+
+end proc:
+
 TruncateExpr := proc(expr, trunc_order)
   description "truncate expression to order trunc_order":
 
@@ -278,63 +326,61 @@ for n from 1 to e_order do
       coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
   end do:
 
-  # Create pde system
-  pde_sys := trig_coeffs[n] union eval(assumptions):
-
   # Simplify equations
-  pde_sys := simplify(pde_sys):
+  simplify(trig_coeffs[n]):
 
   # Evaluate theta derivatives
-  pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
+  eval(%, {theta(ts,x) = theta_Solved(ts,x)}):
 
   # Expand
-  pde_sys := expand(pde_sys):
+  expand(%):
 
-  # Create list of variables for which to solve
-  unassign('i', 'j'):
-  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
-   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n)} union
-   {theta_Solved(ts,x)}:
-  indets(%):
-  % intersect indets(pde_sys,`assignable`):
+  # Make sure pde_sys only has differential equations
+  pde_sys,alg_sys := selectremove(has, %, diff);
 
-  remove(type,%,constant):
-  vars := % minus {ts,x,z}:
+  # Apply assumptions
+  pde_sys := pde_sys union eval(assumptions):
 
-  # Ensure coefficients of each harmonic vanish (by orthogonality)
-  sols := pdsolve(pde_sys, vars):
-  sols := op(value({sols})):
+  # Evaluate theta derivatives again
+  pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
 
-  if({sols} = {}) then
-    print(cat(`No solution found at order `, n)):
-    quit:
+  unassign('pde_sols', 'alg_sols'):
+# First, solve algebraic equations
+  if alg_sys <> {} then
+    vars := SolvingVars(alg_sys):
+
+    # Ensure coefficients of each harmonic vanish (by orthogonality)
+    solve(alg_sys, vars):
+
+    # Ensure we have only one, simplified solution set
+    alg_sols := PruneSols(%):
+
+    # Assign results
+    UnapplyFuncs(%):
+    assign(%):
   end if:
 
-  # If more than one solution is found, we have a set of sets
-  if type(sols[1],set) then
-    # remove any sets containing imaginary solutions
-    sols := remove(has,{sols},I):
+# Next, solve differnetial equations
+  if pde_sys <> {} then
+    # Create list of variables for which to solve
+    vars := SolvingVars(pde_sys):
 
-    # Remove any left-moving waves
-    for sol_set in sols do
-      select(expr -> has(lhs(expr), theta(ts,x)), sol_set, theta(ts,x)):
-      rhs(%[1]):
-      if signum(coeff(%,x)) = signum(coeff(%,t__0)) then
-        sols := sols minus sol_set:
-      end if:
-    end do:
+    # Ensure coefficients of each harmonic vanish (by orthogonality)
+    pdsolve(pde_sys, vars):
+    op(value({%})):
 
-    # then, choose the first one
-    sols := sols[1]:
+    # Ensure we have only one, simplified solution set
+    pde_sols := PruneSols(%):
+
+    # Assign results
+    UnapplyFuncs(%):
+    assign(%):
   end if:
 
-  # It's possible we'll have both exponentials and trig functions;
-  # convert all trigh to exp
-  convert(%, expsincos):
-
-  # Assign results
-  UnapplyFuncs(%):
-  assign(%):
+  # Make sure solution set is not empty
+  if({pde_sols, alg_sols}  = {}) then
+    error cat(`No solution found at order `, n):
+  end if:
 
   if n = 1 then
     # Assign theta solution to theta_Solved
