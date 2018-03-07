@@ -353,57 +353,31 @@ for n from 1 to e_order do
   # Simplify equations
   simplify(trig_coeffs[n]):
 
-  # Expand
-  expand(%):
+  # Create pde system
+  pde_sys := trig_coeffs[n] union eval(assumptions):
 
-  # Make sure pde_sys only has differential equations
-  pde_sys,alg_sys := selectremove(has, %, diff);
-
-  # Apply assumptions
-  pde_sys := pde_sys union eval(assumptions):
-
-  # Evaluate theta derivatives again
+  # Evaluate theta derivatives
   pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
 
-  unassign('pde_sols', 'alg_sols'):
-# First, solve algebraic equations
-  if alg_sys <> {} then
-    vars := SolvingVars(alg_sys):
+  # Create list of variables for which to solve
+  vars := SolvingVars(pde_sys):
 
-    unassign('alg_subs'):
-    # Ensure coefficients of each harmonic vanish (by orthogonality)
-    alg_subs := solve(alg_sys, vars):
-
-    # Ensure we have only one, simplified solution set
-    alg_sols := PruneSols(alg_subs):
-
-    # Assign results
-    alg_subs := UnapplyFuncs(alg_subs):
-    assign(alg_subs):
-  end if:
-
-# Next, solve differnetial equations
-  if pde_sys <> {} then
-    # Create list of variables for which to solve
-    vars := SolvingVars(pde_sys):
-
-    unassign('pde_sols'):
-    # Ensure coefficients of each harmonic vanish (by orthogonality)
-    pde_sols := pdsolve(pde_sys, vars):
-    pde_sols := op(value({pde_sols})):
-
-    # Ensure we have only one, simplified solution set
-    pde_sols := PruneSols(pde_sols):
-
-    # Assign results
-    pde_sols := UnapplyFuncs(pde_sols):
-    assign(pde_sols):
-  end if:
+  unassign('pde_sols'):
+  # Ensure coefficients of each harmonic vanish (by orthogonality)
+  pde_sols := PDEtools:-Solve(pde_sys, vars):
+  pde_sols := op(value({pde_sols})):
 
   # Make sure solution set is not empty
-  if({pde_sols, alg_sols}  = {}) then
+  if({pde_sols}  = {}) then
     error cat(`No solution found at order `, n):
   end if:
+
+  # Ensure we have only one, simplified solution set
+  pde_sols := PruneSols(pde_sols):
+
+  # Assign results
+  pde_sols := UnapplyFuncs(pde_sols):
+  assign(pde_sols):
 
   if n = 1 then
     # Assign theta solution to theta_Solved
