@@ -319,13 +319,13 @@ for n from 1 to e_order do
   cat(p__,n) := unapply(%, ts, x):
 
   # Evaluate derivatives
-  comb_bc[n] := value(comb_bc[n]):
+  value(comb_bc[n]):
 
   # Combine and simplify
-  comb_bc[n] := combine(comb_bc[n], trig):
+  combine(%, trig):
 
   # Expand trig so that any sin(theta + phi__p) terms are split
-  comb_bc[n] := TrigExpand(comb_bc[n]):
+  comb_bc[n] := TrigExpand(%):
 
   # Solve each harmonic separately
   unassign('m'):
