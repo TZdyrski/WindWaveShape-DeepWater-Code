@@ -80,6 +80,11 @@ end proc:
 PruneSols := proc(sol_set) local sols:
   description "Ensure solution set is single-valued and simplified":
 
+  # If input is empty, return
+  if {sol_set} = {} then
+    return:
+  end if:
+
   sols := sol_set:
 
   # If more than one solution is found, we have a set of sets
@@ -152,6 +157,11 @@ end proc:
 
 UnapplyFuncs := proc(expr) local eqtn, output:
   description "Given a set of equalities with names or functions on the LHS and algebraic expressions on the RHS, unapply any functions on the LHS":
+
+  # If input is empty, return
+  if {expr} = {} then
+    return:
+  end if:
 
   # Make sure this is a set of equations
   if not type(expr, set({name,function}=algebraic)) and not type(expr,
@@ -360,15 +370,16 @@ for n from 1 to e_order do
   if alg_sys <> {} then
     vars := SolvingVars(alg_sys):
 
+    unassign('alg_subs'):
     # Ensure coefficients of each harmonic vanish (by orthogonality)
-    solve(alg_sys, vars):
+    alg_subs := solve(alg_sys, vars):
 
     # Ensure we have only one, simplified solution set
-    alg_sols := PruneSols(%):
+    alg_sols := PruneSols(alg_subs):
 
     # Assign results
-    UnapplyFuncs(%):
-    assign(%):
+    alg_subs := UnapplyFuncs(alg_subs):
+    assign(alg_subs):
   end if:
 
 # Next, solve differnetial equations
@@ -376,16 +387,17 @@ for n from 1 to e_order do
     # Create list of variables for which to solve
     vars := SolvingVars(pde_sys):
 
+    unassign('pde_sols'):
     # Ensure coefficients of each harmonic vanish (by orthogonality)
-    pdsolve(pde_sys, vars):
-    op(value({%})):
+    pde_sols := pdsolve(pde_sys, vars):
+    pde_sols := op(value({pde_sols})):
 
     # Ensure we have only one, simplified solution set
-    pde_sols := PruneSols(%):
+    pde_sols := PruneSols(pde_sols):
 
     # Assign results
-    UnapplyFuncs(%):
-    assign(%):
+    pde_sols := UnapplyFuncs(pde_sols):
+    assign(pde_sols):
   end if:
 
   # Make sure solution set is not empty
