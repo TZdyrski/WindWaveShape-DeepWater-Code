@@ -105,7 +105,18 @@ PruneSols := proc(sol_set) local sols:
   convert(%, expsincos):
 
   return(%):
+end proc:
 
+EvalThetaDerivs := proc(eqn_sys, theta_Solved)
+  description "Simplify derivites with respect to theta in the input eqn_sys using the function theta_Solved such that theta=theta_Solved":
+
+  eqn_sys:
+  evalindets(convert(%,D), typefunc(anything,
+    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
+    theta_Solved}):
+  convert(%,diff):
+
+  return %:
 end proc:
 
 TruncateExpr := proc(expr, trunc_order)
@@ -402,10 +413,7 @@ for n from 1 to e_order do
   value(%):
 
   # Evaluate theta derivatives
-  evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
-    theta_Solved}):
-  convert(%,diff):
+  EvalThetaDerivs(%,theta_Solved):
 
   # Combine trig functions
   combine(%, trig):
@@ -444,11 +452,8 @@ for n from 1 to e_order do
   # Evaulate indeterminate "diff"s
   value(%):
 
-  # Evaluate theta
-  evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
-    theta_Solved}):
-  convert(%,diff):
+  # Evaluate theta derivatives
+  EvalThetaDerivs(%,theta_Solved):
 
   # Re-insert defintions of t[i] into theta
   eval(%, {seq(cat(t__,i) = e^i*t, i=0..n)}):
