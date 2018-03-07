@@ -321,6 +321,9 @@ for n from 1 to e_order do
   # Evaluate derivatives
   value(comb_bc[n]):
 
+  # Evaluate theta derivatives
+  EvalThetaDerivs(%,theta_Solved):
+
   # Combine and simplify
   combine(%, trig):
 
@@ -339,9 +342,6 @@ for n from 1 to e_order do
 
   # Simplify equations
   simplify(trig_coeffs[n]):
-
-  # Evaluate theta derivatives
-  eval(%, {theta(ts,x) = theta_Solved(ts,x)}):
 
   # Expand
   expand(%):
