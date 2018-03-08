@@ -488,9 +488,9 @@ nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
 # Make inverting the series computationally easier by replacing epsilon
 # coefficients with constants
 seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e_var^i)),
-i=1..e_order):
+i=e_order..1,-1):
 eps_new = subs(seq(coeff(nonlin_param_def, e_var^i) = cat(M__,i),
-i=1..e_order), nonlin_param_def):
+i=e_order..1,-1), nonlin_param_def):
 
 # Invert relation from eps_new(e) to e(eps_new)
 solve(%,e_var):
