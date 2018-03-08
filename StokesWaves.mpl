@@ -13,7 +13,7 @@ restart:
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 7: # highest order in epsilon to keep (leading order is
+e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
@@ -407,30 +407,6 @@ for n from 1 to e_order do
   # Assign results to eta__n
   cat(eta__,n) := unapply(%, ts, x):
 
-  # For n > 1, remove the homogenous term
-  if n > 1 then
-
-    # Expand trig functions in eta__n
-    cat(eta__,n)(ts,x):
-    TrigExpand(%):
-
-    # Collect first harmonic terms
-    {coeff(%,sin(theta(ts,x))),coeff(%,cos(theta(ts,x)))}:
-
-    # Set homogenous terms equal to zero
-    dsolve(%,{cat(`A__`,n,`,1`), cat(`B__`,n,`,1`)}):
-
-    # Assign results
-    assign(%):
-
-    # Re-apply results to phi__n and eta__n
-    combine(cat(phi__,n)(ts,x,z), trig):
-    cat(phi__,n) := unapply(%, ts, x, z):
-    combine(cat(eta__,n)(ts,x), trig):
-    cat(eta__,n) := unapply(%, ts,x):
-
-  end if:
-
   ## Verify this is a solution
   # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
   # automatically satisified by our basis functions
@@ -464,31 +440,22 @@ unassign('i'):
 # Clean up result
 simplify(Eta(t,x)):
 subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
-full_Eta := combine(%,trig):
+
+# Convert to complex form
+full_Eta := convert(%,exp):
 
 # In order to redefine nonlinearity parameter, evaluate Eta at t=0
-simplify(Eta(t,x)):
-eval(%, {seq(cat(t__,i) = 0,i=0..t_num)}):
-combine(%,trig):
-# Expand trig functions using sum rule
-TrigExpand(%):
-# Define nonlinearity parameter (in terms of e) to be the coefficient of
-# the first harmonic, cos(theta) or sin(theta)
-{coeff(%, cos(theta(seq(0,i=0..t_num),x))), coeff(%,
-  sin(theta(seq(0,i=0..t_num),x)))}:
-# If Eta had only a primary sin OR a primary cosine, one of
-# the preceding should be zero; remove this one
-% minus {0}:
-# Now, convert the set to a single element; if there were both a primary
-# sin AND a primary cosine term, choose the one with the lowest degree
-# epsilon
-convert(%,list):
-%[min[index](map(ldegree,%,e))]:
-nonlin_param_def := %:
+eval(full_Eta, {seq(cat(t__,i) = 0,i=0..t_num)}):
 
-# Define nonlinearity parameter (in terms of e) to be half the wave height
-#nonlin_param_def := 1/2*( algsubs(theta(ts,x) = 0, full_Eta) -
-#  algsubs(theta(ts,x) = Pi, full_Eta)):
+# Define nonlinearity parameter (in terms of e) to be the coefficient of
+# the first harmonic, exp(I*theta)
+expand(%):
+nonlin_param_def := coeff(%, exp(I*theta(seq(0,i=0..t_num),x))):
+
+# # Define nonlinearity parameter (in terms of e) to be half the wave
+# #  height
+# nonlin_param_def := 1/2*(eval(%,theta(seq(0,i=0..t_num),x)) = 0 -
+#   eval(%,theta(seq(0,i=0..t_num),x)) = Pi):
 
 # Collect by order and simplify
 nonlin_param_def := collect(nonlin_param_def, e, simplify):
@@ -541,7 +508,7 @@ theta_new := collect(%,[e,t], simplify):
 eval(full_Eta, e = nonlin_param_def):
 subs(eps_new = e, %):
 
-# Now, the coeffs of cos/sin may have functions of t[i]; since these
+# Now, the coeffs of exp(I*theta) may have functions of t[i]; since these
 # would imply higher precision than we really have, Taylor expand the
 # coefficients
 
