@@ -19,7 +19,7 @@ t_num := e_order-1: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
                         # upwards) of the bottom; can be -infinity
-pres_forcing := false: # if true, apply pressure forcing to the surface
+pres_forcing := true:  # if true, apply pressure forcing to the surface
                        # as P(theta) = e*p*eta(theta + psi__p); if
                        # false, set P(theta) = 0. Here,
                        # theta=x-c__0*t[0]-c__1*t[1]-...
@@ -542,16 +542,19 @@ subs(eps_new = e, %):
 
 # Remove terms above order $e_order$
 TruncateExpr(%,e_order):
-# Replace theta(ts,x) with Theta to make it look nicer
-algsubs(theta(ts,x) = Theta, %):
 # Convert back to real
 evalc(Re(%)):
 # Simplify
 combine(%,trig):
+# Expand trig functions
+TrigExpand(%):
+# Replace theta(ts,x) with Theta to make it look nicer
+eval(%, theta(ts,x) = Theta):
 # Collect terms and simplify
-Eta := unapply(collect(%,
-[e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
-simplify),Theta,x):
+collect(%, [e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
+  simplify):
+# Store function to Eta
+Eta := unapply(%,Theta):
 
 # Print results
 if debugging then
