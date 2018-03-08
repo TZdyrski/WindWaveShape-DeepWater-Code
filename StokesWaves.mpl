@@ -155,6 +155,28 @@ TrigExpand := proc(expr) local j:
   return %:
 end proc:
 
+ToAnalytic := proc(expr, var) local s, x:
+  description "convert expression from function of (var) to analytic representation of (var)":
+
+  # Replace var with dummy variable
+  subs(var=s, expr):
+  # (Inverse) Hilbert transform dummy variable back to var
+  inttrans:-invhilbert(%, s, x):
+  # Combine trig functions
+  combine(%,trig):
+  # Undo substitution
+  subs(x=var,%):
+  # Create analytic representation
+  I*% + expr:
+  # Convert to complex exponentials
+  convert(%,exp):
+  # Expand and simplify
+  expand(%):
+  simplify(%):
+
+  return %:
+end proc:
+
 UnapplyFuncs := proc(expr) local eqtn, output:
   description "Given a set of equalities with names or functions on the LHS and algebraic expressions on the RHS, unapply any functions on the LHS":
 
@@ -442,7 +464,7 @@ simplify(Eta(t,x)):
 subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
 
 # Convert to complex form
-full_Eta := convert(%,exp):
+full_Eta := ToAnalytic(%,theta(ts,x)):
 
 # In order to redefine nonlinearity parameter, evaluate Eta at t=0
 eval(full_Eta, {seq(cat(t__,i) = 0,i=0..t_num)}):
@@ -524,10 +546,12 @@ subs(eps_new = e, %):
 # Remove terms above order $e_order$
 expand(%):
 TruncateExpr(%,e_order):
-# Simplify
-combine(%,trig):
 # Replace theta(ts,x) with Theta to make it look nicer
 algsubs(theta(ts,x) = Theta, %):
+# Convert back to real
+evalc(Re(%)):
+# Simplify
+combine(%,trig):
 # Collect terms and simplify
 Eta := unapply(collect(%,
 [e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
