@@ -127,13 +127,11 @@ end proc:
 TruncateExpr := proc(expr, trunc_order)
   description "truncate expression to order trunc_order":
 
-  # Replace e (a constant) with a temporary (non-constant) variable,
-  # e_var, so we can convert to a series
-  subs(e = e_var, expr):
+  # Expand
+  expand(expr):
+
   # Remove terms above order $e_order$
-  convert(series(%+O(e_var^(trunc_order+1)),e_var), polynom):
-  # Undo replacement of e with temporary variable e_var
-  subs(e_var = e, %):
+  algsubs(e^(trunc_order+1)=0, %):
 
   return %:
 end proc:
@@ -522,7 +520,6 @@ eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
 # Taylor expand in t to make sure we don't have any *functions* of epsilon
 convert(taylor(%, t=0, e_order+1),polynom):
 # Remove terms above order $e_order$
-expand(%):
 TruncateExpr(%,e_order):
 theta_new := collect(%,[e,t], simplify):
 
@@ -544,7 +541,6 @@ subs(eps_new = e, %):
   algsubs(Theta=theta(ts,x),%):
 
 # Remove terms above order $e_order$
-expand(%):
 TruncateExpr(%,e_order):
 # Replace theta(ts,x) with Theta to make it look nicer
 algsubs(theta(ts,x) = Theta, %):
