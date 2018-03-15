@@ -19,7 +19,7 @@ t_num := e_order-1: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
                         # upwards) of the bottom; can be -infinity
-pres_forcing := true:  # if true, apply pressure forcing to the surface
+pres_forcing := false:  # if true, apply pressure forcing to the surface
                        # as P(theta) = e*p*eta(theta + psi__p); if
                        # false, set P(theta) = 0. Here,
                        # theta=x-c__0*t[0]-c__1*t[1]-...
@@ -66,7 +66,9 @@ SolvingVars := proc(eqn_sys) local j,k:
   # Create list of variables for which to solve
   unassign('j', 'k'):
   {seq(seq(cat(`A__`,j,`,`,k)(tsLess),k=1..j),j=1..n),
-   seq(seq(cat(`B__`,j,`,`,k)(tsLess),k=1..j),j=1..n)} union
+   seq(seq(cat(`B__`,j,`,`,k)(tsLess),k=1..j),j=1..n),
+   seq(seq(cat(`F__`,j,`,`,k)(tsLess),k=1..j),j=1..n),
+   seq(seq(cat(`G__`,j,`,`,k)(tsLess),k=1..j),j=1..n)} union
    {theta_Solved(ts,x)}:
   indets(%):
   % intersect indets(eqn_sys,`assignable`):
@@ -280,8 +282,7 @@ for j from 1 to e_order do
   # Evaluate bot_bc limit now
   bot_bc[j] := limit(bot_bc[j], z=bot_depth):
 
-  pde[j] := incomp[j]:
-  BCs[j] := bot_bc[j], kin_bc[j], dyn_bc[j]:
+  pdes[j] := {incomp[j], bot_bc[j], kin_bc[j], dyn_bc[j]}:
 end do:
 
 # Create assumptions (c__0 will have solutions {-1,1}
@@ -298,19 +299,6 @@ for n from 1 to e_order do
     print(cat(`Order `,n)):
   end if:
 
-  # Eliminate eta[n] from dyn_bc
-  isolate(dyn_bc[n], cat(eta__,n)(ts,x)):
-
-  # Substitute eta[n] into kin_bc
-  cat(eta_sol__,n) := unapply(value(rhs(%)), ts,x):
-
-  # Ensure that all derivatives are evaluating using previous solutions
-  convert(kin_bc[n],Diff):
-  eval(%, cat(eta__,n) = cat(eta_sol__,n)):
-
-  # Change to Diff form
-  comb_bc[n] := convert(%, Diff):
-
   # Create orthogonal basis
   unassign('j'):
   if bot_depth <> -infinity then
@@ -325,8 +313,14 @@ for n from 1 to e_order do
   convert(%,expsincos):
   cat(phi_ansatz__,n) := unapply(%, ts, x, z):
 
+  add(cat(`F__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n)+
+  add(cat(`G__`,n,`,`,j)(tsLess)*cos(j*theta(ts,x)), j=1..n):
+  convert(%,expsincos):
+  cat(eta_ansatz__,n) := unapply(%, ts, x):
+
   # Substitute orthogonal basis
-  comb_bc[n] := eval(comb_bc[n], {cat(phi__,n) = cat(phi_ansatz__,n)}):
+  pdes[n] := map(eval, pdes[n], {cat(phi__,n) = cat(phi_ansatz__,n),
+    cat(eta__,n) = cat(eta_ansatz__,n)}):
 
   # Determine pressure at this order
   p*cat(eta__,n-1)(ts,x):
@@ -348,7 +342,7 @@ for n from 1 to e_order do
   cat(p__,n) := unapply(%, ts, x):
 
   # Evaluate derivatives
-  value(comb_bc[n]):
+  value(pdes[n]):
 
   # Evaluate theta derivatives
   EvalThetaDerivs(%,theta_Solved):
@@ -357,7 +351,7 @@ for n from 1 to e_order do
   combine(%, trig):
 
   # Expand trig so that any sin(theta + phi__p) terms are split
-  comb_bc[n] := TrigExpand(%):
+  pdes[n] := TrigExpand(%):
 
   # Solve each harmonic separately
   unassign('m'):
@@ -365,8 +359,10 @@ for n from 1 to e_order do
   for m from 1 to n do
     # Extract coefficients of m-th harmonic
     trig_coeffs[n] := trig_coeffs[n] union 
-    { coeff(lhs(comb_bc[n]), cos(m*theta(ts,x))) = 0,
-      coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
+      map((expr,arg) -> coeff(expr,arg) = 0, map(lhs, pdes[n]),
+        cos(m*theta(ts,x))) union
+      map((expr,arg) -> coeff(expr,arg) = 0, map(lhs, pdes[n]),
+        sin(m*theta(ts,x))):
   end do:
 
   # Simplify equations
@@ -414,7 +410,7 @@ for n from 1 to e_order do
 
   # Apply solution to eta__n
   # Ensure that all derivatives are evaluating using previous solutions
-  convert(cat(eta_sol__,n)(ts,x),Diff):
+  convert(cat(eta_ansatz__,n)(ts,x),Diff):
   value(%):
 
   # Evaluate theta derivatives
