@@ -60,13 +60,13 @@ ts__t := seq(cat(t__,j)(t),j=0..t_num):
 alias(epsilon=e): # replace e with epsilon
 
 # Define local procedures
-SolvingVars := proc(eqn_sys) local i,j:
+SolvingVars := proc(eqn_sys) local j,k:
   description "Return a set of variables which appear in the input eqn_sys and for which we should solve":
 
   # Create list of variables for which to solve
-  unassign('i', 'j'):
-  {seq(seq(cat(`A__`,j,`,`,i)(tsLess),i=1..j),j=1..n),
-   seq(seq(cat(`B__`,j,`,`,i)(tsLess),i=1..j),j=1..n)} union
+  unassign('j', 'k'):
+  {seq(seq(cat(`A__`,j,`,`,k)(tsLess),k=1..j),j=1..n),
+   seq(seq(cat(`B__`,j,`,`,k)(tsLess),k=1..j),j=1..n)} union
    {theta_Solved(ts,x)}:
   indets(%):
   % intersect indets(eqn_sys,`assignable`):
@@ -227,9 +227,9 @@ DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define Phi and Eta in a perturbation series
-Phi := unapply(add(cat(phi__,i)(ts__t,x,z)*e^i, i=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,i)(ts__t,x)*e^i, i=1..e_order),t,x):
-P := unapply(add(cat(p__,i)(ts__t,x)*e^i, i=1..e_order),t,x):
+Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=1..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
+P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
@@ -249,11 +249,11 @@ DYN_BC := eval(DYN_BC, z=Eta(t,x)):
 # t); this makes solving the systems easier
 ts := seq(cat(t__,j),j=0..t_num):
 tsLess := seq(cat(t__,j),j=1..t_num):
-unassign(i):
-KIN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, KIN_BC):
-DYN_BC := subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, DYN_BC):
-Phi := unapply(add(cat(phi__,i)(ts,x,z)*e^i, i=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,i)(ts,x)*e^i, i=1..e_order),t,x):
+unassign(j):
+KIN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, KIN_BC):
+DYN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, DYN_BC):
+Phi := unapply(add(cat(phi__,j)(ts,x,z)*e^j, j=1..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts,x)*e^j, j=1..e_order),t,x):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
@@ -270,22 +270,21 @@ KIN_BC := expand(KIN_BC):
 DYN_BC := expand(DYN_BC):
 
 # Collect terms order-by-order
-unassign('i'):
-for i from 1 to e_order do
-  incomp[i] := coeff(lhs(INCOMP), e, i) = 0:
-  bot_bc[i] := coeff(lhs(BOT_BC), e, i) = 0:
-  kin_bc[i] := coeff(lhs(KIN_BC), e, i) = 0:
-  dyn_bc[i] := coeff(lhs(DYN_BC), e, i) = 0:
+unassign('j'):
+for j from 1 to e_order do
+  incomp[j] := coeff(lhs(INCOMP), e, j) = 0:
+  bot_bc[j] := coeff(lhs(BOT_BC), e, j) = 0:
+  kin_bc[j] := coeff(lhs(KIN_BC), e, j) = 0:
+  dyn_bc[j] := coeff(lhs(DYN_BC), e, j) = 0:
 
   # Evaluate bot_bc limit now
-  bot_bc[i] := limit(bot_bc[i], z=bot_depth):
+  bot_bc[j] := limit(bot_bc[j], z=bot_depth):
 
-  pde[i] := incomp[i]:
-  BCs[i] := bot_bc[i], kin_bc[i], dyn_bc[i]:
+  pde[j] := incomp[j]:
+  BCs[j] := bot_bc[j], kin_bc[j], dyn_bc[j]:
 end do:
 
 # Create assumptions (c__0 will have solutions {-1,1}
-unassign('i'):
 assumptions := {`A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = 1}:
 
@@ -313,7 +312,7 @@ for n from 1 to e_order do
   comb_bc[n] := convert(%, Diff):
 
   # Create orthogonal basis
-  unassign('i','j'):
+  unassign('j'):
   if bot_depth <> -infinity then
     add(cosh(j*(z-bot_depth))*cat(`A__`,n,`,`,j)(tsLess)*
       sin(j*theta(ts,x)), j=1..n) +
@@ -437,8 +436,8 @@ for n from 1 to e_order do
   # Evaluate theta derivatives
   EvalThetaDerivs(%,theta_Solved):
 
-  # Re-insert defintions of t[i] into theta
-  eval(%, {seq(cat(t__,i) = e^i*t, i=0..n)}):
+  # Re-insert defintions of t[j] into theta
+  eval(%, {seq(cat(t__,j) = e^j*t, j=0..n)}):
 
   # Remove terms above order n
   expand(%):
@@ -455,27 +454,27 @@ for n from 1 to e_order do
 
 end do:
 
-unassign('i'):
+unassign('j'):
 
 # Clean up result
 simplify(Eta(t,x)):
-subs({seq(cat(t__,i)(t) = cat(t__,i),i=0..t_num)}, %):
+subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, %):
 
 # Convert to complex form
 full_Eta := ToAnalytic(%,theta(ts,x)):
 
 # In order to redefine nonlinearity parameter, evaluate Eta at t=0
-eval(full_Eta, {seq(cat(t__,i) = 0,i=0..t_num)}):
+eval(full_Eta, {seq(cat(t__,n) = 0,j=0..t_num)}):
 
 # Define nonlinearity parameter (in terms of e) to be the coefficient of
 # the first harmonic, exp(I*theta)
 expand(%):
-nonlin_param_def := coeff(%, exp(I*theta(seq(0,i=0..t_num),x))):
+nonlin_param_def := coeff(%, exp(I*theta(seq(0,j=0..t_num),x))):
 
 # # Define nonlinearity parameter (in terms of e) to be half the wave
 # #  height
-# nonlin_param_def := 1/2*(eval(%,theta(seq(0,i=0..t_num),x)) = 0 -
-#   eval(%,theta(seq(0,i=0..t_num),x)) = Pi):
+# nonlin_param_def := 1/2*(eval(%,theta(seq(0,j=0..t_num),x)) = 0 -
+#   eval(%,theta(seq(0,j=0..t_num),x)) = Pi):
 
 # Collect by order and simplify
 nonlin_param_def := collect(nonlin_param_def, e, simplify):
@@ -487,10 +486,10 @@ nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
 
 # Make inverting the series computationally easier by replacing epsilon
 # coefficients with constants
-seq(assign(cat(eps_coeff__,i), coeff(nonlin_param_def, e_var^i)),
-i=e_order..1,-1):
-eps_new = subs(seq(coeff(nonlin_param_def, e_var^i) = cat(M__,i),
-i=e_order..1,-1), nonlin_param_def):
+seq(assign(cat(eps_coeff__,j), coeff(nonlin_param_def, e_var^j)),
+j=e_order..1,-1):
+eps_new = subs(seq(coeff(nonlin_param_def, e_var^j) = cat(M__,j),
+j=e_order..1,-1), nonlin_param_def):
 
 # Invert relation from eps_new(e) to e(eps_new)
 solve(%,e_var):
@@ -502,7 +501,7 @@ if numelems({%}) > 1 then
 end if:
 
 # Undo replacement of coefficients with constants
-subs(seq(cat(M__,i) = cat(eps_coeff__,i), i=1..e_order), %):
+subs(seq(cat(M__,j) = cat(eps_coeff__,j), j=1..e_order), %):
 # Redefine nonlinear parameter in terms of eps_new
 nonlin_param_def := convert(%, polynom):
 # Undo replacement of e with temporary variable e_var
@@ -510,13 +509,13 @@ nonlin_param_def := subs(e_var = e, nonlin_param_def):
 
 # Evaluate theta
 theta_Solved(ts,x):
-# Re-insert defintions of t[i] into theta
-eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+# Re-insert defintions of t[j] into theta
+eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
 # Substitute new epsilon into theta
 eval(%, e = nonlin_param_def):
 subs(eps_new = e, %):
-# Re-insert defintions of t[i] into theta (again)
-eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+# Re-insert defintions of t[j] into theta (again)
+eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
 # Taylor expand in t to make sure we don't have any *functions* of epsilon
 convert(taylor(%, t=0, e_order+1),polynom):
 # Remove terms above order $e_order$
@@ -527,14 +526,14 @@ theta_new := collect(%,[e,t], simplify):
 eval(full_Eta, e = nonlin_param_def):
 subs(eps_new = e, %):
 
-# Now, the coeffs of exp(I*theta) may have functions of t[i]; since these
+# Now, the coeffs of exp(I*theta) may have functions of t[j]; since these
 # would imply higher precision than we really have, Taylor expand the
 # coefficients
 
   # Replace theta(ts,x) with a constant Theta so it won't be expanded
   algsubs(theta(ts,x)=Theta,%):
-  # Re-insert defintions of t[i] into theta
-  eval(%, {seq(cat(t__,i) = e^i*t, i=0..t_num)}):
+  # Re-insert defintions of t[j] into theta
+  eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
   # Taylor expand
   convert(taylor(%,t=0,e_order+1),polynom):
   # Undo replacement
@@ -551,7 +550,7 @@ TrigExpand(%):
 # Replace theta(ts,x) with Theta to make it look nicer
 eval(%, theta(ts,x) = Theta):
 # Collect terms and simplify
-collect(%, [e,seq(cos(i*Theta),i=1..e_order),seq(sin(i*Theta), i=1..e_order)],
+collect(%, [e,seq(cos(j*Theta),j=1..e_order),seq(sin(j*Theta), j=1..e_order)],
   simplify):
 # Store function to Eta
 Eta := unapply(%,Theta):
