@@ -221,8 +221,9 @@ description "Expand trig functions in `expr` without expanding multiples of `arg
     params := op(elem):
 
     # Replace j*elem with elem__j
-    subs_expr := subs(seq(j*name(params)=cat(name__,j)(params),
-      j=solving_order..1, -1), subs_expr):
+    map[3](map2,applyrule,j::integer*name(params) =
+      %cat(name,__,j)(params), subs_expr):
+    subs_expr := value(%):
   end do:
 
 #  expr:
@@ -245,8 +246,10 @@ description "Expand trig functions in `expr` without expanding multiples of `arg
     params := op(elem):
 
     # Undo replacement of j*elem with elem__j
-    subs_expr := subs(seq(cat(name__,j)(params)=j*name(params),
-      j=solving_order..1, -1), subs_expr):
+    # Note: this is a very dangerous way of doing this!
+    StringTools:-RegSubs(cat("(",name,")__([0-9]+)") = "\\2*\\1",
+      convert(subs_expr,string)):
+    subs_expr := parse(%);
   end do:
 
   return subs_expr:
