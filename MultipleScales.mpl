@@ -329,7 +329,7 @@ SolveOrder := proc(
   $)
 local
   pdes,
-  trig_coeffs,
+  basis_coeffs,
   m,
   pde_sys,
   vars,
@@ -367,25 +367,30 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
   # Expand trig so that any sin(A+B) terms are split
   pdes := TrigExpand(%, exclude, solving_order):
 
-  # Only consider lhs
-  map(lhs,pdes):
+  # It's possible (at leading order) that `orth_basis` satify `pdes`
+  # identically: if so, we only have to ensure `assumptions` are
+  # satisfied; otherwise, set coefficients of `orth_basis` identically
+  # equal to zero
+  if pdes <> {0=0} then
 
-  # Isolate coefficients of orthogonal elements
-  map2(op@map2, coeff, %, orth_basis):
+    # Only consider lhs
+    map(lhs,pdes):
 
-  # Set each coefficient equal to zero
-  trig_coeffs := map(expr -> expr = 0, %):
+    # Isolate coefficients of orthogonal elements
+    map2(op@map2, coeff, %, orth_basis):
 
-  # Make sure we populated trig_coeffs
-  if trig_coeffs = {0=0} then
-    error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
+    # Set each coefficient equal to zero
+    basis_coeffs := map(expr -> expr = 0, %):
+
+    # Make sure we populated basis_coeffs
+    if basis_coeffs = {0=0} then
+      error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
+    end if:
+
   end if:
 
-  # Simplify equations
-  simplify(trig_coeffs):
-
   # Create pde system by adding assumptions
-  pde_sys := trig_coeffs union EvalSolutions(assumption,
+  pde_sys := % union EvalSolutions(assumption,
     trial_functions, exclude):
 
   # Create list of variables for which to solve
