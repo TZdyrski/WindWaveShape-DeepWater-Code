@@ -1,0 +1,111 @@
+#!/home/tzdyrski/bin/maple -q
+#
+# Solves the Van der Pol oscillator using the method of multiple scales.
+#
+# Written for Maple 2017
+# Thomas Zdyrski (tzdyrski@ucsd.edu)
+# 20 March 2018
+
+# Clear environment
+restart:
+
+# Load packages
+read("MultipleScales.mpl"):
+
+interface(ansi=true, errorbreak=2):
+
+# Set runtime parameters
+e_order := 1: # highest order in epsilon to keep (leading order is
+              # e_order 1)
+leading_order := 0: # Leading order of perturbation expansion for
+                    # dependent variable
+t_num := e_order-leading_order: # number of time scales to implement
+
+# Define global order of expansions
+Order := e_order+1:
+
+## Define constants
+#assume(e > 0, nu>0):
+#constants := constants, e, nu:
+#
+## Hide tilde from variables with "assume" properties
+#interface(showassumed=0):
+
+# Define group of time scales dependent on t
+ts__t := seq(cat(t__,j)(t),j=0..t_num):
+
+# Define aliases
+alias(epsilon=e): # replace e with epsilon
+
+# Define our system of equations
+VANDERPOL := diff(Y(t),t,t) -e*nu*(1-Y(t)^2)*diff(Y(t),t)+ Y(t) = 0:
+
+unassign('j'):
+# Define dependent variables in a perturbation series
+Y := unapply(add(cat(y__,j)(ts__t)*e^j,
+  j=leading_order..e_order),t):
+
+# Define t-dependence of t[j]
+VANDERPOL := simplify(VANDERPOL, {seq(diff(cat(t__,j)(t),t) = e^j,
+  j=0..t_num)}):
+
+# Undefine t-dependence (so t[j] are just variables, not functions of
+# t); this makes solving the systems easier
+ts := seq(cat(t__,j),j=0..t_num):
+tsLess := seq(cat(t__,j),j=1..t_num):
+VANDERPOL := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, VANDERPOL):
+Y := unapply(add(cat(y__,j)(ts)*e^j, j=leading_order..e_order),t):
+
+# Change equations to Diff form
+VANDERPOL := convert(VANDERPOL , Diff):
+
+# Remove terms above order $e_order$
+VANDERPOL := MultipleScales:-TruncateExpr(lhs(VANDERPOL),e_order) = 0:
+
+# Expand equations for coeff()
+VANDERPOL := expand(VANDERPOL):
+
+# Create assumptions
+assumptions := {`R__0,1`(tsLess) <> 0, `S__0,1`(tsLess) = 0, diff(theta(ts), t__0) = 1}:
+
+# Collect terms order-by-order
+unassign('j'):
+for j from leading_order to e_order do
+  pdes[j] := {coeff(lhs(VANDERPOL), e, j) = 0}:
+end do:
+
+# Define trial functions
+unassign('l','multiplier'):
+trial_functions := {}:
+multiplier:=-1:
+for j from leading_order to e_order do
+  multiplier := multiplier + 2: 
+  add(cat(`R__`,j,`,`,l)(tsLess)*cos(l*theta(ts)),l=1..multiplier)+
+  add(cat(`S__`,j,`,`,l)(tsLess)*sin(l*theta(ts)),l=1..multiplier):
+  convert(%,expsincos):
+  trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
+end do:
+
+orth_basis := {}:
+multiplier:=-1:
+# Generate orthogonal basis
+for j from leading_order to e_order do
+  multiplier := multiplier + 2: 
+  orth_basis := orth_basis union
+    {seq(cos(j*theta(ts)),j=1..multiplier),
+     seq(sin(j*theta(ts)),j=1..multiplier)}:
+end do:
+
+const := {nu}:
+exclude_vars := {theta(ts)}:
+
+MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+  orth_basis, const, 'assumptions'=assumptions,
+  'exclude_vars'=exclude_vars):
+
+gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
+  Y(t)}, %, 'exclude_vars'=exclude_vars):
+
+print(eval(gen_sol,1)):
+print('with'):
+print(exclude_sol):
