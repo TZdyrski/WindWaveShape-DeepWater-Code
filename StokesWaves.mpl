@@ -5,7 +5,7 @@
 #
 # Written for Maple 2017
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
-# 12 January 2017
+# 12 January 2018
 
 # Clear environment
 restart:
@@ -70,7 +70,7 @@ KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
 DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
-# Define Phi and Eta in a perturbation series
+# Define dependent variables in a perturbation series
 Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=1..e_order),t,x,z):
 Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
 P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
@@ -113,10 +113,10 @@ DYN_BC := MultipleScales:-TruncateExpr(lhs(DYN_BC),e_order) = 0:
 KIN_BC := expand(KIN_BC):
 DYN_BC := expand(DYN_BC):
 
-# Create assumptions (c__0 will have solutions {-1,1}
+# Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
 assumptions := {`F__1,1`(tsLess) <> 0, `G__1,1`(tsLess) = 0,
-  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1}:
+  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
 
 # Collect terms order-by-order
 unassign('j'):
@@ -157,11 +157,19 @@ for j from 1 to e_order do
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
 
+orth_basis := {}:
+# Generate orthogonal basis
+for j from 1 to e_order do
+  orth_basis := orth_basis union {cos(j*theta(ts,x)),
+    sin(j*theta(ts,x))}: 
+end do:
+
 const := {p, psi__p,h}:
 exclude_vars := {theta(ts,x)}:
 
 MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
-  const, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions):
+  orth_basis, const, 'exclude_vars'=exclude_vars,
+  'assumptions'=assumptions):
 
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
   Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, %, 'exclude_vars'=exclude_vars):

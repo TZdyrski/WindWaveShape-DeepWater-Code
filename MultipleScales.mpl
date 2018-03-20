@@ -6,7 +6,7 @@
 #
 # Written for Maple 2017
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
-# 12 January 2017
+# 12 March 2018
 
 MultipleScales := module()
 description "Solves a system of nonlinear pdes using the Method of Multiple Scales":
@@ -89,19 +89,10 @@ description "Ensure solution set is single-valued and simplified":
 
   # If more than one solution is found, we have a set of sets
   if type(sols[1],set) then
-    # remove any sets containing imaginary solutions
+    # Remove any sets containing imaginary solutions
     sols := remove(has,{sols},I):
 
-    # Remove any left-moving waves
-    for solution in sols do
-      select(expr -> has(lhs(expr), theta(ts,x)), solution, theta(ts,x)):
-      rhs(%[1]):
-      if signum(coeff(%,x)) = signum(coeff(%,t__0)) then
-        sols := sols minus solution:
-      end if:
-    end do:
-
-    # then, choose the first one
+    # Then, choose the first one
     sols := sols[1]:
   end if:
 
@@ -195,37 +186,71 @@ end proc:
 TruncateExpr := proc(
   expr,
   trunc_order::integer,
+  {expansion_var::name:=e},
   $)
-description "truncate expression to order trunc_order":
+description "Truncate `expr` to order `trunc_order` in variable `expansion_var`":
 
   # Expand
   expand(expr):
 
-  # Remove terms above order $e_order$
-  algsubs(e^(trunc_order+1)=0, %):
+  # Remove terms above order `trunc_order`
+  algsubs(expansion_var^(trunc_order+1)=0, %):
 
   return %:
 end proc:
 
 TrigExpand := proc(
   expr,
+  argument_var::Or({name,function},Or(set,list)({name,function})),
+  solving_order::integer,
   $)
 local
-  j:
-description "Expand trig functions but doesn't expand multiples of theta":
+  j,
+  subs_expr,
+  name,
+  params,
+  elem:
+description "Expand trig functions in `expr` without expanding multiples of `argument_var` (up to order solving_order)":
 
+  subs_expr := expr:
   unassign('j'):
-  expr:
-  # Replace j*theta with theta__j
-  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
-    -1), %):
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  expand(%):
-  # Undo replacement of j*theta with theta__j
-  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
-    -1), %):
+  for elem in argument_var do
+    # Get element's name
+    name := op(0, elem):
+    # Get element's parameters
+    params := op(elem):
 
-  return %:
+    # Replace j*elem with elem__j
+    subs_expr := subs(seq(j*name(params)=cat(name__,j)(params),
+      j=solving_order..1, -1), subs_expr):
+  end do:
+
+#  expr:
+#  # Replace j*theta with theta__j
+#  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=solving_order..1,
+#    -1), %):
+#  # Expand trig so that any sin(theta + phi__p) terms are split
+#  expand(%):
+#  # Undo replacement of j*theta with theta__j
+#  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=solving_order..1,
+#    -1), %):
+
+  # Expand trig so that any sin(A + B) terms are split
+  subs_expr := expand(subs_expr):
+
+  for elem in argument_var do
+    # Get element's name
+    name := op(0, elem):
+    # Get element's parameters
+    params := op(elem):
+
+    # Undo replacement of j*elem with elem__j
+    subs_expr := subs(seq(cat(name__,j)(params)=j*name(params),
+      j=solving_order..1, -1), subs_expr):
+  end do:
+
+  return subs_expr:
+
 end proc:
 
 ToAnalytic := proc(
@@ -296,6 +321,7 @@ end proc:
 SolveOrder := proc(
   PDEs::set(Or(`=`, `<>`)),
   trial_functions::Or(set,list)(function=algebraic),
+  orth_basis::Or(set,list)(function),
   solving_order::integer,
   const::Or(set,list):={},
   {exclude::Or(set,list):={},
@@ -308,6 +334,7 @@ local
   pde_sys,
   vars,
   pde_sols:
+description "Solve a set of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Finally, `assumptions` are any additional assumptions that should be imposed on the system.":
 
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude):
@@ -331,28 +358,27 @@ local
 #  subs(Theta(ts,x) = theta(ts,x),%);
 #  cat(p__,solving_order) := unapply(%, ts, x):
 
+  # Move rhs to lhs
+  map(expr -> lhs(expr) - rhs(expr) = 0, %):
 
   # Combine and simplify
   combine(%, trig):
 
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  pdes := TrigExpand(%):
+  # Expand trig so that any sin(A+B) terms are split
+  pdes := TrigExpand(%, exclude, solving_order):
 
-  # Solve each harmonic separately
-  unassign('m'):
-  trig_coeffs := {}:
-  for m from 1 to solving_order do
-    # Extract coefficients of m-th harmonic
-    trig_coeffs := trig_coeffs union 
-      map((expr,arg) -> coeff(expr,arg) = 0, map(lhs, pdes),
-        cos(m*theta(ts,x))) union
-      map((expr,arg) -> coeff(expr,arg) = 0, map(lhs, pdes),
-        sin(m*theta(ts,x))):
-  end do:
+  # Only consider lhs
+  map(lhs,pdes):
+
+  # Isolate coefficients of orthogonal elements
+  map2(op@map2, coeff, %, orth_basis):
+
+  # Set each coefficient equal to zero
+  trig_coeffs := map(expr -> expr = 0, %):
 
   # Make sure we populated trig_coeffs
   if trig_coeffs = {0=0} then
-    error "Provided orthonormal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
+    error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
   end if:
 
   # Simplify equations
@@ -547,7 +573,8 @@ end proc:
 
 SolveSystem := proc(
   pdes::list(set(Or(`=`, `<>`))),
-  trial_functions::set(function=algebraic),
+  trial_functions::Or(set,list)(function=algebraic),
+  orth_basis::Or(set,list)(function),
   const::Or(set,list):={},
   {exclude_vars::Or(set,list):={},
    assumptions::Or(set,list):={}},
@@ -555,16 +582,17 @@ SolveSystem := proc(
 local
   sols,
   n:
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Finally, `assumptions` are any additional assumptions that should be imposed on the system.": 
 
   # Begin populating solutions list with trial_functions
   sols := convert(trial_functions,list):
 
   # Solve equations order-by-order
   unassign('n'):
-  for n from 1 to e_order do
+  for n from 1 to numelems(pdes) do
     # Solve this order
-    SolveOrder(pdes[n], sols, n, const, 'exclude'=exclude_vars,
-      'assumption'=assumptions):
+    SolveOrder(pdes[n], sols, orth_basis, n, const,
+      'exclude'=exclude_vars, 'assumption'=assumptions):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%):
