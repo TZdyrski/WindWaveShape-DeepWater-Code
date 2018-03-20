@@ -18,7 +18,9 @@ interface(ansi=true, errorbreak=2):
 # Set runtime parameters
 e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
-t_num := e_order-1: # number of time scales to implement
+leading_order := 1: # Leading order of perturbation expansion for
+                   # dependent variable
+t_num := e_order-leading_order: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
                         # upwards) of the bottom; can be -infinity
@@ -71,9 +73,9 @@ DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
 # Define dependent variables in a perturbation series
-Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
-P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
+Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=leading_order..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=leading_order..e_order),t,x):
+P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=leading_order..e_order),t,x):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
@@ -96,8 +98,8 @@ tsLess := seq(cat(t__,j),j=1..t_num):
 unassign(j):
 KIN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, KIN_BC):
 DYN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, DYN_BC):
-Phi := unapply(add(cat(phi__,j)(ts,x,z)*e^j, j=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,j)(ts,x)*e^j, j=1..e_order),t,x):
+Phi := unapply(add(cat(phi__,j)(ts,x,z)*e^j, j=leading_order..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts,x)*e^j, j=leading_order..e_order),t,x):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
@@ -120,7 +122,7 @@ assumptions := {`F__1,1`(tsLess) <> 0, `G__1,1`(tsLess) = 0,
 
 # Collect terms order-by-order
 unassign('j'):
-for j from 1 to e_order do
+for j from leading_order to e_order do
   incomp[j] := coeff(lhs(INCOMP), e, j) = 0:
   bot_bc[j] := coeff(lhs(BOT_BC), e, j) = 0:
   kin_bc[j] := coeff(lhs(KIN_BC), e, j) = 0:
@@ -136,32 +138,39 @@ for j from 1 to e_order do
 end do:
 
 # Define trial functions
+unassign('l', 'multiplier'):
 trial_functions := {}:
-for j from 1 to e_order do
-  unassign('l'):
+multiplier:=0:
+for j from leading_order to e_order do
+  multiplier := multiplier + 1: 
   if bot_depth <> -infinity then
     add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)(tsLess)*
-      sin(l*theta(ts,x)), l=1..j) +
+      sin(l*theta(ts,x)), l=1..multiplier) +
     add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)(tsLess)*
-      cos(l*theta(ts,x)), l=1..j):
+      cos(l*theta(ts,x)), l=1..multiplier):
   else
-    add(exp(l*z)*cat(`A__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)), l=1..j)+
-    add(exp(l*z)*cat(`B__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)), l=1..j):
+    add(exp(l*z)*cat(`A__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)),
+      l=1..multiplier)+
+    add(exp(l*z)*cat(`B__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)),
+      l=1..multiplier):
   end if:
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  add(cat(`F__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)), l=1..j)+
-    add(cat(`G__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)), l=1..j):
+  add(cat(`F__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)), l=1..multiplier)+
+    add(cat(`G__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)), l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
 
 orth_basis := {}:
+multiplier:=0:
 # Generate orthogonal basis
-for j from 1 to e_order do
-  orth_basis := orth_basis union {cos(j*theta(ts,x)),
-    sin(j*theta(ts,x))}: 
+for j from leading_order to e_order do
+  multiplier := multiplier + 1: 
+  orth_basis := orth_basis union
+    {seq(cos(l*theta(ts,x)),l=1..multiplier),
+     seq(sin(l*theta(ts,x)),l=1..multiplier)}:
 end do:
 
 const := {p, psi__p,h}:
