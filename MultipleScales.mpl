@@ -226,16 +226,6 @@ description "Expand trig functions in `expr` without expanding multiples of `arg
     subs_expr := value(%):
   end do:
 
-#  expr:
-#  # Replace j*theta with theta__j
-#  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=solving_order..1,
-#    -1), %):
-#  # Expand trig so that any sin(theta + phi__p) terms are split
-#  expand(%):
-#  # Undo replacement of j*theta with theta__j
-#  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=solving_order..1,
-#    -1), %):
-
   # Expand trig so that any sin(A + B) terms are split
   subs_expr := expand(subs_expr):
 
