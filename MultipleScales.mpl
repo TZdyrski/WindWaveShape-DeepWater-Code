@@ -118,17 +118,21 @@ AppendSols := proc(
   exclude_vars::Or(set,list):={},
   $)
 local
-  eval_sols,
-  exclude_sols:
+  evaluated_existing:
 
 description "Use all solutions found in `new_sols` and not in `exclude_vars` to evaluate `existing_sols`; then, append new_sols":
 
   # Evaluate right-hand-side of `existing_sols` using `new_sols`; only
   # evaluate derivatives of `exclude_vars`
-  map_rhs(EvalSolutions, existing_sols, new_sols, exclude_vars):
+  evaluated_existing := map_rhs(EvalSolutions, existing_sols, new_sols,
+    exclude_vars):
+
+  # We should only append `new_sols` that don't appear in
+  # `existing_sols` in order to prevent multiple definitions
+  remove(expr -> member(lhs(expr), map(lhs, existing_sols)), new_sols):
 
   # Append `new_sols` to `existing_sols`
-  [op(%), op(new_sols)]:
+  [op(evaluated_existing), op(%)]:
 
   return %:
 
@@ -168,6 +172,7 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
   # Unapply solutions to get them in functional form
   eval_fcns := UnapplyFuncs(eval_fcns):
+  exclude_fcns := UnapplyFuncs(exclude_fcns):
 
   # Insert `solutions` to be evaluated
   eval['recurse'](exprs, eval_fcns):
@@ -177,9 +182,11 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
   # Evaluate derivatives of `only_derivs` functions
   evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(functions),specindex(posint,D))), eval,
-    exclude_fcns):
-  convert(%,diff):
+    typefunc({map(identical,map2(op,0,only_derivs))},specindex(posint,D))),
+    eval, exclude_fcns):
+
+  # Convert back to diff (otherwise SolvingVars can miss functions)
+  convert(%, 'diff'):
 
   return %:
 
@@ -351,8 +358,9 @@ local
   # Simplify equations
   simplify(trig_coeffs):
 
-  # Create pde system
-  pde_sys := trig_coeffs union eval(assumption):
+  # Create pde system by adding assumptions
+  pde_sys := trig_coeffs union EvalSolutions(assumption,
+    trial_functions, exclude):
 
   # Create list of variables for which to solve
   vars := SolvingVars(pde_sys, const):
@@ -503,7 +511,6 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
   # Evaluate pdes using solutions
   simplified_pdes := EvalSolutions(pdes, solutions):  
-
  
   # Get list of independent variables
   IndependentVars(%):
@@ -521,9 +528,9 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 #  expand(%):
   simplify(%, {e^(solving_order+1)=0}):
 
-#  # Simplify expressions
+  # Simplify expressions
 #  convert(%, expsincos):
-#  simplify(%):
+  simplify(%):
 
   # Check if equations are TRUE
   map(evalb, %):

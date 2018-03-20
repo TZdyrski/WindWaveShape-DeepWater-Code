@@ -16,7 +16,7 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 1: # highest order in epsilon to keep (leading order is
+e_order := 2: # highest order in epsilon to keep (leading order is
               # e_order 1)
 t_num := e_order-1: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
