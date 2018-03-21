@@ -33,26 +33,32 @@ IndependentVars := proc(
   exprs::Or(set,list),
   $)
 local
-  independents:
+  arguments:
 
 description "Return a set of variables which appear as parameters of functions in set of equations or inequations `eqn_sys`":
 
   # Select all functions
   indets(exprs,function):
 
-  independents := %:
+  # It's possible we have functions of functions of ... of arguments;
+  # recursively select arguments the list of arguments doesn't change
+  arguments := %:
   while 1 = 1 do
-    map(op, independents):
+    map(op, arguments):
 
-    if % = independents then
-      independents := %:
+    if % = arguments then
+      arguments := %:
       break:
     end if:
 
-    independents := %:
+    arguments := %:
   end do:
   
-  return independents:
+
+  # It's possible we have some constants now; remove them
+  indets(%, assignable):
+
+  return %:
 
 end proc:
 
