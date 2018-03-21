@@ -550,7 +550,7 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
   # Remove terms above order solving_order
 #  expand(%):
-  TruncateExpr(%, solving_order):
+#  TruncateExpr(%, solving_order):
 
   # Simplify expressions
 #  convert(%, expsincos):
