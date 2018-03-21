@@ -26,6 +26,7 @@ local
   ToAnalytic,
   ExtractCoeffs,
   map_rhs,
+  InnerProduct,
   UnapplyFuncs,
   SolveOrder,
   IndependentVars:
@@ -598,6 +599,52 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
   end if:
 
   return:
+
+end proc:
+
+InnerProduct := proc(
+  f1::algebraic,
+  f2::algebraic,
+  var_integration::name:={},
+  {regularize::truefalse:=false},
+  $)
+local
+  int_var,
+  integrand,
+  regulator:
+
+description "Compute the Hermitian inner product of two functions. If either function depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. If `regularize` is true (default: false), then a Gaussian regulator is applied to the integrand":
+
+  # Define integration variable
+  int_var := op(var_integration):
+
+  if int_var = NULL then
+    # Determine integration variable
+    IndependentVars({f1,f2});
+
+    if numelems(%) <> 1 then
+      # Could not determine variable of integration
+      error "Could not determine variable of integration; if either function depends on multiple variable, `var_integration` must be passed":
+    else
+      int_var := op(%):
+    end if:
+  end if:
+
+  if regularize then
+    # Apply Gaussian regulator
+    integrand := f1*conjugate(f2)*exp(-regulator*int_var^2):
+  else
+    # Don't apply Gaussian regulator
+    integrand := f1*conjugate(f2):
+  end if:
+
+  # Calculate Hermitian inner product
+  int(integrand,int_var=-infinity..infinity):
+
+  # Take limit of regulator
+  limit(%,regulator=0, right):
+
+  return %:
 
 end proc:
 
