@@ -108,6 +108,8 @@ MultipleScales:-VerifySolution({DUFFING}, e_order, %):
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
   Y(t)}, %, 'exclude_vars'=exclude_vars):
 
-print(eval(gen_sol,1)):
+unassign('Y(t)'):
+
+print(gen_sol):
 print('with'):
 print(exclude_sol):

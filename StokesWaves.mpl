@@ -186,6 +186,8 @@ MultipleScales:-VerifySolution({INCOMP, limit(BOT_BC,z=bot_depth),
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
   Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, %, 'exclude_vars'=exclude_vars):
 
-print(eval(gen_sol,1)):
+unassign('Eta(t,x)', 'Phi(t,x,z)'):
+
+print(gen_sol):
 print('with'):
 print(exclude_sol):
