@@ -15,12 +15,11 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 3: # highest order in epsilon to keep (leading order is
+e_order := 1: # highest order in epsilon to keep (leading order is
               # e_order 1)
 leading_order := 0: # Leading order of perturbation expansion for
                     # dependent variable
 t_num := e_order-leading_order: # number of time scales to implement
-
 
 # Define global order of expansions
 Order := e_order+1:
@@ -50,9 +49,6 @@ Y := unapply(add(cat(y__,j)(ts__t)*e^j,
 DUFFING := simplify(DUFFING, {seq(diff(cat(t__,j)(t),t) = e^j,
   j=0..t_num)}):
 
-# Taylor Expand
-DUFFING := convert(taylor(lhs(DUFFING), z=0, e_order+1), polynom) = 0:
-
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes solving the systems easier
 ts := seq(cat(t__,j),j=0..t_num):
@@ -70,7 +66,7 @@ DUFFING := MultipleScales:-TruncateExpr(lhs(DUFFING),e_order) = 0:
 DUFFING := expand(DUFFING):
 
 # Create assumptions
-assumptions := {`A__1,1`(tsLess) <> 0}:
+assumptions := {`R__0,1`(tsLess) <> 0, `S__0,1`(tsLess) = 0, diff(theta(ts), t__0) = 1}:
 
 # Collect terms order-by-order
 unassign('j'):
@@ -81,29 +77,31 @@ end do:
 # Define trial functions
 unassign('l','multiplier'):
 trial_functions := {}:
-multiplier:=0:
+multiplier:=-1:
 for j from leading_order to e_order do
-  multiplier := multiplier + 1: 
-  add(cat(`A__`,j,`,`,l)(tsLess)*sin(l*theta(ts)), l=1..multiplier)+
-  add(cat(`B__`,j,`,`,l)(tsLess)*cos(l*theta(ts)), l=1..multiplier):
+  multiplier := multiplier + 2: 
+  add(cat(`R__`,j,`,`,l)(tsLess)*cos(l*theta(ts)),l=1..multiplier)+
+  add(cat(`S__`,j,`,`,l)(tsLess)*sin(l*theta(ts)),l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
 end do:
 
 orth_basis := {}:
-multiplier:=0:
+multiplier:=-1:
 # Generate orthogonal basis
 for j from leading_order to e_order do
-  multiplier := multiplier + 1: 
-  orth_basis := orth_basis union {cos(multiplier*theta(ts)),
-    sin(multiplier*theta(ts))}: 
+  multiplier := multiplier + 2: 
+  orth_basis := orth_basis union
+    {seq(cos(j*theta(ts)),j=1..multiplier),
+     seq(sin(j*theta(ts)),j=1..multiplier)}:
 end do:
 
 const := {nu}:
 exclude_vars := {theta(ts)}:
 
 MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
-  orth_basis, 'assumptions'=assumptions, 'exclude_vars'=exclude_vars):
+  orth_basis, const, 'assumptions'=assumptions,
+  'exclude_vars'=exclude_vars):
 
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
   Y(t)}, %, 'exclude_vars'=exclude_vars):
