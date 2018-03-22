@@ -180,6 +180,9 @@ MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'exclude_vars'=exclude_vars,
   'assumptions'=assumptions):
 
+MultipleScales:-VerifySolution({INCOMP, limit(BOT_BC,z=bot_depth),
+  KIN_BC, DYN_BC}, e_order, %):
+
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
   Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, %, 'exclude_vars'=exclude_vars):
 

@@ -103,6 +103,8 @@ MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars):
 
+MultipleScales:-VerifySolution({DUFFING}, e_order, %):
+
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
   Y(t)}, %, 'exclude_vars'=exclude_vars):
 

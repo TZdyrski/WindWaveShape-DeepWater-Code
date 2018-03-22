@@ -14,7 +14,8 @@ option package:
 export
   SolveSystem,
   TruncateExpr,
-  CombineSolutions:
+  CombineSolutions,
+  VerifySolution:
 
 local
   SolvingVars,
@@ -26,8 +27,7 @@ local
   map_rhs,
   UnapplyFuncs,
   SolveOrder,
-  IndependentVars,
-  VerifySolution:
+  IndependentVars:
 
 IndependentVars := proc(
   exprs::Or(set,list),
@@ -555,11 +555,10 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
   eval(simplified_pdes, %):
 
   # Remove terms above order solving_order
-#  expand(%):
-#  TruncateExpr(%, solving_order):
+  expand(%):
+  TruncateExpr(%, solving_order):
 
   # Simplify expressions
-#  convert(%, expsincos):
   simplify(%):
 
   # Check if equations are TRUE
@@ -604,9 +603,6 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
     sols := AppendSols(sols, %, exclude_vars):
-
-    # Verify Solution
-    VerifySolution(`union`(op([..n],pdes)), n, sols):
   end do:
 
   # Since `exclude_vars` are unevaluated in `sols`, they won't be
