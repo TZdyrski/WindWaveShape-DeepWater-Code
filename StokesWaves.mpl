@@ -176,15 +176,17 @@ end do:
 const := {p, psi__p,h}:
 exclude_vars := {theta(ts,x)}:
 
-MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'exclude_vars'=exclude_vars,
   'assumptions'=assumptions):
 
+# Define t[j] relations
+{seq(cat(t__,j)=e^j*t,j=0..t_num)}:
 MultipleScales:-VerifySolution({INCOMP, limit(BOT_BC,z=bot_depth),
-  KIN_BC, DYN_BC}, e_order, %):
+  KIN_BC, DYN_BC}, e_order, sols, %):
 
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
-  Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, %, 'exclude_vars'=exclude_vars):
+  Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, sols, 'exclude_vars'=exclude_vars):
 
 unassign('Eta(t,x)', 'Phi(t,x,z)'):
 

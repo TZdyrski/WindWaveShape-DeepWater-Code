@@ -534,26 +534,18 @@ VerifySolution := proc(
   pdes::set(Or(`=`, `<>`)),
   solving_order::integer,
   solutions::list(assignable=algebraic),
+  replacements::Or(set,list)(name=algebraic):={},
   {expansion_var::name:=e},
   $)
 local
   simplified_pdes:
-description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`)":
+description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`). If `replacements` is passed, these substitutions will be made before verifying the solution.":
 
   # Evaluate pdes using solutions
   simplified_pdes := EvalSolutions(pdes, solutions):  
- 
-  # Get list of independent variables
-  IndependentVars(%):
 
-  unassign('j'):
-  # Create a set of equations relating multiple-scale independent
-  # variables with their definition in terms of expansion_var
-  map(expr -> seq(cat(expr__,j) =
-    expansion_var^j*expr,j=0..solving_order), %):
-
-  # Replace multiple-scale independent variables
-  eval(simplified_pdes, %):
+  # Make replacements
+  simplified_pdes := EvalSolutions(simplified_pdes, replacements):
 
   # Remove terms above order solving_order
   expand(%):

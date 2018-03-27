@@ -99,14 +99,16 @@ end do:
 const := {nu}:
 exclude_vars := {theta(ts)}:
 
-MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars):
 
-MultipleScales:-VerifySolution({VANDERPOL}, e_order, %):
+# Define t[j] relations
+{seq(cat(t__,j)=e^j*t,j=0..t_num)}:
+MultipleScales:-VerifySolution({VANDERPOL}, e_order, sols, %):
 
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
-  Y(t)}, %, 'exclude_vars'=exclude_vars):
+  Y(t)}, sols, 'exclude_vars'=exclude_vars):
 
 unassign('Y(t)'):
 
