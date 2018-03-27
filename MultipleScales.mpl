@@ -319,7 +319,7 @@ end proc:
 
 SolveOrder := proc(
   PDEs::set(Or(`=`, `<>`)),
-  trial_functions::Or(set,list)(function=algebraic),
+  trial_functions::Or(set,list)({name,function}=algebraic),
   orth_basis::Or(set,list)(function),
   solving_order::integer,
   const::Or(set,list):={},
