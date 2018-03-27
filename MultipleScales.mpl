@@ -324,7 +324,8 @@ SolveOrder := proc(
   solving_order::integer,
   const::Or(set,list):={},
   {exclude_vars::Or(set,list):={},
-   assumptions::Or(set,list):={}},
+   assumptions::Or(set,list):={},
+   ICs::Or(set,list):={}},
   $)
 local
   pdes,
@@ -333,7 +334,7 @@ local
   pde_sys,
   vars,
   pde_sols:
-description "Solve a set of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Finally, `assumptions` are any additional assumptions that should be imposed on the system.":
+description "Solve a set of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
 
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude_vars):
@@ -388,8 +389,8 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
 
   end if:
 
-  # Create pde system by adding assumptions
-  pde_sys := % union EvalSolutions(assumptions, trial_functions,
+  # Create pde system by adding assumptions and initial conditions
+  pde_sys := % union EvalSolutions(assumptions union ICs, trial_functions,
     exclude_vars):
 
   # Create list of variables for which to solve
@@ -580,12 +581,13 @@ SolveSystem := proc(
   orth_basis::Or(set,list)(function),
   const::Or(set,list):={},
   {exclude_vars::Or(set,list):={},
-   assumptions::Or(set,list):={}},
+   assumptions::Or(set,list):={},
+   ICs::Or(set,list):={}},
   $)
 local
   sols,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Finally, `assumptions` are any additional assumptions that should be imposed on the system.": 
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
 
   # Begin populating solutions list with trial_functions
   sols := convert(trial_functions,list):
@@ -595,7 +597,8 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   for n from 1 to numelems(pdes) do
     # Solve this order
     SolveOrder(pdes[n], sols, orth_basis, n, const,
-      ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions):
+      ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions,
+      ':-ICs'=ICs):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%):
