@@ -547,6 +547,9 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
   # Make replacements
   simplified_pdes := EvalSolutions(simplified_pdes, replacements):
 
+  # Convert to exponential for easier computations
+  convert(%,exp):
+
   # Remove terms above order solving_order
   expand(%):
   TruncateExpr(%, solving_order):
