@@ -117,7 +117,7 @@ DYN_BC := expand(DYN_BC):
 
 # Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
-assumptions := {`F__1,1` <> 0, `G__1,1` = 0,
+assumptions := {`F__1,1` = 0, `G__1,1` <> 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
 
 # Collect terms order-by-order
@@ -173,12 +173,27 @@ for j from leading_order to e_order do
      seq(sin(l*theta(ts,x)),l=1..multiplier)}:
 end do:
 
-const := {p, psi__p,h}:
+# Generate initial conditions
+tsZero := seq(0,j=0..t_num):
+ICs := {}:
+for j from leading_order to e_order do
+  # Initial position
+  ICs := ICs union {Eval(cat(eta__,j)(ts,x),theta(ts,x)=0) = 0}:
+  # Initial velocities (with respect to each timescale)
+  for l from 0 to t_num do
+    ICs := ICs union {Eval(D[l+1](cat(eta__,j))(ts,x),theta(ts,x)=0)=0}:
+  end do:
+end do:
+# Change leading order IC
+ICs := ICs minus {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0)=0}
+  union {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) =a}:
+
+const := {p, psi__p,a}:
 exclude_vars := {theta(ts,x)}:
 
 sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'exclude_vars'=exclude_vars,
-  'assumptions'=assumptions):
+  'assumptions'=assumptions, 'ICs'=ICs):
 
 # Define t[j] relations
 {seq(cat(t__,j)=e^j*t,j=0..t_num)}:
