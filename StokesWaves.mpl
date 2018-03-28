@@ -173,22 +173,11 @@ for j from leading_order to e_order do
      seq(sin(l*theta(ts,x)),l=1..multiplier)}:
 end do:
 
-# Generate initial conditions
-tsZero := seq(0,j=0..t_num):
-ICs := {}:
-for j from leading_order to e_order do
-  # Initial position
-  ICs := ICs union {Eval(cat(eta__,j)(ts,x),theta(ts,x)=0) = 0}:
-  # Initial velocities (with respect to each timescale)
-  for l from 0 to t_num do
-    ICs := ICs union {Eval(D[l+1](cat(eta__,j))(ts,x),theta(ts,x)=0)=0}:
-  end do:
-end do:
 # Change leading order IC
-ICs := ICs minus {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0)=0}
-  union {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) =1}:
+ICs := {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) = A}:
 
-const := {p, psi__p,a}:
+# Specify constants (including leading amplitude)
+const := {p, psi__p, A}:
 exclude_vars := {theta(ts,x)}:
 
 sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
@@ -208,3 +197,4 @@ unassign('Eta(t,x)', 'Phi(t,x,z)'):
 print(gen_sol):
 print('with'):
 print(exclude_sol):
+
