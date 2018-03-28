@@ -15,7 +15,7 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 1: # highest order in epsilon to keep (leading order is
+e_order := 4: # highest order in epsilon to keep (leading order is
               # e_order 1)
 leading_order := 0: # Leading order of perturbation expansion for
                     # dependent variable
@@ -66,7 +66,7 @@ VANDERPOL := MultipleScales:-TruncateExpr(lhs(VANDERPOL),e_order) = 0:
 VANDERPOL := expand(VANDERPOL):
 
 # Create assumptions
-assumptions := {`R__0,1`(tsLess) <> 0, `S__0,1`(tsLess) = 0, diff(theta(ts), t__0) = 1}:
+assumptions := {`R__0,1` <> 0, `S__0,1` = 0, diff(theta(ts), t__0) = 1}:
 
 # Collect terms order-by-order
 unassign('j'):
@@ -80,8 +80,8 @@ trial_functions := {}:
 multiplier:=-1:
 for j from leading_order to e_order do
   multiplier := multiplier + 2: 
-  add(cat(`R__`,j,`,`,l)(tsLess)*cos(l*theta(ts)),l=1..multiplier)+
-  add(cat(`S__`,j,`,`,l)(tsLess)*sin(l*theta(ts)),l=1..multiplier):
+  add(cat(`R__`,j,`,`,l)*cos(l*theta(ts)),l=1..multiplier)+
+  add(cat(`S__`,j,`,`,l)*sin(l*theta(ts)),l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
 end do:
