@@ -96,12 +96,27 @@ for j from leading_order to e_order do
      seq(sin(j*theta(ts)),j=1..multiplier)}:
 end do:
 
+# Generate initial conditions
+tsZero := seq(0,j=0..t_num):
+ICs := {}:
+for j from leading_order to e_order do
+  # Initial position
+  ICs := ICs union {Eval(cat(y__,j)(ts),theta(ts)=0) = 0}:
+  # Initial velocities (with respect to each timescale)
+  for l from 0 to t_num do
+    ICs := ICs union {Eval(D[l+1](cat(y__,j))(ts),theta(ts)=0)=0}:
+  end do:
+end do:
+# Change leading order IC
+ICs := ICs minus {Eval(cat(y__,leading_order)(ts),theta(ts)=0)=0} union
+  {Eval(cat(y__,leading_order)(ts),theta(ts)=0) = a}:
+
 const := {nu}:
 exclude_vars := {theta(ts)}:
 
 sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
-  'exclude_vars'=exclude_vars):
+  'exclude_vars'=exclude_vars, 'ICs'=ICs):
 
 # Define t[j] relations
 {seq(cat(t__,j)=e^j*t,j=0..t_num)}:
