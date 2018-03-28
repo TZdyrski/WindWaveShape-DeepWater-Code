@@ -308,7 +308,7 @@ description "Given a set of equalities with names or functions on the LHS and al
     end if:
   end do:
 
-  # If we `functions` was a set, convert output to a set as well
+  # If `functions` was a set, convert output to a set as well
   if type(functions, set) then
     output := convert(output, set):
   end if:
