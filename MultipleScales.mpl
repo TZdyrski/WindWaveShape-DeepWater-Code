@@ -172,7 +172,15 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
   exclude_fcns := UnapplyFuncs(exclude_fcns):
 
   # Insert `solutions` to be evaluated
-  eval['recurse'](exprs, eval_fcns):
+  eval['recurse'](convert(exprs,Diff), eval_fcns):
+
+  # This is sort of hack-y: if we're evaluating ICs like
+  # Eval(cos(f(x))*D(f)(x),f(x)=0), we want to simplify when possible
+  # (so cos(f(x)) = 1), but we don't want to replace f(x)=0 in the
+  # derivatives; ideally, the ICs would be expressed differntly, but for
+  # now, we can get around this by converting to D notation. Then,
+  # eval won't substitute f(x)=0 into D(f)(x), as desired.
+  convert(%,D);
 
   # Evaluate derivatives
   value(%):

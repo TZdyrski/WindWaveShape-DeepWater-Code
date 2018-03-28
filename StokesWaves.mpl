@@ -186,7 +186,7 @@ for j from leading_order to e_order do
 end do:
 # Change leading order IC
 ICs := ICs minus {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0)=0}
-  union {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) =a}:
+  union {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) =1}:
 
 const := {p, psi__p,a}:
 exclude_vars := {theta(ts,x)}:
