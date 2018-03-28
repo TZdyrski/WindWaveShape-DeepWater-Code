@@ -16,7 +16,7 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 4: # highest order in epsilon to keep (leading order is
               # e_order 1)
 leading_order := 1: # Leading order of perturbation expansion for
                    # dependent variable
@@ -117,7 +117,7 @@ DYN_BC := expand(DYN_BC):
 
 # Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
-assumptions := {`F__1,1`(tsLess) <> 0, `G__1,1`(tsLess) = 0,
+assumptions := {`F__1,1` <> 0, `G__1,1` = 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
 
 # Collect terms order-by-order
@@ -144,21 +144,21 @@ multiplier:=0:
 for j from leading_order to e_order do
   multiplier := multiplier + 1: 
   if bot_depth <> -infinity then
-    add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)(tsLess)*
+    add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
       sin(l*theta(ts,x)), l=1..multiplier) +
-    add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)(tsLess)*
+    add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
       cos(l*theta(ts,x)), l=1..multiplier):
   else
-    add(exp(l*z)*cat(`A__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)),
+    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*theta(ts,x)),
       l=1..multiplier)+
-    add(exp(l*z)*cat(`B__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)),
+    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*theta(ts,x)),
       l=1..multiplier):
   end if:
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  add(cat(`F__`,j,`,`,l)(tsLess)*sin(l*theta(ts,x)), l=1..multiplier)+
-    add(cat(`G__`,j,`,`,l)(tsLess)*cos(l*theta(ts,x)), l=1..multiplier):
+  add(cat(`F__`,j,`,`,l)*sin(l*theta(ts,x)), l=1..multiplier)+
+    add(cat(`G__`,j,`,`,l)*cos(l*theta(ts,x)), l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
