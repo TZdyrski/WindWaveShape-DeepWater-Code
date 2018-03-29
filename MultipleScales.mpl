@@ -15,6 +15,7 @@ export
   SolveSystem,
   TruncateExpr,
   CombineSolutions,
+  BasisCoeff,
   VerifySolution:
 
 local
@@ -26,7 +27,6 @@ local
   ToAnalytic,
   ExtractCoeffs,
   map_rhs,
-  InnerProduct,
   UnapplyFuncs,
   SolveOrder,
   IndependentVars:
@@ -602,25 +602,26 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
 end proc:
 
-InnerProduct := proc(
-  f1::algebraic,
-  f2::algebraic,
+BasisCoeff := proc(
+  expr::algebraic,
+  basis_func::{function,Or(set,list)(function)},
   var_integration::name:={},
-  {regularize::truefalse:=false},
+  {limits::name:=infinity},
   $)
 local
   int_var,
   integrand,
-  regulator:
+  regulator,
+  normaliz:
 
-description "Compute the Hermitian inner product of two functions. If either function depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. If `regularize` is true (default: false), then a Gaussian regulator is applied to the integrand":
+description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the Hermitian inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
 
   # Define integration variable
   int_var := op(var_integration):
 
   if int_var = NULL then
     # Determine integration variable
-    IndependentVars({f1,f2});
+    {op(basis_func)};
 
     if numelems(%) <> 1 then
       # Could not determine variable of integration
@@ -630,16 +631,18 @@ description "Compute the Hermitian inner product of two functions. If either fun
     end if:
   end if:
 
-  if regularize then
-    # Apply Gaussian regulator
-    integrand := f1*conjugate(f2)*exp(-regulator*int_var^2):
-  else
-    # Don't apply Gaussian regulator
-    integrand := f1*conjugate(f2):
-  end if:
+  # Calculate normalization of basis_func
+  basis_func*conjugate(basis_func)*exp(-regulator*int_var^2):
+  normaliz := int(%,int_var=-limits..limits):
+
+  # Apply Gaussian regulator
+  expr*conjugate(basis_func)*exp(-regulator*int_var^2):
 
   # Calculate Hermitian inner product
-  int(integrand,int_var=-infinity..infinity):
+  int(%,int_var=-limits..limits):
+
+  # Normalize
+  %/normaliz:
 
   # Take limit of regulator
   limit(%,regulator=0, right):
@@ -647,7 +650,6 @@ description "Compute the Hermitian inner product of two functions. If either fun
   return %:
 
 end proc:
-
 
 SolveSystem := proc(
   pdes::list(set(Or(`=`, `<>`))),
