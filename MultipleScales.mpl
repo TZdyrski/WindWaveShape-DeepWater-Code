@@ -606,7 +606,7 @@ BasisCoeff := proc(
   expr::algebraic,
   basis_func::{function,Or(set,list)(function)},
   var_integration::name:=NULL,
-  {limits::name:=infinity},
+  {limits::algebraic:=infinity},
   $)
 local
   int_var,
@@ -623,24 +623,35 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
   int_func := var_integration:
 
   if int_func = NULL then
-    # Determine integration variable
-    {op(basis_func)};
+    # Determine integration variable as argument of basis_func
+    int_func := op(basis_func);
 
-    if numelems(%) <> 1 then
+    # It's possible the argument of basis_func is of the form c*f(x)
+    # with c a constant; we only want f(x)
+    indets(int_func, function):
+
+    if % = {} then
+    # It's possible the argument of basis_func is of the form c*x with
+    # c a constant; we only want x
+      indets(int_func, name):
+    end if:
+
+    # Convert set to series
+    int_func := op(%):
+
+    if numelems({%}) <> 1 then
       # Could not determine variable of integration
       error "Could not determine variable of integration; if either function depends on multiple variable, `var_integration` must be passed":
     else
       # Replace argument of basis_func (possibly another function) with
       # a new variable, int_var
-      int_func := op(%):
-
-      basis_func_repl := subs(int_func = int_var, basis_func):
+      basis_func_repl := algsubs(int_func = int_var, basis_func):
 
       # This is sort of hack-y: convert to D notation so that we don't
       # substitute into derivatives (since substituting diff(f(x),x) to
       # diff(int_var,x) would be identically zero.
       convert(expr, D):
-      expr_repl := subs(int_func = int_var, %):
+      expr_repl := algsubs(int_func = int_var, %):
 
     end if:
   end if:
@@ -662,7 +673,7 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
   limit(%,regulator=0, right):
 
   # Undo replacement
-  normaliz := subs(int_var = int_func, %):
+  normaliz := algsubs(int_var = int_func, %):
 
   return %:
 
