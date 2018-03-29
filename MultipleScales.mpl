@@ -605,11 +605,14 @@ end proc:
 BasisCoeff := proc(
   expr::algebraic,
   basis_func::{function,Or(set,list)(function)},
-  var_integration::name:={},
+  var_integration::name:=NULL,
   {limits::name:=infinity},
   $)
 local
   int_var,
+  int_func,
+  expr_repl,
+  basis_func_repl,
   integrand,
   regulator,
   normaliz:
@@ -617,9 +620,9 @@ local
 description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the Hermitian inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
 
   # Define integration variable
-  int_var := op(var_integration):
+  int_func := var_integration:
 
-  if int_var = NULL then
+  if int_func = NULL then
     # Determine integration variable
     {op(basis_func)};
 
@@ -627,16 +630,22 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
       # Could not determine variable of integration
       error "Could not determine variable of integration; if either function depends on multiple variable, `var_integration` must be passed":
     else
-      int_var := op(%):
+      # Replace argument of basis_func (possibly another function) with
+      # a new variable, int_var
+      int_func := op(%):
+
+      basis_func_repl := subs(int_func = int_var, basis_func):
+      expr_repl := subs(int_func = int_var, expr):
+
     end if:
   end if:
 
-  # Calculate normalization of basis_func
-  basis_func*conjugate(basis_func)*exp(-regulator*int_var^2):
+  # Calculate normalization of basis_func_repl
+  basis_func_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
   normaliz := int(%,int_var=-limits..limits):
 
   # Apply Gaussian regulator
-  expr*conjugate(basis_func)*exp(-regulator*int_var^2):
+  expr_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
 
   # Calculate Hermitian inner product
   int(%,int_var=-limits..limits):
@@ -646,6 +655,9 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
 
   # Take limit of regulator
   limit(%,regulator=0, right):
+
+  # Undo replacement
+  normaliz := subs(int_var = int_func, %):
 
   return %:
 
