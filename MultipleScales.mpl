@@ -24,6 +24,7 @@ local
   EvalSolutions,
   TrigExpand,
   ToAnalytic,
+  ExtractCoeffs,
   map_rhs,
   UnapplyFuncs,
   SolveOrder,
@@ -216,7 +217,6 @@ end proc:
 TrigExpand := proc(
   expr,
   argument_var::Or({name,function},Or(set,list)({name,function})),
-  solving_order::integer,
   $)
 local
   j,
@@ -224,7 +224,7 @@ local
   name,
   params,
   elem:
-description "Expand trig functions in `expr` without expanding multiples of `argument_var` (up to order solving_order)":
+description "Expand trig functions in `expr` without expanding multiples of `argument_var`":
 
   subs_expr := expr:
   unassign('j'):
@@ -325,6 +325,49 @@ description "Given a set of equalities with names or functions on the LHS and al
 
 end proc:
 
+ExtractCoeffs := proc (
+  exprs::Or(set,list)(algebraic),
+  orth_basis::Or(set,list)(function),
+  exclude_vars::Or(set,list),
+  $)
+local
+  simp_exprs,
+  basis_coeffs:
+
+description "Given a set or list of functions `orth_basis`, extract the components of each basis vector from each element of set/list `exprs`.  ~exclude_vars` should consist of the arguments to `orth_basis`.":
+
+  # Combine trig functions
+  combine(exprs, trig):
+
+  # Expand trig so that any sin(A+B) terms are split
+  simp_exprs := TrigExpand(%, exclude_vars):
+
+  # It's possible (at leading order) that `orth_basis` satify `simp_exprs`
+  # identically: if so, we only have to ensure `assumptions` are
+  # satisfied; otherwise, set coefficients of `orth_basis` identically
+  # equal to zero
+  if simp_exprs <> {0=0} then
+
+#    # Only consider lhs
+#    map(lhs,simp_exprs):
+
+    # Isolate coefficients of orthogonal elements
+    map2(op@map2, coeff, simp_exprs, orth_basis):
+
+    # Set each coefficient equal to zero
+    basis_coeffs := map(expr -> expr = 0, %):
+
+    # Make sure we populated basis_coeffs
+    if basis_coeffs = {0=0} then
+      error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
+    end if:
+
+  end if:
+
+  return basis_coeffs:
+
+end proc:
+
 SolveOrder := proc(
   PDEs::set(Or(`=`, `<>`)),
   trial_functions::Or(set,list)({name,function}=algebraic),
@@ -369,33 +412,8 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
   # Move rhs to lhs
   map(expr -> lhs(expr) - rhs(expr) = 0, %):
 
-  # Combine and simplify
-  combine(%, trig):
-
-  # Expand trig so that any sin(A+B) terms are split
-  pdes := TrigExpand(%, exclude_vars, solving_order):
-
-  # It's possible (at leading order) that `orth_basis` satify `pdes`
-  # identically: if so, we only have to ensure `assumptions` are
-  # satisfied; otherwise, set coefficients of `orth_basis` identically
-  # equal to zero
-  if pdes <> {0=0} then
-
-    # Only consider lhs
-    map(lhs,pdes):
-
-    # Isolate coefficients of orthogonal elements
-    map2(op@map2, coeff, %, orth_basis):
-
-    # Set each coefficient equal to zero
-    basis_coeffs := map(expr -> expr = 0, %):
-
-    # Make sure we populated basis_coeffs
-    if basis_coeffs = {0=0} then
-      error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
-    end if:
-
-  end if:
+  # Extract coefficients of orth_basis
+  ExtractCoeffs(map(lhs,%), orth_basis, exclude_vars):
 
   # Create pde system by adding assumptions and initial conditions
   pde_sys := % union EvalSolutions(assumptions union ICs, trial_functions,
