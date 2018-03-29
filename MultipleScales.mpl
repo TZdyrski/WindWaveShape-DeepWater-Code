@@ -15,6 +15,7 @@ export
   SolveSystem,
   TruncateExpr,
   CombineSolutions,
+  BasisCoeff,
   VerifySolution:
 
 local
@@ -601,6 +602,82 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
 end proc:
 
+BasisCoeff := proc(
+  expr::algebraic,
+  basis_func::{function,Or(set,list)(function)},
+  var_integration::name:=NULL,
+  {limits::algebraic:=infinity},
+  $)
+local
+  int_var,
+  int_func,
+  expr_repl,
+  basis_func_repl,
+  integrand,
+  regulator,
+  normaliz:
+
+description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the Hermitian inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
+
+  # Define integration variable
+  int_func := var_integration:
+
+  if int_func = NULL then
+    # Determine integration variable as argument of basis_func
+    int_func := op(basis_func);
+
+    # It's possible the argument of basis_func is of the form c*f(x)
+    # with c a constant; we only want f(x)
+    indets(int_func, function):
+
+    if % = {} then
+    # It's possible the argument of basis_func is of the form c*x with
+    # c a constant; we only want x
+      indets(int_func, name):
+    end if:
+
+    # Convert set to series
+    int_func := op(%):
+
+    if numelems({%}) <> 1 then
+      # Could not determine variable of integration
+      error "Could not determine variable of integration; if either function depends on multiple variable, `var_integration` must be passed":
+    else
+      # Replace argument of basis_func (possibly another function) with
+      # a new variable, int_var
+      basis_func_repl := algsubs(int_func = int_var, basis_func):
+
+      # This is sort of hack-y: convert to D notation so that we don't
+      # substitute into derivatives (since substituting diff(f(x),x) to
+      # diff(int_var,x) would be identically zero.
+      convert(expr, D):
+      expr_repl := algsubs(int_func = int_var, %):
+
+    end if:
+  end if:
+
+  # Calculate normalization of basis_func_repl
+  basis_func_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
+  normaliz := int(%,int_var=-limits..limits):
+
+  # Apply Gaussian regulator
+  expr_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
+
+  # Calculate Hermitian inner product
+  int(%,int_var=-limits..limits):
+
+  # Normalize
+  %/normaliz:
+
+  # Take limit of regulator
+  limit(%,regulator=0, right):
+
+  # Undo replacement
+  normaliz := algsubs(int_var = int_func, %):
+
+  return %:
+
+end proc:
 
 SolveSystem := proc(
   pdes::list(set(Or(`=`, `<>`))),
