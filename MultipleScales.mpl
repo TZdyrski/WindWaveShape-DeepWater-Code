@@ -15,7 +15,6 @@ export
   SolveSystem,
   TruncateExpr,
   CombineSolutions,
-  BasisCoeff,
   VerifySolution:
 
 local
@@ -24,6 +23,7 @@ local
   AppendSols,
   EvalSolutions,
   TrigExpand,
+  BasisCoeff,
   ToAnalytic,
   ExtractCoeffs,
   map_rhs,
