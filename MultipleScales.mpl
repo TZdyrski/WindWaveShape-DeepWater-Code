@@ -635,7 +635,12 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
       int_func := op(%):
 
       basis_func_repl := subs(int_func = int_var, basis_func):
-      expr_repl := subs(int_func = int_var, expr):
+
+      # This is sort of hack-y: convert to D notation so that we don't
+      # substitute into derivatives (since substituting diff(f(x),x) to
+      # diff(int_var,x) would be identically zero.
+      convert(expr, D):
+      expr_repl := subs(int_func = int_var, %):
 
     end if:
   end if:
