@@ -68,13 +68,19 @@ SolvingVars := proc(
   eqn_sys::Or(set,list)(Or(`=`,`<>`)),
   const::set:={},
   $)
+local
+  indeps:
 description "Return a set of variables which appear in set of equations or inequations `eqn_sys` but are not in set `const`":
 
   # Determine independent variables
-  IndependentVars(eqn_sys):
+  indeps := IndependentVars(eqn_sys):
+
+  # Convert D to Diff, otherwise indets/assignable won't recognize f(t)
+  # in D(f)(t)
+  convert(eqn_sys,Diff):
 
   # Create list of variables for which to solve
-  indets(eqn_sys,`assignable`) minus const minus %:
+  indets(%,`assignable`) minus const minus indeps:
 
   return %:
 end proc:
