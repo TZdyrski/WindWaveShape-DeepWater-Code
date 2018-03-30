@@ -24,6 +24,8 @@ local
   ToAnalytic,
   TrigCoeff,
   TrigExpand,
+  UniqueName,
+  counter,
   UnapplyFuncs:
 
 export
@@ -463,6 +465,7 @@ UnapplyFuncs := proc(
   $)
 local
   fcn,
+  arguments,
   output:
 description "Given a set of equalities with names or functions on the LHS and algebraic functionsessions on the RHS, unapply any functions on the LHS":
 
@@ -477,8 +480,19 @@ description "Given a set of equalities with names or functions on the LHS and al
 
     # Check if LHS(fcn) is a function
     if type(lhs(fcn), function) then
-      # If LHS is a function unapply
-      'op(0,lhs(fcn))' = unapply(rhs(fcn), op(lhs(fcn))):
+      # Get arguments of fcn
+      [op(lhs(fcn))]:
+
+      # Define new names for arguments (which could themselves be functions)
+      arguments := map(x -> x = UniqueName(), %):
+
+      # Replace arguments with new names
+      subs(arguments, rhs(fcn)):
+
+      # Unapply function
+      'op(0,lhs(fcn))' = unapply(%, map(rhs, arguments)):
+
+      # Store results
       output := [op(output), %]:
     else
       # Otherwise, just append to ouput
@@ -493,6 +507,16 @@ description "Given a set of equalities with names or functions on the LHS and al
 
   return output:
 
+end proc:
+
+UniqueName := proc()
+  if not type(counter, integer) then
+    # Initialize counter
+    counter := 0:
+  end if:
+
+  counter := counter+1:
+  return cat(_D,counter):
 end proc:
 
 CombineSolutions := proc(
@@ -535,7 +559,6 @@ description "Remove all terms in `eqns` proportional any of the functions passed
 
   # Remove leading order terms from eqns
   % - TruncateExpr(%,leading_order):
-  print(%):
 
   # Get coefficients of each homogenous term
   hom_coeffs := map[3](map,BasisCoeff,%,convert(hom_terms,set),'limits'=Pi):
