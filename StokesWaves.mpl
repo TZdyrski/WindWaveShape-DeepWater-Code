@@ -5,21 +5,26 @@
 #
 # Written for Maple 2017
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
-# 12 January 2017
+# 12 January 2018
 
 # Clear environment
 restart:
 
+# Load packages
+read("MultipleScales.mpl"):
+
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 2: # highest order in epsilon to keep (leading order is
+e_order := 5: # highest order in epsilon to keep (leading order is
               # e_order 1)
-t_num := e_order-1: # number of time scales to implement
+leading_order := 1: # Leading order of perturbation expansion for
+                   # dependent variable
+t_num := e_order-leading_order: # number of time scales to implement
 debugging := false:  # if true, turn debugging output on
 bot_depth := -infinity: # z-coordinate, measured from z=0 at surface (+z
                         # upwards) of the bottom; can be -infinity
-pres_forcing := true:  # if true, apply pressure forcing to the surface
+pres_forcing := false:  # if true, apply pressure forcing to the surface
                        # as P(theta) = e*p*eta(theta + psi__p); if
                        # false, set P(theta) = 0. Here,
                        # theta=x-c__0*t[0]-c__1*t[1]-...
@@ -59,165 +64,6 @@ ts__t := seq(cat(t__,j)(t),j=0..t_num):
 # Define aliases
 alias(epsilon=e): # replace e with epsilon
 
-# Define local procedures
-SolvingVars := proc(eqn_sys) local j,k:
-  description "Return a set of variables which appear in the input eqn_sys and for which we should solve":
-
-  # Create list of variables for which to solve
-  unassign('j', 'k'):
-  {seq(seq(cat(`A__`,j,`,`,k)(tsLess),k=1..j),j=1..n),
-   seq(seq(cat(`B__`,j,`,`,k)(tsLess),k=1..j),j=1..n)} union
-   {theta_Solved(ts,x)}:
-  indets(%):
-  % intersect indets(eqn_sys,`assignable`):
-
-  remove(type,%,constant):
-  % minus {ts,x,z}:
-
-  return %:
-end proc:
-
-PruneSols := proc(sol_set) local sols:
-  description "Ensure solution set is single-valued and simplified":
-
-  # If input is empty, return
-  if {sol_set} = {} then
-    return:
-  end if:
-
-  sols := sol_set:
-
-  # If more than one solution is found, we have a set of sets
-  if type(sols[1],set) then
-    # remove any sets containing imaginary solutions
-    sols := remove(has,{sols},I):
-
-    # Remove any left-moving waves
-    for sol_set in sols do
-      select(expr -> has(lhs(expr), theta(ts,x)), sol_set, theta(ts,x)):
-      rhs(%[1]):
-      if signum(coeff(%,x)) = signum(coeff(%,t__0)) then
-        sols := sols minus sol_set:
-      end if:
-    end do:
-
-    # then, choose the first one
-    sols := sols[1]:
-  end if:
-
-  # It's possible we'll have both exponentials and trig functions;
-  # convert all trigh to exp
-  convert(%, expsincos):
-
-  return(%):
-end proc:
-
-EvalThetaDerivs := proc(eqn_sys, theta_Solved)
-  description "Simplify derivites with respect to theta in the input eqn_sys using the function theta_Solved such that theta=theta_Solved":
-
-  eqn_sys:
-  evalindets(convert(%,D), typefunc(anything,
-    typefunc(identical(theta),specindex(posint,D))), eval, {theta =
-    theta_Solved}):
-  convert(%,diff):
-
-  return %:
-end proc:
-
-TruncateExpr := proc(expr, trunc_order)
-  description "truncate expression to order trunc_order":
-
-  # Expand
-  expand(expr):
-
-  # Remove terms above order $e_order$
-  algsubs(e^(trunc_order+1)=0, %):
-
-  return %:
-end proc:
-
-TrigExpand := proc(expr) local j:
-  description "Expand trig functions but doesn't expand multiples of theta":
-
-  unassign('j'):
-  expr:
-  # Replace j*theta with theta__j
-  subs(seq(j*theta(ts,x)=cat(theta__,j)(ts,x),j=e_order..1,
-    -1), %):
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  expand(%):
-  # Undo replacement of j*theta with theta__j
-  subs(seq(cat(theta__,j)(ts,x)=j*theta(ts,x),j=e_order..1,
-    -1), %):
-
-  return %:
-end proc:
-
-ToAnalytic := proc(expr, var) local s, x:
-  description "convert expression from function of (var) to analytic representation of (var)":
-
-  # Replace var with dummy variable
-  subs(var=s, expr):
-  # (Inverse) Hilbert transform dummy variable back to var
-  inttrans:-invhilbert(%, s, x):
-  # Combine trig functions
-  combine(%,trig):
-  # Undo substitution
-  subs(x=var,%):
-  # Create analytic representation
-  I*% + expr:
-  # Convert to complex exponentials
-  convert(%,exp):
-  # Expand and simplify
-  expand(%):
-  simplify(%):
-
-  return %:
-end proc:
-
-UnapplyFuncs := proc(expr) local eqtn, output:
-  description "Given a set of equalities with names or functions on the LHS and algebraic expressions on the RHS, unapply any functions on the LHS":
-
-  # If input is empty, return
-  if {expr} = {} then
-    return:
-  end if:
-
-  # Make sure this is a set of equations
-  if not type(expr, set({name,function}=algebraic)) and not type(expr,
-    list({name,function}=algebraic)) then
-
-    error "Input expr must be a set or list of equations; LHS must be a name or function, while the RHS must be an algebraic expression":
-  end if:
-
-  # Return set of equations
-  output := {};
-
-  # Convert list to set
-  convert(expr, set):
-
-  for eqtn in % do
-    eqtn:
-
-    if lhs(eqtn) = rhs(eqtn) then
-      # If LHS = RHS, no point assigning; doing so for functions
-      # introduces infinite recursion problems
-      next:
-    end if:
-
-    # Check if LHS(eqtn) is a function
-    if type(lhs(eqtn), function) then
-      'op(0,lhs(eqtn))' = unapply(rhs(eqtn), op(lhs(eqtn))):
-      output := output union {%}:
-    else
-      output := output union {eqtn}:
-    end if:
-  end do:
-
-  return output:
-
-end proc:
-
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
 BOT_BC := diff(Phi(t,x,z),z) = 0:
@@ -226,10 +72,10 @@ KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
 DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
   1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2)=0:
 
-# Define Phi and Eta in a perturbation series
-Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
-P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=1..e_order),t,x):
+# Define dependent variables in a perturbation series
+Phi := unapply(add(cat(phi__,j)(ts__t,x,z)*e^j, j=leading_order..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts__t,x)*e^j, j=leading_order..e_order),t,x):
+P := unapply(add(cat(p__,j)(ts__t,x)*e^j, j=leading_order..e_order),t,x):
 
 # Define t-dependence of t[j]
 KIN_BC := simplify(KIN_BC, {seq(diff(cat(t__,j)(t),t) = e^j,
@@ -252,8 +98,8 @@ tsLess := seq(cat(t__,j),j=1..t_num):
 unassign(j):
 KIN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, KIN_BC):
 DYN_BC := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, DYN_BC):
-Phi := unapply(add(cat(phi__,j)(ts,x,z)*e^j, j=1..e_order),t,x,z):
-Eta := unapply(add(cat(eta__,j)(ts,x)*e^j, j=1..e_order),t,x):
+Phi := unapply(add(cat(phi__,j)(ts,x,z)*e^j, j=leading_order..e_order),t,x,z):
+Eta := unapply(add(cat(eta__,j)(ts,x)*e^j, j=leading_order..e_order),t,x):
 
 # Change equations to Diff form
 INCOMP := convert(INCOMP , Diff):
@@ -262,16 +108,21 @@ KIN_BC := convert(KIN_BC, Diff):
 DYN_BC := convert(DYN_BC, Diff):
 
 # Remove terms above order $e_order$
-KIN_BC := TruncateExpr(lhs(KIN_BC),e_order) = 0:
-DYN_BC := TruncateExpr(lhs(DYN_BC),e_order) = 0:
+KIN_BC := MultipleScales:-TruncateExpr(lhs(KIN_BC),e_order) = 0:
+DYN_BC := MultipleScales:-TruncateExpr(lhs(DYN_BC),e_order) = 0:
 
 # Expand equations for coeff()
 KIN_BC := expand(KIN_BC):
 DYN_BC := expand(DYN_BC):
 
+# Create assumptions (c__0 will have solutions {-1,1})
+unassign('i'):
+assumptions := {`F__1,1` = 0, `G__1,1` <> 0,
+  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
+
 # Collect terms order-by-order
 unassign('j'):
-for j from 1 to e_order do
+for j from leading_order to e_order do
   incomp[j] := coeff(lhs(INCOMP), e, j) = 0:
   bot_bc[j] := coeff(lhs(BOT_BC), e, j) = 0:
   kin_bc[j] := coeff(lhs(KIN_BC), e, j) = 0:
@@ -280,287 +131,76 @@ for j from 1 to e_order do
   # Evaluate bot_bc limit now
   bot_bc[j] := limit(bot_bc[j], z=bot_depth):
 
-  pde[j] := incomp[j]:
-  BCs[j] := bot_bc[j], kin_bc[j], dyn_bc[j]:
+  pdes[j] := {incomp[j], bot_bc[j], kin_bc[j], dyn_bc[j]}:
+
+#  # Add assumptions
+#  pdes[j] := pdes[j] union assumptions:
 end do:
 
-# Create assumptions (c__0 will have solutions {-1,1}
-assumptions := {`A__1,1`(tsLess) <> 0, `B__1,1`(tsLess) = 0,
-  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1}:
-
-theta_Solved := theta:
-
-unassign('n'):
-## Start Loop
-for n from 1 to e_order do
-  if debugging then
-    print(`########################################################################`):
-    print(cat(`Order `,n)):
-  end if:
-
-  # Eliminate eta[n] from dyn_bc
-  isolate(dyn_bc[n], cat(eta__,n)(ts,x)):
-
-  # Substitute eta[n] into kin_bc
-  cat(eta_sol__,n) := unapply(value(rhs(%)), ts,x):
-
-  # Ensure that all derivatives are evaluating using previous solutions
-  convert(kin_bc[n],Diff):
-  eval(%, cat(eta__,n) = cat(eta_sol__,n)):
-
-  # Change to Diff form
-  comb_bc[n] := convert(%, Diff):
-
-  # Create orthogonal basis
-  unassign('j'):
+# Define trial functions
+unassign('l', 'multiplier'):
+trial_functions := {}:
+multiplier:=0:
+for j from leading_order to e_order do
+  multiplier := multiplier + 1: 
   if bot_depth <> -infinity then
-    add(cosh(j*(z-bot_depth))*cat(`A__`,n,`,`,j)(tsLess)*
-      sin(j*theta(ts,x)), j=1..n) +
-    add(cosh(j*(z-bot_depth))*cat(`B__`,n,`,`,j)(tsLess)*
-      cos(j*theta(ts,x)), j=1..n):
+    add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
+      sin(l*theta(ts,x)), l=1..multiplier) +
+    add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
+      cos(l*theta(ts,x)), l=1..multiplier):
   else
-    add(exp(j*z)*cat(`A__`,n,`,`,j)(tsLess)*sin(j*theta(ts,x)), j=1..n)+
-    add(exp(j*z)*cat(`B__`,n,`,`,j)(tsLess)*cos(j*theta(ts,x)), j=1..n):
+    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*theta(ts,x)),
+      l=1..multiplier)+
+    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*theta(ts,x)),
+      l=1..multiplier):
   end if:
   convert(%,expsincos):
-  cat(phi_ansatz__,n) := unapply(%, ts, x, z):
+  trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  # Substitute orthogonal basis
-  comb_bc[n] := eval(comb_bc[n], {cat(phi__,n) = cat(phi_ansatz__,n)}):
-
-  # Determine pressure at this order
-  p*cat(eta__,n-1)(ts,x):
-
-  # Combine trig functions so we only shift things like sin(2*theta) ->
-  # sin(2*theta + psi__p), and not 2*sin(theta)*cos(theta) ->
-  # 2*sin(theta+psi__p)*cos(theta+psi__p)
-  combine(%,trig):
-
-  # Replace a*theta with a*theta + psi__p
-  # Note: here we need to replace theta with another variable or else
-  # applyrule will recursively replace a*theta -> a*theta + psi__p
-  # infinitely many times
-  applyrule([sin(a::integer*theta(ts,x)+b::anything) = sin(a*Theta(ts,x) +
-    b + psi__p),cos(a::integer*theta(ts,x)+b::anything) =
-    cos(a*Theta(ts,x) + b + psi__p)], %):
-  # Undo replacement
-  subs(Theta(ts,x) = theta(ts,x),%);
-  cat(p__,n) := unapply(%, ts, x):
-
-  # Evaluate derivatives
-  value(comb_bc[n]):
-
-  # Evaluate theta derivatives
-  EvalThetaDerivs(%,theta_Solved):
-
-  # Combine and simplify
-  combine(%, trig):
-
-  # Expand trig so that any sin(theta + phi__p) terms are split
-  comb_bc[n] := TrigExpand(%):
-
-  # Solve each harmonic separately
-  unassign('m'):
-  trig_coeffs[n] := {}:
-  for m from 1 to n do
-    # Extract coefficients of m-th harmonic
-    trig_coeffs[n] := trig_coeffs[n] union 
-    { coeff(lhs(comb_bc[n]), cos(m*theta(ts,x))) = 0,
-      coeff(lhs(comb_bc[n]), sin(m*theta(ts,x))) = 0 }:
-  end do:
-
-  # Simplify equations
-  simplify(trig_coeffs[n]):
-
-  # Create pde system
-  pde_sys := trig_coeffs[n] union eval(assumptions):
-
-  # Evaluate theta derivatives
-  pde_sys := eval(pde_sys, {theta(ts,x) = theta_Solved(ts,x)}):
-
-  # Create list of variables for which to solve
-  vars := SolvingVars(pde_sys):
-
-  unassign('pde_sols'):
-  # Ensure coefficients of each harmonic vanish (by orthogonality)
-  pde_sols := PDEtools:-Solve(pde_sys, vars):
-  pde_sols := op(value({pde_sols})):
-
-  # Make sure solution set is not empty
-  if({pde_sols}  = {}) then
-    error cat(`No solution found at order `, n):
-  end if:
-
-  # Ensure we have only one, simplified solution set
-  pde_sols := PruneSols(pde_sols):
-
-  # Assign results
-  pde_sols := UnapplyFuncs(pde_sols):
-  assign(pde_sols):
-
-  if n = 1 then
-    # Assign theta solution to theta_Solved
-    theta_Solved := unapply(theta(ts,x),ts,x):
-  end if:
-
-  # Ensure theta_Solved is fully evaluated
-  theta_Solved := unapply(eval(theta_Solved(ts,x)),ts,x):
-
-  # Remove theta solutions
-  unassign('theta'):
-
-  # Assign results to phi__n
-  cat(phi__,n) := unapply(cat(phi_ansatz__,n)(ts,x,z), ts, x, z):
-
-  # Apply solution to eta__n
-  # Ensure that all derivatives are evaluating using previous solutions
-  convert(cat(eta_sol__,n)(ts,x),Diff):
-  value(%):
-
-  # Evaluate theta derivatives
-  EvalThetaDerivs(%,theta_Solved):
-
-  # Combine trig functions
-  combine(%, trig):
-
-  # Assign results to eta__n
-  cat(eta__,n) := unapply(%, ts, x):
-
-  ## Verify this is a solution
-  # Note: we only need to check KIN_BC and DYN_BC; INCOMP and BOT_BC are
-  # automatically satisified by our basis functions
-  convert({KIN_BC, DYN_BC},Diff):
-  # Evaulate indeterminate "diff"s
-  value(%):
-
-  # Evaluate theta derivatives
-  EvalThetaDerivs(%,theta_Solved):
-
-  # Re-insert defintions of t[j] into theta
-  eval(%, {seq(cat(t__,j) = e^j*t, j=0..n)}):
-
-  # Remove terms above order n
-  expand(%):
-  simplify(%, {e^(n+1)=0}):
-
-  # Simplify expressions
-  convert(%, expsincos):
-  simplify(%):
-
-  if(% <> {0=0}) then
-    error cat(`False solution at `,n,`th order`):
-    quit:
-  end if:
-
+  add(cat(`F__`,j,`,`,l)*sin(l*theta(ts,x)), l=1..multiplier)+
+    add(cat(`G__`,j,`,`,l)*cos(l*theta(ts,x)), l=1..multiplier):
+  convert(%,expsincos):
+  trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
 
-unassign('j'):
+orth_basis := {}:
+multiplier:=0:
+# Generate orthogonal basis
+for j from leading_order to e_order do
+  multiplier := multiplier + 1: 
+  orth_basis := orth_basis union
+    {seq(cos(l*theta(ts,x)),l=1..multiplier),
+     seq(sin(l*theta(ts,x)),l=1..multiplier)}:
+end do:
 
-# Clean up result
-simplify(Eta(t,x)):
-subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, %):
+# Change leading order IC
+ICs := {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) = A}:
 
-# Convert to complex form
-full_Eta := ToAnalytic(%,theta(ts,x)):
+# Specify constants (including leading amplitude)
+const := {p, psi__p, A}:
+exclude_vars := {theta(ts,x)}:
 
-# In order to redefine nonlinearity parameter, evaluate Eta at t=0
-eval(full_Eta, {seq(cat(t__,n) = 0,j=0..t_num)}):
+sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+  orth_basis, const, 'exclude_vars'=exclude_vars,
+  'assumptions'=assumptions, 'ICs'=ICs):
 
-# Define nonlinearity parameter (in terms of e) to be the coefficient of
-# the first harmonic, exp(I*theta)
-expand(%):
-nonlin_param_def := coeff(%, exp(I*theta(seq(0,j=0..t_num),x))):
+# Define t[j] relations
+{seq(cat(t__,j)=e^j*t,j=0..t_num)}:
+MultipleScales:-VerifySolution({INCOMP, limit(BOT_BC,z=bot_depth),
+  KIN_BC, DYN_BC}, e_order, sols, %):
 
-# # Define nonlinearity parameter (in terms of e) to be half the wave
-# #  height
-# nonlin_param_def := 1/2*(eval(%,theta(seq(0,j=0..t_num),x)) = 0 -
-#   eval(%,theta(seq(0,j=0..t_num),x)) = Pi):
+gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
+  Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, sols, 'exclude_vars'=exclude_vars):
 
-# Collect by order and simplify
-nonlin_param_def := collect(nonlin_param_def, e, simplify):
-# Replace e (a constant) with a temporary (non-constant) variable,
-# e_var, so we can invert
-nonlin_param_def := subs(e = e_var, nonlin_param_def):
-#Convert to a series
-nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
+unassign('Eta(t,x)', 'Phi(t,x,z)'):
 
-# Make inverting the series computationally easier by replacing epsilon
-# coefficients with constants
-seq(assign(cat(eps_coeff__,j), coeff(nonlin_param_def, e_var^j)),
-j=e_order..1,-1):
-eps_new = subs(seq(coeff(nonlin_param_def, e_var^j) = cat(M__,j),
-j=e_order..1,-1), nonlin_param_def):
+## Remove homogenous terms from Eta
+indets(map(rhs,gen_sol), 'assignable'):
+% minus const minus {e, ts, x, z, t, theta(ts,x)}:
+map(x -> x = 0, %):
+assign(%):
 
-# Invert relation from eps_new(e) to e(eps_new)
-solve(%,e_var):
-# If more than one solution is found, we have a set of sets; remove
-# any sets containing imaginary solutions; then, choose the first one
-if numelems({%}) > 1 then
-  remove(has,{%},I):
-  %[1]:
-end if:
-
-# Undo replacement of coefficients with constants
-subs(seq(cat(M__,j) = cat(eps_coeff__,j), j=1..e_order), %):
-# Redefine nonlinear parameter in terms of eps_new
-nonlin_param_def := convert(%, polynom):
-# Undo replacement of e with temporary variable e_var
-nonlin_param_def := subs(e_var = e, nonlin_param_def):
-
-# Evaluate theta
-theta_Solved(ts,x):
-# Re-insert defintions of t[j] into theta
-eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-# Substitute new epsilon into theta
-eval(%, e = nonlin_param_def):
-subs(eps_new = e, %):
-# Re-insert defintions of t[j] into theta (again)
-eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-# Taylor expand in t to make sure we don't have any *functions* of epsilon
-convert(taylor(%, t=0, e_order+1),polynom):
-# Remove terms above order $e_order$
-TruncateExpr(%,e_order):
-theta_new := collect(%,[e,t], simplify):
-
-# Substitute new epsilon into Eta
-eval(full_Eta, e = nonlin_param_def):
-subs(eps_new = e, %):
-
-# Now, the coeffs of exp(I*theta) may have functions of t[j]; since these
-# would imply higher precision than we really have, Taylor expand the
-# coefficients
-
-  # Replace theta(ts,x) with a constant Theta so it won't be expanded
-  algsubs(theta(ts,x)=Theta,%):
-  # Re-insert defintions of t[j] into theta
-  eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-  # Taylor expand
-  convert(taylor(%,t=0,e_order+1),polynom):
-  # Undo replacement
-  algsubs(Theta=theta(ts,x),%):
-
-# Remove terms above order $e_order$
-TruncateExpr(%,e_order):
-# Convert back to real
-evalc(Re(%)):
-# Simplify
-combine(%,trig):
-# Expand trig functions
-TrigExpand(%):
-# Replace theta(ts,x) with Theta to make it look nicer
-eval(%, theta(ts,x) = Theta):
-# Collect terms and simplify
-collect(%, [e,seq(cos(j*Theta),j=1..e_order),seq(sin(j*Theta), j=1..e_order)],
-  simplify):
-# Store function to Eta
-Eta := unapply(%,Theta):
-
-# Print results
-if debugging then
-  print(`########################################################################`):
-end if:
-
-print(`Final Answer`):
-print(Eta(Theta,x)):
+print(gen_sol):
 print('with'):
-print(Theta = theta_new):
+print(exclude_sol):
+
