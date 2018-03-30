@@ -16,7 +16,7 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Set runtime parameters
-e_order := 4: # highest order in epsilon to keep (leading order is
+e_order := 5: # highest order in epsilon to keep (leading order is
               # e_order 1)
 leading_order := 1: # Leading order of perturbation expansion for
                    # dependent variable
@@ -193,6 +193,12 @@ gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Eta(t,x)' =
   Eta(t,x), 'Phi(t,x,z)' = Phi(t,x,z)}, sols, 'exclude_vars'=exclude_vars):
 
 unassign('Eta(t,x)', 'Phi(t,x,z)'):
+
+## Remove homogenous terms from Eta
+indets(map(rhs,gen_sol), 'assignable'):
+% minus const minus {e, ts, x, z, t, theta(ts,x)}:
+map(x -> x = 0, %):
+assign(%):
 
 print(gen_sol):
 print('with'):
