@@ -15,6 +15,7 @@ export
   SolveSystem,
   TruncateExpr,
   CombineSolutions,
+  RemoveHom,
   VerifySolution:
 
 local
@@ -440,6 +441,59 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
   end if:
 
   return pde_sols:
+
+end proc:
+
+RemoveHom := proc(
+  eqns::Or(set,list)(equation),
+  hom_terms::Or(set,list)(function),
+  leading_order::integer:=1,
+  {independentof::Or(set,list)(name):={e}},
+  $)
+local
+  hom_coeffs,
+  solutions:
+description "Remove all terms in `eqns` proportional any of the functions passed in set/list `hom_terms`. Returns a sequence of `eqns` with homogenous terms removed, and a set of relations required to remove those terms.":
+
+  # Convert eqns to a list
+  convert(eqns,list):
+
+  # Only take rhs
+  map(rhs, %):
+
+  # Remove leading order terms from eqns
+  % - TruncateExpr(%,leading_order):
+  print(%):
+
+  # Get coefficients of each homogenous term
+  hom_coeffs := map[3](map,BasisCoeff,%,convert(hom_terms,set),'limits'=Pi):
+
+  # Combine into one set
+  `union`(op(map(convert,%,set))):
+
+  # Remove 0
+  % minus {0}:
+
+  # If there were no homogenous terms, return
+  if % = {} then
+    return eqns:
+  end if:
+
+  # Set each coefficient equal to zero
+  map(eqns->eqns=0,%):
+
+  # Solve system of equation
+  solutions := PDETools:-Solve(%,indets(%,'assignable') minus independentof, ':-independentof'=independentof):
+
+  # If no solutiosn found, return
+  if solutions = NULL then
+    return eqns:
+  end if:
+
+  # Apply solutions to eqns
+  EvalSolutions(eqns, %):
+
+  return %:
 
 end proc:
 
