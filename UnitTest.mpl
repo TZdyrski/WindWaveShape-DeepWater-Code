@@ -16,8 +16,8 @@ read("MultipleScales.mpl"):
 interface(ansi=true, errorbreak=2):
 
 # Test TruncateExpr
-Test(MultipleScales:-TruncateExpr(e^3*F(x) + e*G(x) = e^2*7, 2), e*G(x)
-  = e^2*7, label="TruncateExpr Test 1"):
+Test(MultipleScales:-TruncateExpr(epsilon^3*F(x) + epsilon*G(x) = epsilon^2*7,
+  2), epsilon*G(x) = epsilon^2*7, label="TruncateExpr Test 1"):
 Test(MultipleScales:-TruncateExpr(a + g*x + g^2 + F(g^5) - g^4*y, 3,
   'expansion_var'=g), a + g*x + g^2 + F(0), label="TruncateExpr Test 2"):
 

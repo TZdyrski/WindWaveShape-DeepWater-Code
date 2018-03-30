@@ -644,7 +644,7 @@ end proc:
 TruncateExpr := proc(
   expr,
   trunc_order::integer,
-  {expansion_var::name:=e},
+  {expansion_var::name:=epsilon},
   $)
 description "Truncate `expr` to order `trunc_order` in variable `expansion_var`":
 
@@ -662,7 +662,7 @@ VerifySolution := proc(
   solving_order::integer,
   solutions::list(assignable=algebraic),
   replacements::Or(set,list)(name=algebraic):={},
-  {expansion_var::name:=e},
+  {expansion_var::name:=epsilon},
   $)
 local
   simplified_pdes:
@@ -679,7 +679,7 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
   # Remove terms above order solving_order
   expand(%):
-  TruncateExpr(%, solving_order):
+  TruncateExpr(%, solving_order, ':-expansion_var'=expansion_var):
 
   # Simplify expressions
   simplify(%):
