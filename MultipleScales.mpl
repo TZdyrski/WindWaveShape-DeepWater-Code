@@ -337,23 +337,29 @@ end proc:
 ExtractCoeffs := proc (
   exprs::Or(set,list)(algebraic),
   orth_basis::Or(set,list)(function),
-  exclude_vars::Or(set,list),
+  extract_type::{"trig","innerProduct"}:="trig",
+  {exclude_vars::Or(set,list):={},
+  limits::algebraic:=Pi},
   $)
 local
   simp_exprs,
   basis_coeffs:
 
-description "Given a set or list of functions `orth_basis`, extract the components of each basis vector from each element of set/list `exprs`.  ~exclude_vars` should consist of the arguments to `orth_basis`.":
+description "Given a set or list of functions `orth_basis`, extract the components of each basis function from each element of set/list `exprs`.  If `extract_type` is 'trig' (default), then `orth_basis` should be trigonometric functions and `exclude_vars` should consist of the arguments to `orth_basis`. If `extract_type` is `innerProduct`, a hermitian inner product is used to calculate the coefficients of `orth_basis` and `limits` (default Pi) are the +/- limits of integration; note: `innerProduct` is much slower than `trig`.":
 
   # Isolate coefficients of basis functions
-  map2(op@map2, TrigCoeff, exprs, orth_basis, exclude_vars):
+  if extract_type = "trig" then
+    map2(op@map2, TrigCoeff, exprs, orth_basis, exclude_vars):
+  else
+    map2(op@map2, BasisCoeff, exprs, orth_basis, ':-limits'=limits):
+  end if:
 
   # Set each coefficient equal to zero
   basis_coeffs := map(expr -> expr = 0, %):
 
   # Ensure we've actually populated basis_coeffs
   if basis_coeffs = {0=0} then
-    error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
+    error "Provided orthogonal basis not present in PDE system: if using option `trig`, ensure the arguments are included in the `exclude_vars` list.":
   end if:
 
   return basis_coeffs:
@@ -425,7 +431,7 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
   map(expr -> lhs(expr) - rhs(expr) = 0, %):
 
   # Extract coefficients of orth_basis
-  ExtractCoeffs(map(lhs,%), orth_basis, exclude_vars):
+  ExtractCoeffs(map(lhs,%), orth_basis, ':-exclude_vars'=exclude_vars):
 
   # Create pde system by adding assumptions and initial conditions
   pde_sys := % union EvalSolutions(assumptions union ICs, trial_functions,
