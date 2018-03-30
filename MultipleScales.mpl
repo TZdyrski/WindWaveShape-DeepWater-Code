@@ -658,7 +658,7 @@ end proc:
 
 BasisCoeff := proc(
   expr::algebraic,
-  basis_func::{function,Or(set,list)(function)},
+  basis_func::function,
   var_integration::name:=NULL,
   {limits::algebraic:=infinity},
   $)
