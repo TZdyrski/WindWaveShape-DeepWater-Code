@@ -24,6 +24,7 @@ local
   AppendSols,
   EvalSolutions,
   TrigExpand,
+  TrigCoeff,
   BasisCoeff,
   ToAnalytic,
   ExtractCoeffs,
@@ -344,35 +345,38 @@ local
 
 description "Given a set or list of functions `orth_basis`, extract the components of each basis vector from each element of set/list `exprs`.  ~exclude_vars` should consist of the arguments to `orth_basis`.":
 
-  # Combine trig functions
-  combine(exprs, trig):
+  # Isolate coefficients of basis functions
+  map2(op@map2, TrigCoeff, exprs, orth_basis, exclude_vars):
 
-  # Expand trig so that any sin(A+B) terms are split
-  simp_exprs := TrigExpand(%, exclude_vars):
+  # Set each coefficient equal to zero
+  basis_coeffs := map(expr -> expr = 0, %):
 
-  # It's possible (at leading order) that `orth_basis` satify `simp_exprs`
-  # identically: if so, we only have to ensure `assumptions` are
-  # satisfied; otherwise, set coefficients of `orth_basis` identically
-  # equal to zero
-  if simp_exprs <> {0=0} then
-
-#    # Only consider lhs
-#    map(lhs,simp_exprs):
-
-    # Isolate coefficients of orthogonal elements
-    map2(op@map2, coeff, simp_exprs, orth_basis):
-
-    # Set each coefficient equal to zero
-    basis_coeffs := map(expr -> expr = 0, %):
-
-    # Make sure we populated basis_coeffs
-    if basis_coeffs = {0=0} then
-      error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
-    end if:
-
+  # Ensure we've actually populated basis_coeffs
+  if basis_coeffs = {0=0} then
+    error "Provided orthogonal basis not present in PDE system: did you ensure the arguments were included in the `exclude_vars` list?":
   end if:
 
   return basis_coeffs:
+
+end proc:
+
+TrigCoeff := proc (
+  expr::algebraic,
+  basis::function,
+  exclude_vars::Or(set,list),
+  $)
+description "Calculate the coefficient of `basis` trigonometric function in expr after combining trigonometric functions in `expr`. `exclude_vars` will be excluded from trigonometric combination: `exclude_vars` should contain the argument of `basis` function.":
+
+  # Combine trig functions
+  combine(expr, trig):
+
+  # Expand trig so that any sin(A+B) terms are split
+  TrigExpand(%, exclude_vars):
+
+  # Calculate coefficient of `basis`
+  coeff(%, basis):
+
+  return %:
 
 end proc:
 
