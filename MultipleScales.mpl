@@ -408,25 +408,6 @@ description "Solve a set of partial differential equations `PDEs` using a set\li
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude_vars):
 
-#  # Determine pressure at this order
-#  p*cat(eta__,solving_order-1)(ts,x):
-#
-#  # Combine trig functions so we only shift things like sin(2*theta) ->
-#  # sin(2*theta + psi__p), and not 2*sin(theta)*cos(theta) ->
-#  # 2*sin(theta+psi__p)*cos(theta+psi__p)
-#  combine(%,trig):
-#
-#  # Replace a*theta with a*theta + psi__p
-#  # Note: here we need to replace theta with another variable or else
-#  # applyrule will recursively replace a*theta -> a*theta + psi__p
-#  # infinitely many times
-#  applyrule([sin(a::integer*theta(ts,x)+b::anything) = sin(a*Theta(ts,x) +
-#    b + psi__p),cos(a::integer*theta(ts,x)+b::anything) =
-#    cos(a*Theta(ts,x) + b + psi__p)], %):
-#  # Undo replacement
-#  subs(Theta(ts,x) = theta(ts,x),%);
-#  cat(p__,solving_order) := unapply(%, ts, x):
-
   # Move rhs to lhs
   map(expr -> lhs(expr) - rhs(expr) = 0, %):
 
@@ -520,105 +501,6 @@ description "Use `partial_solutions` to evaluate `full_solution`, possibly exclu
   # Apply `partial_solutions` to the right-hand-side of `full_solution`
   map_rhs(EvalSolutions, full_solution, partial_solutions, exclude_vars):
  
-#  # Clean up result
-#  simplify(Eta(t,x)):
-#  subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, %):
-#  
-#  # Convert to complex form
-#  full_Eta := ToAnalytic(%,theta(ts,x)):
-#  
-#  # In order to redefine nonlinearity parameter, evaluate Eta at t=0
-#  eval(full_Eta, {seq(cat(t__,j) = 0,j=0..t_num)}):
-#  
-#  # Define nonlinearity parameter (in terms of e) to be the coefficient of
-#  # the first harmonic, exp(I*theta)
-#  expand(%):
-#  nonlin_param_def := coeff(%, exp(I*theta(seq(0,j=0..t_num),x))):
-#  
-#  # # Define nonlinearity parameter (in terms of e) to be half the wave
-#  # #  height
-#  # nonlin_param_def := 1/2*(eval(%,theta(seq(0,j=0..t_num),x)) = 0 -
-#  #   eval(%,theta(seq(0,j=0..t_num),x)) = Pi):
-#  
-#  # Collect by order and simplify
-#  nonlin_param_def := collect(nonlin_param_def, e, simplify):
-#  # Replace e (a constant) with a temporary (non-constant) variable,
-#  # e_var, so we can invert
-#  nonlin_param_def := subs(e = e_var, nonlin_param_def):
-#  #Convert to a series
-#  nonlin_param_def := series(% + O(e_var^(e_order+1)),e_var):
-#  
-#  # Make inverting the series computationally easier by replacing epsilon
-#  # coefficients with constants
-#  seq(assign(cat(eps_coeff__,j), coeff(nonlin_param_def, e_var^j)),
-#  j=e_order..1,-1):
-#  eps_new = subs(seq(coeff(nonlin_param_def, e_var^j) = cat(M__,j),
-#  j=e_order..1,-1), nonlin_param_def):
-#  
-#  # Invert relation from eps_new(e) to e(eps_new)
-#  solve(%,e_var):
-#  # If more than one solution is found, we have a set of sets; remove
-#  # any sets containing imaginary solutions; then, choose the first one
-#  if numelems({%}) > 1 then
-#    remove(has,{%},I):
-#    %[1]:
-#  end if:
-#  
-#  # Undo replacement of coefficients with constants
-#  subs(seq(cat(M__,j) = cat(eps_coeff__,j), j=1..e_order), %):
-#  # Redefine nonlinear parameter in terms of eps_new
-#  nonlin_param_def := convert(%, polynom):
-#  # Undo replacement of e with temporary variable e_var
-#  nonlin_param_def := subs(e_var = e, nonlin_param_def):
-#  
-#  # Evaluate theta
-#  theta_Solved(ts,x):
-#  # Re-insert defintions of t[j] into theta
-#  eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-#  # Substitute new epsilon into theta
-#  eval(%, e = nonlin_param_def):
-#  subs(eps_new = e, %):
-#  # Re-insert defintions of t[j] into theta (again)
-#  eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-#  # Taylor expand in t to make sure we don't have any *functions* of epsilon
-#  convert(taylor(%, t=0, e_order+1),polynom):
-#  # Remove terms above order $e_order$
-#  TruncateExpr(%,e_order):
-#  theta_new := collect(%,[e,t], simplify):
-#  
-#  # Substitute new epsilon into Eta
-#  eval(full_Eta, e = nonlin_param_def):
-#  subs(eps_new = e, %):
-#  
-#  # Now, the coeffs of exp(I*theta) may have functions of t[j]; since these
-#  # would imply higher precision than we really have, Taylor expand the
-#  # coefficients
-#  
-#    # Replace theta(ts,x) with a constant Theta so it won't be expanded
-#    algsubs(theta(ts,x)=Theta,%):
-#    # Re-insert defintions of t[j] into theta
-#    eval(%, {seq(cat(t__,j) = e^j*t, j=0..t_num)}):
-#    # Taylor expand
-#    convert(taylor(%,t=0,e_order+1),polynom):
-#    # Undo replacement
-#    algsubs(Theta=theta(ts,x),%):
-#  
-#  # Remove terms above order $e_order$
-#  TruncateExpr(%,e_order):
-#  # Convert back to real
-#  evalc(Re(%)):
-#  # Simplify
-#  combine(%,trig):
-#  # Expand trig functions
-#  TrigExpand(%):
-#  # Replace theta(ts,x) with Theta to make it look nicer
-#  eval(%, theta(ts,x) = Theta):
-#  # Collect terms and simplify
-#  collect(%, [e,seq(cos(j*Theta),j=1..e_order),seq(sin(j*Theta), j=1..e_order)],
-#    simplify):
-#  # Store function to Eta
-#  Eta := unapply(%,Theta):
-
   # Calculate excluded solutions
   select((expr,arg) -> member(lhs(expr),arg), partial_solutions,
     exclude_vars):
