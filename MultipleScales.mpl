@@ -922,7 +922,7 @@ VerifySolution := proc(
   pdes::{set,list}(Or(`=`, `<>`)),
   solving_order::integer,
   solutions::list(assignable=algebraic),
-  replacements::Or(set,list)(name=algebraic):={},
+  replacements::Or(set,list)({function, name}=algebraic):={},
   {expansion_var::name:=epsilon},
   $)
 local
