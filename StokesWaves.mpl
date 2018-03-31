@@ -56,15 +56,19 @@ ts__t_to_ts := {seq(cat(t__,j)(t) =cat(t__,j),j=0..t_num)}:
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
 BOT_BC := eval(diff(Phi(t,x,z),z),z=bot_depth) = 0:
-KIN_BC := eval(convert(taylor(diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
-  diff(Phi(t,x,z),z),z=0,e_order+1),polynom),z=Eta(t,x))=0:
-DYN_BC := eval(convert(taylor(P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
-  1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2),z=0,e_order+1),polynom),z=Eta(t,x))=0:
+KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
+  diff(Phi(t,x,z),z):
+DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
+  1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2):
 
 # Define form of pressure forcing
 if not pres_forcing then
   DYN_BC := eval(DYN_BC, P=0):
 end if:
+
+# Evaluate at the surface
+KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=Eta(t,x))=0:
+DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=Eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
