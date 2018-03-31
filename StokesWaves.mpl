@@ -7,9 +7,6 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2018
 
-# Clear environment
-restart:
-
 StokesWaves := proc(
   e_order::integer:=3, # highest order in epsilon to keep (leading order is e_order 1)
   leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
