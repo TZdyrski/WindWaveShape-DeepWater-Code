@@ -14,7 +14,6 @@ option package:
 local
   AppendSols,
   BasisCoeff,
-  EvalSolutions,
   ExtractCoeffs,
   IndependentVars,
   MapRhs,
@@ -30,6 +29,7 @@ local
 
 export
   CombineSolutions,
+  EvalSolutions,
   RemoveHom,
   SolveSystem,
   TruncateExpr,

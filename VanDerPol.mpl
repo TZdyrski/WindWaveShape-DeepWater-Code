@@ -9,70 +9,71 @@
 # Clear environment
 restart:
 
+VanDerPol := proc(
+  e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
+  leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
+  t_num::integer:=e_order-leading_order, # number of time scales to implement
+  $)
+local
+  ts__t,
+  ts,
+  ts__t_to_ts,
+  PDEs,
+  Dep_Expansion,
+  Indep_Expansion,
+  pdes,
+  assumptions,
+  trial_functions,
+  multiplier,
+  j,
+  orth_basis,
+  tsZero,
+  ICs,
+  l,
+  const,
+  exclude_vars,
+  sols,
+  gen_sol,
+  exclude_sol:
+
+
 # Load packages
 read("MultipleScales.mpl"):
 
 interface(ansi=true, errorbreak=2):
 
-# Set runtime parameters
-e_order := 4: # highest order in epsilon to keep (leading order is
-              # e_order 1)
-leading_order := 0: # Leading order of perturbation expansion for
-                    # dependent variable
-t_num := e_order-leading_order: # number of time scales to implement
-
-# Define global order of expansions
-Order := e_order+1:
-
-## Define constants
-#assume(e > 0, nu>0):
-#constants := constants, e, nu:
-#
-## Hide tilde from variables with "assume" properties
-#interface(showassumed=0):
-
 # Define group of time scales dependent on t
 ts__t := seq(cat(t__,j)(t),j=0..t_num):
-
-# Define aliases
-alias(epsilon=e): # replace e with epsilon
+ts := seq(cat(t__,j),j=0..t_num):
+ts__t_to_ts := {seq(cat(t__,j)(t) =cat(t__,j),j=0..t_num)}:
 
 # Define our system of equations
-VANDERPOL := diff(Y(t),t,t) -e*nu*(1-Y(t)^2)*diff(Y(t),t)+ Y(t) = 0:
+PDEs := {diff(Y(t),t,t) -epsilon*nu*(1-Y(t)^2)*diff(Y(t),t)+ Y(t) = 0}:
 
 unassign('j'):
 # Define dependent variables in a perturbation series
-Y := unapply(add(cat(y__,j)(ts__t)*e^j,
-  j=leading_order..e_order),t):
+Dep_Expansion := {Y = unapply(add(cat(y__,j)(ts__t)*epsilon^j,
+  j=leading_order..e_order),t)}:
 
 # Define t-dependence of t[j]
-VANDERPOL := simplify(VANDERPOL, {seq(diff(cat(t__,j)(t),t) = e^j,
-  j=0..t_num)}):
+Indep_Expansion := {seq(diff(cat(t__,j)(t),t) = epsilon^j, j=0..t_num)}:
+
+# Make substitutions
+eval['recurse'](PDEs, Indep_Expansion union Dep_Expansion):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes solving the systems easier
-ts := seq(cat(t__,j),j=0..t_num):
-tsLess := seq(cat(t__,j),j=1..t_num):
-VANDERPOL := subs({seq(cat(t__,j)(t) = cat(t__,j),j=0..t_num)}, VANDERPOL):
-Y := unapply(add(cat(y__,j)(ts)*e^j, j=leading_order..e_order),t):
-
-# Change equations to Diff form
-VANDERPOL := convert(VANDERPOL , Diff):
+eval['recurse'](%, ts__t_to_ts):
 
 # Remove terms above order $e_order$
-VANDERPOL := MultipleScales:-TruncateExpr(lhs(VANDERPOL),e_order) = 0:
-
-# Expand equations for coeff()
-VANDERPOL := expand(VANDERPOL):
-
-# Create assumptions
-assumptions := {`R__0,1` <> 0, `S__0,1` = 0, diff(theta(ts), t__0) = 1}:
+PDEs := MultipleScales:-TruncateExpr(%,e_order):
 
 # Collect terms order-by-order
 unassign('j'):
-for j from leading_order to e_order do
-  pdes[j] := {coeff(lhs(VANDERPOL), e, j) = 0}:
-end do:
+pdes := map[5](map2, map, coeff, %, epsilon, [seq(j,j=leading_order..e_order)]):
+
+# Create assumptions
+assumptions := {`R__0,1` <> 0, `S__0,1` = 0, D[1](theta)(ts) = 1}:
 
 # Define trial functions
 unassign('l','multiplier'):
@@ -96,22 +97,42 @@ for j from leading_order to e_order do
      seq(sin(j*theta(ts)),j=1..multiplier)}:
 end do:
 
-const := {nu}:
+# Generate initial conditions
+tsZero := seq(0,j=0..t_num):
+ICs := {}:
+for j from leading_order to e_order do
+  # Initial position
+  ICs := ICs union {Eval(cat(y__,j)(ts),theta(ts)=0) = 0}:
+  # Initial velocities (with respect to each timescale)
+  for l from 0 to t_num do
+    ICs := ICs union {Eval(D[l+1](cat(y__,j))(ts),theta(ts)=0)=0}:
+  end do:
+end do:
+# Change leading order IC
+ICs := ICs minus {Eval(cat(y__,leading_order)(ts),theta(ts)=0)=0} union
+  {Eval(cat(y__,leading_order)(ts),theta(ts)=0) = a}:
+ICs := {}:
+
+const := {nu,a, ts}:
 exclude_vars := {theta(ts)}:
 
-sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
-  'exclude_vars'=exclude_vars):
+  'exclude_vars'=exclude_vars, 'ICs'=ICs):
 
 # Define t[j] relations
 {seq(cat(t__,j)=e^j*t,j=0..t_num)}:
-MultipleScales:-VerifySolution({VANDERPOL}, e_order, sols, %):
+MultipleScales:-VerifySolution(PDEs, e_order, sols, %):
 
-gen_sol, exclude_sol := MultipleScales:-CombineSolutions({'Y(t)' =
-  Y(t)}, sols, 'exclude_vars'=exclude_vars):
+# Recreate dependent variables
+map((x,arg) -> x = eval(x,arg), {Y(t)}, Dep_Expansion);
 
-unassign('Y(t)'):
+# Combine solutions
+gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
+'exclude_vars'=exclude_vars):
 
-print(gen_sol):
-print('with'):
-print(exclude_sol):
+return [op(gen_sol), op(exclude_sol)]:
+
+end proc:
+
+VanDerPol(1);
