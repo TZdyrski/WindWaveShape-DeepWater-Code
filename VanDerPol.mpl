@@ -128,7 +128,14 @@ map((x,arg) -> x = eval(x,arg), {Y(t)}, Dep_Expansion);
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
 'exclude_vars'=exclude_vars):
 
-return [op(gen_sol), op(exclude_sol)]:
+# Package solutions together
+[op(gen_sol), op(exclude_sol)]:
+
+# Undefine t-dependence (so t[j] are just variables, not functions of
+# t); this makes the output look nicer
+eval['recurse'](%, ts__t_to_ts):
+
+return %:
 
 end proc:
 
