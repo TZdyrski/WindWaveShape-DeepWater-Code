@@ -658,7 +658,7 @@ description "Truncate `expr` to order `trunc_order` in variable `expansion_var`"
 end proc:
 
 VerifySolution := proc(
-  pdes::set(Or(`=`, `<>`)),
+  pdes::{set,list}(Or(`=`, `<>`)),
   solving_order::integer,
   solutions::list(assignable=algebraic),
   replacements::Or(set,list)(name=algebraic):={},
@@ -686,6 +686,9 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
   # Check if equations are TRUE
   map(evalb, %):
+
+  # Convert to set
+  convert(%,set):
  
   if(% <> {true}) then
     error cat(`False solution at `,solving_order,`th order`):
