@@ -6,6 +6,35 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 19 March 2018
 
+Duffing := module()
+
+export
+  UnitTests,
+  Duffing:
+
+UnitTests := proc()
+
+description "Run unit tests.":
+
+# Test 1st-order Duffing procedure
+CodeTools:-Test(Duffing(1),
+[Y(t) =
+a*cos(theta(t__0,t__1))+(-1/32*nu*a^3*cos(theta(t__0,t__1))+1/32*nu*a^3*cos(3*theta(t__0,t__1)))*epsilon,
+theta(t__0,t__1) = t__0+3/8*nu*a^2*
+t__1+_C1],
+label="1st-Order Duffing Procedure Test"):
+
+# Test 2nd-order Duffing procedure
+CodeTools:-Test(Duffing(2),
+[Y(t) =
+a*cos(theta(t__0,t__1,t__2))+(-1/32*nu*a^3*cos(theta(t__0,t__1,t__2))+1/32*nu*a^3*cos(3*theta(t__0,t__1,t__2)))*epsilon+(23/1024*nu^2*a^5*cos
+(theta(t__0,t__1,t__2))-3/128*nu^2*a^5*cos(3*theta(t__0,t__1,t__2))+1/1024*nu^2*a^5*cos(5*theta(t__0,t__1,t__2)))*epsilon^2,
+theta(t__0,t__1,t__2) =
+t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2+_C1],
+label="2nd-Order Duffing Procedure Test"):
+
+end proc:
+
 Duffing := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
@@ -137,4 +166,6 @@ return %:
 
 end proc:
 
-Duffing(1);
+end module:
+
+Duffing:-Duffing(1);

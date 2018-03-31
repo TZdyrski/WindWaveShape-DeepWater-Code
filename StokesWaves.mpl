@@ -7,6 +7,39 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2018
 
+StokesWaves := module()
+
+export
+  UnitTests,
+  StokesWaves:
+
+UnitTests := proc()
+
+description "Run unit tests.":
+
+# Test default StokesWaves procedure
+CodeTools:-Test(StokesWaves(),
+[Eta(t,x) =
+A*cos(theta(t__0,t__1,t__2,x))*epsilon+(`F__3,2`/A*sin(theta(t__0,t__1,t__2,x))+`G__3,2`/A*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*
+theta(t__0,t__1,t__2,x)))*epsilon^2+(`F__3,1`*sin(theta(t__0,t__1,t__2,x))+`F__3,2`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,
+x))+`G__3,2`*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
+Phi(t,x,z) = exp(z)*A*sin(theta(t__0,t__1,t__2,x))*
+epsilon+(exp(z)*`G__3,2`/A*sin(theta(t__0,t__1,t__2,x))-exp(z)*`F__3,2`/A*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(exp(z)*(-1/8*A^3+`G__3,1`)*sin(
+theta(t__0,t__1,t__2,x))-exp(z)*`F__3,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^3,
+theta(t__0,t__1,t__2,x) = x-t__0-1/2*A^2*t__2+_C1],
+label="Default StokesWaves Procedure Test"):
+
+# Test 2nd-order StokesWaves procedure
+CodeTools:-Test(StokesWaves(2),
+[Eta(t,x) =
+A*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*
+epsilon^2, Phi(t,x,z) =
+exp(z)*A*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*
+epsilon^2, theta(t__0,t__1,x) = x-t__0+_C1],
+label="2nd-Order StokesWaves Procedure Test"):
+
+end proc:
+
 StokesWaves := proc(
   e_order::integer:=3, # highest order in epsilon to keep (leading order is e_order 1)
   leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
@@ -175,6 +208,8 @@ return %:
 
 end proc:
 
+end module:
+
 interface(ansi=true, errorbreak=2):
 
-StokesWaves(2);
+StokesWaves:-StokesWaves(2);

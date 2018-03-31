@@ -6,6 +6,40 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 20 March 2018
 
+VanDerPol := module()
+
+export
+  UnitTests,
+  VanDerPol:
+
+UnitTests := proc()
+
+description "Run unit tests.":
+
+# Test default VanDerPol procedure
+CodeTools:-Test(VanDerPol(),
+[Y(t) =
+-2*cos(theta(t__0,t__1))+(`R__1,1`*cos(theta(t__0,t__1))+`S__1,1`*sin(theta(t__0,t__1))+1/4*nu*sin(3*theta(t__0,t__1)))*epsilon,
+theta(t__0,
+t__1) = t__0+_C1],
+label="Default VanDerPol Procedure Test"):
+
+# Test 3rd-order VanDerPol procedure
+CodeTools:-Test(VanDerPol(3),
+[Y(t) =
+-2*cos(theta(t__0,t__1,t__2,t__3))+(1/12*(-3*nu^2+32*`R__2,3`)/nu*sin(theta(t__0,t__1,t__2,t__3))+1/4*nu*sin(3*theta(t__0,t__1,t__2,t__3)))*
+epsilon+(1/9*`R__2,3`*(-3*nu^2+16*`R__2,3`)/nu^2*cos(theta(t__0,t__1,t__2,t__3))+`R__2,3`*cos(3*theta(t__0,t__1,t__2,t__3))+5/96*nu^2*cos(5*theta(
+t__0,t__1,t__2,t__3))+`S__2,1`*sin(theta(t__0,t__1,t__2,t__3)))*epsilon^2+(`R__3,1`*cos(theta(t__0,t__1,t__2,t__3))+3/8*`S__2,1`*nu*cos(3*theta(t__0,
+t__1,t__2,t__3))+`S__3,1`*sin(theta(t__0,t__1,t__2,t__3))-1/256*(3*nu^4+512*`R__2,3`^2)/nu*sin(3*theta(t__0,t__1,t__2,t__3))-5/1152*nu*(nu^2+80*
+`R__2,3`)*sin(5*theta(t__0,t__1,t__2,t__3))-7/576*nu^3*sin(7*theta(t__0,t__1,t__2,t__3)))*epsilon^3,
+theta(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2
++_C1],
+label="3rd-Order VanDerPol Procedure Test"):
+
+end proc:
+
+
+
 VanDerPol := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
@@ -139,4 +173,6 @@ return %:
 
 end proc:
 
-VanDerPol(1);
+end module:
+
+VanDerPol:-VanDerPol(1);
