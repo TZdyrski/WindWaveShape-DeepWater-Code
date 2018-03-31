@@ -517,6 +517,8 @@ description "Given a set of equalities with names or functions on the LHS and al
 end proc:
 
 UniqueName := proc()
+description "Return a uniquely generated name of the form _D{$num} where $num is increased by on after each call.":
+
   if not type(counter, integer) then
     # Initialize counter
     counter := 0:
