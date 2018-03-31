@@ -52,6 +52,7 @@ local
   ts__t,
   ts,
   ts__t_to_ts,
+  ts_to_ts__t,
   INCOMP,
   BOT_BC,
   KIN_BC,
@@ -85,6 +86,7 @@ eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num),x):
 ts__t := seq(cat(t__,j)(t),j=0..t_num):
 ts := seq(cat(t__,j),j=0..t_num):
 ts__t_to_ts := {seq(cat(t__,j)(t) =cat(t__,j),j=0..t_num)}:
+ts_to_ts__t := {seq(cat(t__,j)(t)=epsilon^j*t,j=0..t_num)}:
 
 # Define our system of equations
 INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
@@ -122,7 +124,7 @@ MultipleScales:-EvalSolutions(PDEs, Dep_Expansion union Indep_Expansion, {ts__t}
 eval['recurse'](%, ts__t_to_ts):
 
 # Remove terms above order $e_order$
-PDEs := map2(map,MultipleScales:-TruncateExpr,%,e_order):
+map2(map,MultipleScales:-TruncateExpr,%,e_order):
 
 # Collect terms order-by-order
 unassign('j'):
@@ -180,10 +182,6 @@ sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, ':-exclude_vars'=exclude_vars,
   ':-assumptions'=assumptions, ':-ICs'=ICs):
 
-# Define t[j] relations
-{seq(cat(t__,j)=e^j*t,j=0..t_num)}:
-MultipleScales:-VerifySolution(PDEs, e_order, sols, %):
-
 # Recreate dependent variables
 map((x,arg) -> x = eval(x,arg), {Eta(t,x), Phi(t,x,z)}, Dep_Expansion);
 
@@ -197,12 +195,21 @@ gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
 #map(x -> x = 0, %):
 #assign(%):
 
+# Re-add time dependence to exclude_sol (gen_sol should already have it)
+exclude_sol := eval(exclude_sol, {seq(cat(t__,j) =cat(t__,j)(t),j=0..t_num)}):
+
 # Package solutions together
-[op(gen_sol), op(exclude_sol)]:
+sols := [op(gen_sol), op(exclude_sol)]:
+
+# Re-insert time dependence to ts
+sols := MultipleScales:-EvalSolutions(sols, ts_to_ts__t, {ts__t}):
+
+# Verify solution
+MultipleScales:-VerifySolution(PDEs, e_order, [op(sols), op(ts_to_ts__t)]):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes the output look nicer
-eval['recurse'](%, ts__t_to_ts):
+eval['recurse'](sols, ts__t_to_ts):
 
 return %:
 
