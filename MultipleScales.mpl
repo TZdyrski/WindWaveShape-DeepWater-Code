@@ -171,9 +171,16 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
   # Evaluate derivatives
   value(%):
 
-  # Evaluate derivatives of `only_derivs` functions
-  evalindets(convert(%,D), typefunc(anything,
-    typefunc({map(identical,map2(op,0,only_derivs))},specindex(posint,D))),
+  # Evaluate derivatives of `only_derivs` functions (derivative of
+  # function with single arg)
+  evalindets(convert(%,D),
+    typefunc(typefunc({map(identical,map2(op,0,only_derivs))},identical(D))), eval,
+    exclude_fcns):
+
+  # Evaluate derivatives of `only_derivs` functions (derivative of
+  # function with multiple args)
+  evalindets(convert(%,D),
+    typefunc(typefunc({map(identical,map2(op,0,only_derivs))},specindex(posint,D))),
     eval, exclude_fcns):
 
   # Convert back to diff (otherwise SolvingVars can miss functions)
