@@ -12,6 +12,9 @@ restart:
 # Load packages
 with(CodeTools):
 read("MultipleScales.mpl"):
+read("VanDerPol.mpl"):
+read("Duffing.mpl"):
+read("StokesWaves.mpl"):
 
 interface(ansi=true, errorbreak=2):
 
@@ -245,3 +248,61 @@ Test(MultipleScales:-SolveSystem(pdes,trial_functions, orth_basis,
     phi__2(t__0,t__1,x,z) =
     exp(z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(theta(t__0,t__1,x)),
     theta(t__0,t__1,x) = x-t__0+_C2], label="2nd-Order Unforced Stokes Wave Test"):
+
+# Test default VanDerPol procedure
+Test(VanDerPol(),
+[Y(t) =
+-2*cos(theta(t__0,t__1))+(`R__1,1`*cos(theta(t__0,t__1))+`S__1,1`*sin(theta(t__0,t__1))+1/4*nu*sin(3*theta(t__0,t__1)))*epsilon,
+theta(t__0,
+t__1) = t__0+_C1],
+label="Default VanDerPol Procedure Test"):
+
+# Test 3rd-order VanDerPol procedure
+Test(VanDerPol(3),
+[Y(t) =
+-2*cos(theta(t__0,t__1,t__2,t__3))+(1/12*(-3*nu^2+32*`R__2,3`)/nu*sin(theta(t__0,t__1,t__2,t__3))+1/4*nu*sin(3*theta(t__0,t__1,t__2,t__3)))*
+epsilon+(1/9*`R__2,3`*(-3*nu^2+16*`R__2,3`)/nu^2*cos(theta(t__0,t__1,t__2,t__3))+`R__2,3`*cos(3*theta(t__0,t__1,t__2,t__3))+5/96*nu^2*cos(5*theta(
+t__0,t__1,t__2,t__3))+`S__2,1`*sin(theta(t__0,t__1,t__2,t__3)))*epsilon^2+(`R__3,1`*cos(theta(t__0,t__1,t__2,t__3))+3/8*`S__2,1`*nu*cos(3*theta(t__0,
+t__1,t__2,t__3))+`S__3,1`*sin(theta(t__0,t__1,t__2,t__3))-1/256*(3*nu^4+512*`R__2,3`^2)/nu*sin(3*theta(t__0,t__1,t__2,t__3))-5/1152*nu*(nu^2+80*
+`R__2,3`)*sin(5*theta(t__0,t__1,t__2,t__3))-7/576*nu^3*sin(7*theta(t__0,t__1,t__2,t__3)))*epsilon^3,
+theta(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2
++_C1],
+label="3rd-Order VanDerPol Procedure Test"):
+
+# Test 1st-order Duffing procedure
+Test(Duffing(1),
+[Y(t) =
+a*cos(theta(t__0,t__1))+(-1/32*nu*a^3*cos(theta(t__0,t__1))+1/32*nu*a^3*cos(3*theta(t__0,t__1)))*epsilon,
+theta(t__0,t__1) = t__0+3/8*nu*a^2*
+t__1+_C1],
+label="1st-Order Duffing Procedure Test"):
+
+# Test 2nd-order Duffing procedure
+Test(Duffing(2),
+[Y(t) =
+a*cos(theta(t__0,t__1,t__2))+(-1/32*nu*a^3*cos(theta(t__0,t__1,t__2))+1/32*nu*a^3*cos(3*theta(t__0,t__1,t__2)))*epsilon+(23/1024*nu^2*a^5*cos
+(theta(t__0,t__1,t__2))-3/128*nu^2*a^5*cos(3*theta(t__0,t__1,t__2))+1/1024*nu^2*a^5*cos(5*theta(t__0,t__1,t__2)))*epsilon^2,
+theta(t__0,t__1,t__2) =
+t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2+_C1],
+label="2nd-Order Duffing Procedure Test"):
+
+# Test default StokesWaves procedure
+Test(StokesWaves(),
+[Eta(t,x) =
+A*cos(theta(t__0,t__1,t__2,x))*epsilon+(`F__3,2`/A*sin(theta(t__0,t__1,t__2,x))+`G__3,2`/A*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*
+theta(t__0,t__1,t__2,x)))*epsilon^2+(`F__3,1`*sin(theta(t__0,t__1,t__2,x))+`F__3,2`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,
+x))+`G__3,2`*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
+Phi(t,x,z) = exp(z)*A*sin(theta(t__0,t__1,t__2,x))*
+epsilon+(exp(z)*`G__3,2`/A*sin(theta(t__0,t__1,t__2,x))-exp(z)*`F__3,2`/A*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(exp(z)*(-1/8*A^3+`G__3,1`)*sin(
+theta(t__0,t__1,t__2,x))-exp(z)*`F__3,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^3,
+theta(t__0,t__1,t__2,x) = x-t__0-1/2*A^2*t__2+_C1],
+label="Default StokesWaves Procedure Test"):
+
+# Test 2nd-order StokesWaves procedure
+Test(StokesWaves(2),
+[Eta(t,x) =
+A*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*
+epsilon^2, Phi(t,x,z) =
+exp(z)*A*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*
+epsilon^2, theta(t__0,t__1,x) = x-t__0+_C1],
+label="2nd-Order StokesWaves Procedure Test"):

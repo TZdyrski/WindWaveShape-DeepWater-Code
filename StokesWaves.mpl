@@ -105,7 +105,7 @@ Indep_Expansion := {seq(cat(t__,j) = unapply(t*epsilon^j,t), j=0..t_num)}:
 Indep_Expansion := {seq(cat(t__,j)(t) = t*epsilon^j, j=0..t_num)}:
 
 # Make substitutions
-map(MultipleScales:-EvalSolutions, PDEs, Dep_Expansion union Indep_Expansion, {ts__t}):
+MultipleScales:-EvalSolutions(PDEs, Dep_Expansion union Indep_Expansion, {ts__t}):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes solving the systems easier
