@@ -91,7 +91,7 @@ eval['recurse'](PDEs, Indep_Expansion union Dep_Expansion):
 eval['recurse'](%, ts__t_to_ts):
 
 # Remove terms above order $e_order$
-PDEs := MultipleScales:-TruncateExpr(%,e_order):
+PDEs := map2(map,MultipleScales:-TruncateExpr,%,e_order):
 
 # Collect terms order-by-order
 unassign('j'):

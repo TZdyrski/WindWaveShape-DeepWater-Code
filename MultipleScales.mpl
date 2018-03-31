@@ -652,17 +652,14 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 end proc:
 
 TruncateExpr := proc(
-  expr,
+  expr::algebraic,
   trunc_order::integer,
   {expansion_var::name:=epsilon},
   $)
 description "Truncate `expr` to order `trunc_order` in variable `expansion_var`":
 
-  # Expand
-  expand(expr):
-
   # Remove terms above order `trunc_order`
-  algsubs(expansion_var^(trunc_order+1)=0, %):
+  convert(taylor(expr,expansion_var=0,trunc_order+1),polynom):
 
   return %:
 end proc:
@@ -686,8 +683,8 @@ local
 description "Run unit tests.":
 
 # Test TruncateExpr
-CodeTools:-Test(MultipleScales:-TruncateExpr(epsilon^3*F(x) + epsilon*G(x) = epsilon^2*7,
-  2), epsilon*G(x) = epsilon^2*7, label="TruncateExpr Test 1"):
+CodeTools:-Test(MultipleScales:-TruncateExpr(epsilon^3*F(x) + epsilon*G(x),
+  2), epsilon*G(x) , label="TruncateExpr Test 1"):
 CodeTools:-Test(MultipleScales:-TruncateExpr(a + g*x + g^2 + F(g^5) - g^4*y, 3,
   'expansion_var'=g), a + g*x + g^2 + F(0), label="TruncateExpr Test 2"):
 
@@ -935,12 +932,8 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
   # Make replacements
   simplified_pdes := EvalSolutions(simplified_pdes, replacements):
 
-  # Convert to exponential for easier computations
-  convert(%,exp):
-
   # Remove terms above order solving_order
-  expand(%):
-  TruncateExpr(%, solving_order, ':-expansion_var'=expansion_var):
+  map2(map,TruncateExpr,%, solving_order, ':-expansion_var'=expansion_var):
 
   # Simplify expressions
   simplify(%):
