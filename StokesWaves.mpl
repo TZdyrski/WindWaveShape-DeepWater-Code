@@ -42,28 +42,6 @@ local
 # Load packages
 read("MultipleScales.mpl"):
 
-# Set runtime parameters
-# Define global order of expansions
-#Order := e_order+1:
-
-# Define constants
-# Note: this is a hack-y way of doing this: MAPLE doesn't recognize that
-# bot_depth :: constant implies -bot_depth :: const. So, we extract all the
-# indeterminants (in this case, variable names) from the expression for
-# bot_depth
-#bot := op(indets(bot_depth)):
-#if bot <> NULL then
-#  # Finite depth
-#  assume(e > 0, psi__p::real, p>0, bot>0):
-#  constants := constants, bot, e, psi__p, p:
-#else
-#  # Infinite depth
-#  assume(e > 0, psi__p::real, p>0):
-#  constants := constants, e, psi__p, p:
-#end if:
-
-# Hide tilde from variables with "assume" properties
-#interface(showassumed=0):
 
 # Since P is proportional to e*Eta, p__n will be defined in terms of
 # eta__(n-1); therefore, we need eta__0 to be defined
@@ -92,16 +70,11 @@ PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
 # Define dependent variables in a perturbation series
 Dep_Expansion := {
-Phi = unapply(add(cat(phi__,j)(ts__t,x,z)*epsilon^j, j=leading_order..e_order),t,x,z),
-Eta = unapply(add(cat(eta__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order),t,x),
-P = unapply(add(cat(p__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order),t,x)}:
-Dep_Expansion := {
 Phi(t,x,z) = add(cat(phi__,j)(ts__t,x,z)*epsilon^j, j=leading_order..e_order),
 Eta(t,x) = add(cat(eta__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order),
 P(t,x) = add(cat(p__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order)}:
 
 # Define t-dependence of t[j]
-Indep_Expansion := {seq(cat(t__,j) = unapply(t*epsilon^j,t), j=0..t_num)}:
 Indep_Expansion := {seq(cat(t__,j)(t) = t*epsilon^j, j=0..t_num)}:
 
 # Make substitutions
@@ -118,43 +91,10 @@ PDEs := MultipleScales:-TruncateExpr(%,e_order):
 unassign('j'):
 pdes := map[5](map2, map, coeff, %, epsilon, [seq(j,j=leading_order..e_order)]):
 
-#
-## Change equations to Diff form
-#INCOMP := convert(INCOMP , Diff):
-#BOT_BC := convert(BOT_BC, Diff):
-#KIN_BC := convert(KIN_BC, Diff):
-#DYN_BC := convert(DYN_BC, Diff):
-#
-## Remove terms above order $e_order$
-#KIN_BC := MultipleScales:-TruncateExpr(lhs(KIN_BC),e_order) = 0:
-#DYN_BC := MultipleScales:-TruncateExpr(lhs(DYN_BC),e_order) = 0:
-#
-## Expand equations for coeff()
-#KIN_BC := expand(KIN_BC):
-#DYN_BC := expand(DYN_BC):
-#
-
 # Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
 assumptions := {`F__1,1` = 0, `G__1,1` <> 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
-
-## Collect terms order-by-order
-#unassign('j'):
-#for j from leading_order to e_order do
-#  incomp[j] := coeff(lhs(INCOMP), e, j) = 0:
-#  bot_bc[j] := coeff(lhs(BOT_BC), e, j) = 0:
-#  kin_bc[j] := coeff(lhs(KIN_BC), e, j) = 0:
-#  dyn_bc[j] := coeff(lhs(DYN_BC), e, j) = 0:
-#
-#  # Evaluate bot_bc limit now
-#  bot_bc[j] := limit(bot_bc[j], z=bot_depth):
-#
-#  pdes[j] := {incomp[j], bot_bc[j], kin_bc[j], dyn_bc[j]}:
-#
-##  # Add assumptions
-##  pdes[j] := pdes[j] union assumptions:
-#end do:
 
 # Define trial functions
 unassign('l', 'multiplier'):
