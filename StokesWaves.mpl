@@ -178,7 +178,7 @@ ICs := {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) = A}:
 const := {p, psi__p, A}:
 exclude_vars := {theta(ts,x)}:
 
-sols := MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, const, ':-exclude_vars'=exclude_vars,
   ':-assumptions'=assumptions, ':-ICs'=ICs):
 
