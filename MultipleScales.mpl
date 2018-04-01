@@ -682,9 +682,9 @@ local
 description "Run unit tests.":
 
 # Test TruncateExpr
-CodeTools:-Test(MultipleScales:-TruncateExpr(epsilon^3*F(x) + epsilon*G(x),
+CodeTools:-Test(TruncateExpr(epsilon^3*F(x) + epsilon*G(x),
   2), epsilon*G(x) , label="TruncateExpr Test 1"):
-CodeTools:-Test(MultipleScales:-TruncateExpr(a + g*x + g^2 + F(g^5) - g^4*y, 3,
+CodeTools:-Test(TruncateExpr(a + g*x + g^2 + F(g^5) - g^4*y, 3,
   'expansion_var'=g), a + g*x + g^2 + F(0), label="TruncateExpr Test 2"):
 
 # Test SolveSystem using 1st order Duffing oscillator
@@ -707,7 +707,7 @@ const := {a, nu}:
 assumptions := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {theta( t__0,t__1)}:
 
-CodeTools:-Test(MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+CodeTools:-Test(SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars),
 [y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
@@ -790,7 +790,7 @@ t__3) = 0) = 0,
 Eval(D[4](y__3)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
 0}:
 
-CodeTools:-Test(MultipleScales:-SolveSystem(convert(pdes,list), trial_functions,
+CodeTools:-Test(SolveSystem(convert(pdes,list), trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars, 'ICs'=ICs),
 [y__0(t__0,t__1,t__2,t__3) = a*cos(theta(t__0,t__1,t__2,t__3)),
@@ -821,7 +821,7 @@ t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t, t__3(t) =
 epsilon
 ^3*t]:
 
-CodeTools:-Test(MultipleScales:-VerifySolution(PDE, solving_order,
+CodeTools:-Test(VerifySolution(PDE, solving_order,
 sols), NULL, testnoerror, label="VerifySolution Test"):
 
 # Test SolveSystem with order-1 unforced Stokes Wave
@@ -847,7 +847,7 @@ exclude_vars := {theta(t__0,x)}:
 assumptions := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
   diff(theta( t__0,x),x) = 1, `F__1,1`() <> 0, theta(t__0,x) <> 0}:
 
-CodeTools:-Test(MultipleScales:-SolveSystem(pdes,trial_functions, orth_basis,
+CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
   consts, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
   [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
@@ -892,7 +892,7 @@ assumptions := {`G__1,1`(t__1) = 0, diff(theta(t__0, t__1,x),t__0) = -1,
 diff(theta(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, theta(t__0,t__1,x)
 <> 0}:
 
-CodeTools:-Test(MultipleScales:-SolveSystem(pdes,trial_functions, orth_basis,
+CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
   const, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
   [eta__1(t__0,t__1,x) = -_C1*sin(theta(t__0,t__1,x)),
     eta__2(t__0,t__1,x) =
