@@ -175,4 +175,4 @@ end proc:
 
 end module:
 
-Duffing:-Duffing(1);
+Duffing:-Duffing(2);

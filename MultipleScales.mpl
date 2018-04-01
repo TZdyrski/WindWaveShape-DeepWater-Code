@@ -677,7 +677,6 @@ local
   PDE,
   solving_order,
   sols,
-  replacments,
   consts:
 
 description "Run unit tests.":
@@ -808,31 +807,22 @@ t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2+81/2048*a^6*nu^3*t__3+_C1],
 label="3rd-Order Duffing w/ ICs Test"):
 
 # Test VerifySolutions using 3rd order Duffing equation
-PDE := {3*nu*epsilon^3*y__0(t__0,t__1,t__2,t__3)^2*y__2(t__0,t__1,t__2,t__3)+3*y__0(t__0,t__1,t__2,t__3)*y__1(t__0,t__1,t__2,t__3)^2*epsilon^3*nu+2*Diff(
-Diff(y__2(t__0,t__1,t__2,t__3),t__0),t__1)*epsilon^3+Diff(Diff(y__3(t__0,t__1,t__2,t__3),t__0),t__0)*epsilon^3+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),
-t__0),t__3)*epsilon^3+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__1),t__2)*epsilon^3+2*Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__0),t__2)*epsilon^3+Diff(
-Diff(y__1(t__0,t__1,t__2,t__3),t__1),t__1)*epsilon^3+y__3(t__0,t__1,t__2,t__3)*epsilon^3+3*nu*epsilon^2*y__0(t__0,t__1,t__2,t__3)^2*y__1(t__0,t__1,
-t__2,t__3)+Diff(Diff(y__2(t__0,t__1,t__2,t__3),t__0),t__0)*epsilon^2+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__2)*epsilon^2+Diff(Diff(y__0(t__0,
-t__1,t__2,t__3),t__1),t__1)*epsilon^2+2*Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__0),t__1)*epsilon^2+y__2(t__0,t__1,t__2,t__3)*epsilon^2+y__0(t__0,t__1,
-t__2,t__3)^3*epsilon*nu+Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__0),t__0)*epsilon+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__1)*epsilon+y__1(t__0,
-t__1,t__2,t__3)*epsilon+Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__0)+y__0(t__0,t__1,t__2,t__3)
-= 0}:
+PDE := {diff(diff(Y(t),t),t)+Y(t)+epsilon*nu*Y(t)^3 = 0}:
 solving_order := 3:
-sols := [y__0(t__0,t__1,t__2,t__3) = a*cos(theta(
-t__0,t__1,t__2,t__3)), y__1(t__0,t__1,t__2,t__3) =
--1/32*a^3*nu*cos(theta(t__0,t__1,t__2,t__3))+1/32*a^3*nu*cos(3*theta(t__0,t__1,t__2,t__3)),
-y__2(
-t__0,t__1,t__2,t__3) =
-23/1024*a^5*nu^2*cos(theta(t__0,t__1,t__2,t__3))-3/128*a^5*nu^2*cos(3*theta(t__0,t__1,t__2,t__3))+1/1024*nu^2*a^5*cos(5*theta(
-t__0,t__1,t__2,t__3)), y__3(t__0,t__1,t__2,t__3) =
--547/32768*a^7*nu^3*cos(theta(t__0,t__1,t__2,t__3))+297/16384*a^7*nu^3*cos(3*theta(t__0,t__1,t__2,
-t__3))-3/2048*nu^3*a^7*cos(5*theta(t__0,t__1,t__2,t__3))+1/32768*nu^3*a^7*cos(7*theta(t__0,t__1,t__2,t__3)),
-theta(t__0,t__1,t__2,t__3) = t__0+3/8*a^
-2*nu*t__1-21/256*a^4*nu^2*t__2+81/2048*a^6*nu^3*t__3+_C1]:
-replacments := {t__0 = t, t__1 = epsilon*t, t__2 = epsilon^2*t, t__3 = epsilon^3*t}:
+sols := [Y(t) =
+a*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))+(-1/32*a^3*nu*cos(theta(t__0(t),t__1(t),
+t__2(t),t__3(t)))+1/32*a^3*nu*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon+(23/1024*a^5*nu^2*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))-3/
+128*a^5*nu^2*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t)))+1/1024*nu^2*a^5*cos(5*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^2+(-547/32768*a^7*
+nu^3*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))+297/16384*a^7*nu^3*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t)))-3/2048*nu^3*a^7*cos(5*theta(t__0(t)
+,t__1(t),t__2(t),t__3(t)))+1/32768*nu^3*a^7*cos(7*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^3,
+theta(t__0(t),t__1(t),t__2(t),t__3(t)) = t__0(t
+)+3/8*nu*a^2*t__1(t)-21/256*a^4*nu^2*t__2(t)+81/2048*a^6*nu^3*t__3(t)+_C1,
+t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t, t__3(t) =
+epsilon
+^3*t]:
 
-CodeTools:-Test(MultipleScales:-VerifySolution(PDE, solving_order, sols,
-replacments), NULL, testnoerror, label="VerifySolution Test"):
+CodeTools:-Test(MultipleScales:-VerifySolution(PDE, solving_order,
+sols), NULL, testnoerror, label="VerifySolution Test"):
 
 # Test SolveSystem with order-1 unforced Stokes Wave
 pdes := [{Diff(Diff(phi__1(t__0,x,z),x),x)+Diff(Diff(phi__1(t__0,x,z),z),z) = 0,
@@ -919,18 +909,14 @@ VerifySolution := proc(
   pdes::{set,list}(Or(`=`, `<>`)),
   solving_order::integer,
   solutions::list(assignable=algebraic),
-  replacements::Or(set,list)({function, name}=algebraic):={},
   {expansion_var::name:=epsilon},
   $)
 local
   simplified_pdes:
-description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`). If `replacements` is passed, these substitutions will be made before verifying the solution.":
+description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`).":
 
   # Evaluate pdes using solutions
   simplified_pdes := EvalSolutions(pdes, solutions):  
-
-  # Make replacements
-  simplified_pdes := EvalSolutions(simplified_pdes, replacements):
 
   # Remove terms above order solving_order
   map2(map,TruncateExpr,%, solving_order, ':-expansion_var'=expansion_var):
