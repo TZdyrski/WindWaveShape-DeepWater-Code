@@ -486,8 +486,9 @@ description "Given a set of equalities with names or functions on the LHS and al
       next:
     end if:
 
-    # Check if LHS(fcn) is a function
-    if type(lhs(fcn), function) then
+    # Check if LHS(fcn) is a function (and its arguments are names, not
+    # constants; ie, it's not an initial condition)
+    if type(lhs(fcn), function) and not type({op(lhs(fcn))},set(constant)) then
       # Get arguments of fcn
       [op(lhs(fcn))]:
 
