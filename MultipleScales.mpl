@@ -687,6 +687,14 @@ CodeTools:-Test(TruncateExpr(epsilon^3*F(x) + epsilon*G(x),
 CodeTools:-Test(TruncateExpr(a + g*x + g^2 + F(g^5) - g^4*y, 3,
   'expansion_var'=g), a + g*x + g^2 + F(0), label="TruncateExpr Test 2"):
 
+# Test EvalSolutions
+CodeTools:-Test(EvalSolutions({f(x)*g(x)},{f(x) = x^2}), {x^2*g(x)},
+  label="EvalSolutions Test 1"):
+CodeTools:-Test(EvalSolutions({f(g(x))+diff(g(x),x)},{g(x) = A*x^3},
+  {g(x)}), {f(g(x)) + 3*A*x^2}, label="EvalSolutions Test 2"):
+CodeTools:-Test(EvalSolutions({Eval(cos(f(x))*D(f)(x),f(x)=0)}, {}),
+  {diff(f(x),x)}, label="EvalSolutions Test 3"):
+
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 {y__0(t__0,t__1)^3*nu+y__1(t__0,t__1)+2*Diff(Diff(y__0(t__0,t__1),t__0),t__1)+Diff(Diff
