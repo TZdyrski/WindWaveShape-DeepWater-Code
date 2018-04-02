@@ -189,9 +189,6 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
     typefunc(typefunc({map(identical,map2(op,0,only_derivs))},specindex(posint,D))),
     eval, exclude_fcns):
 
-  # Convert back to diff (otherwise SolvingVars can miss functions)
-  convert(%, 'diff'):
-
   return %:
 
 end proc:
@@ -352,15 +349,24 @@ local
   indeps:
 description "Return a set of variables which appear in set of equations or inequations `eqn_sys` but are not in set `const`":
 
-  # Determine independent variables
-  indeps := IndependentVars(eqn_sys):
-
   # Convert D to Diff, otherwise indets/assignable won't recognize f(t)
   # in D(f)(t)
   convert(eqn_sys,Diff):
 
   # Create list of variables for which to solve
-  indets(%,`assignable`) minus const minus indeps:
+  indets(%,`assignable`) minus const:
+
+  # Remove independent variables (converting to Diff) may have also
+  # introduced spurious variables. Eg: D(f)(0) converts to
+  # eval(diff(f(t1),t1),t1=0), so t1 would be spurious
+  % minus IndependentVars(%):
+
+  # Change functions to names
+  subsindets[2](%, 'function', 0, op):
+
+  # Convert to set to remove duplicates; additionally, there is no
+  # logical ordering to these, so a list wouldn't make sense)
+  convert(%, set):
 
   return %:
 end proc:
@@ -685,7 +691,7 @@ CodeTools:-Test(EvalSolutions({f(x)*g(x)},{f(x) = x^2}), {x^2*g(x)},
 CodeTools:-Test(EvalSolutions({f(g(x))+diff(g(x),x)},{g(x) = A*x^3},
   {g(x)}), {f(g(x)) + 3*A*x^2}, label="EvalSolutions Test 2"):
 CodeTools:-Test(EvalSolutions({Eval(cos(f(x))*D(f)(x),f(x)=0)}, {}),
-  {diff(f(x),x)}, label="EvalSolutions Test 3"):
+  {D(f)(x)}, label="EvalSolutions Test 3"):
 
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
