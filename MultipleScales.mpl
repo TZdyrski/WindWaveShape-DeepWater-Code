@@ -20,6 +20,7 @@ local
   MapRhs,
   PruneSols,
   SolveOrder,
+  SolveEquations,
   SolvingVars,
   ToAnalytic,
   TrigCoeff,
@@ -305,13 +306,6 @@ SolveOrder := proc(
    assumptions::Or(set,list):={},
    ICs::Or(set,list):={}},
   $)
-local
-  pdes,
-  basis_coeffs,
-  m,
-  pde_sys,
-  vars,
-  pde_sols:
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
 
   # Insert trial functions
@@ -321,23 +315,36 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars):
 
   # Create pde system by adding assumptions and initial conditions
-  pde_sys := [op(%), op(EvalSolutions([op(assumptions), op(ICs)], trial_functions,
+  [op(%), op(EvalSolutions([op(assumptions), op(ICs)], trial_functions,
     exclude_vars))]:
 
-  # Create list of variables for which to solve
-  vars := SolvingVars(pde_sys, const):
-
-  unassign('pde_sols'):
-  # Ensure coefficients of each harmonic vanish (by orthogonality)
-  pde_sols := PDEtools:-Solve(pde_sys, vars):
-  pde_sols := op(value({pde_sols})):
+  # Solve system
+  SolveEquations(%, const):
 
   # Make sure solution set is not empty
-  if({pde_sols}  = {}) then
+  if(%  = {}) then
     error cat(`No solution found at order `, solving_order):
   end if:
 
-  return pde_sols:
+  return %:
+
+end proc:
+
+SolveEquations := proc(
+  eqn_sys::Or(set,list)({`=`,`<>`}),
+  const::Or(set,list):={},
+  $)
+description "Solve a set of equation/inequations by determining the depenendent variables and using Solve.":
+
+  # Create list of variables for which to solve
+  SolvingVars(eqn_sys, const):
+
+  {PDEtools:-Solve(eqn_sys, %)}:
+
+  # Make sure it's fully evaluated
+  op(value(%)):
+
+  return %:
 
 end proc:
 
