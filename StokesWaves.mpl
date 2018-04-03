@@ -19,18 +19,18 @@ description "Run unit tests.":
 
 # Test default StokesWaves procedure
 CodeTools:-Test(StokesWaves(),
-[Eta(t,x) =
+[eta(t,x) =
 2^(1/2)*`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x))*epsilon+(1/2*`F__3,2`*2^(1/2)/`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))+1/2*`G__3,2`*2^(1/2)/`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x))+`G__2,2`*cos(2*theta(t__0,t__1,t__2,x)))*epsilon^2+(-`B__3,1`*sin(theta(t__0,t__1,t__2,x))+`F__3,2`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,x))+`G__3,2`*cos(2*theta(t__0,t__1,t__2,x))+3/4*`G__2,2`^(3/2)*2^(1/2)*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
-Phi(t,x,z) =
+phi(t,x,z) =
 exp(z)*2^(1/2)*`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))*epsilon+(1/2*exp(z)*`G__3,2`*2^(1/2)/`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))-1/2*exp(z)*`F__3,2`*2^(1/2)/`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(exp(z)*(-1/4*`G__2,2`^(3/2)*2^(1/2)+`G__3,1`)*sin(theta(t__0,t__1,t__2,x))+exp(z)*`B__3,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^3,
 theta(t__0,t__1,t__2,x) = -`G__2,2`*t__2+_C1-t__0+x],
 label="Default StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
-[Eta(t,x) =
+[eta(t,x) =
 2^(1/2)*`G__2,2`^(1/2)*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+`G__2,2`*cos(2*theta(t__0,t__1,x)))*epsilon^2,
-Phi(t,x,z) =
+phi(t,x,z) =
 exp(z)*2^(1/2)*`G__2,2`^(1/2)*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*epsilon^2,
 theta(t__0,t__1,x) = x-t__0+_C1],
 label="2nd-Order StokesWaves Procedure Test"):
@@ -46,11 +46,10 @@ StokesWaves := proc(
   $)
 local
   eta__0,
-  ts__t,
   ts,
-  ts__t_to_ts,
-  ts_to_ts__t,
   tsZero,
+  IndDefs,
+  DepDefs,
   INCOMP,
   BOT_BC,
   KIN_BC,
@@ -80,19 +79,13 @@ read("MultipleScales.mpl"):
 unassign('j'):
 eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num),x):
 
-# Define group of time scales dependent on t
-ts__t := seq(cat(t__,j)(t),j=0..t_num):
-ts := seq(cat(t__,j),j=0..t_num):
-ts__t_to_ts := {seq(cat(t__,j)(t) =cat(t__,j),j=0..t_num)}:
-ts_to_ts__t := {seq(cat(t__,j)(t)=epsilon^j*t,j=0..t_num)}:
-
 # Define our system of equations
-INCOMP := diff(Phi(t,x,z),x,x) + diff(Phi(t,x,z),z,z) = 0:
-BOT_BC := eval(diff(Phi(t,x,z),z),z=bot_depth) = 0:
-KIN_BC := diff(Eta(t,x),t) + diff(Eta(t,x),x)*diff(Phi(t,x,z),x) -
-  diff(Phi(t,x,z),z):
-DYN_BC := P(t,x) + Eta(t,x) + diff(Phi(t,x,z),t) +
-  1/2*(diff(Phi(t,x,z),x)^2 + diff(Phi(t,x,z),z)^2):
+INCOMP := diff(phi(t,x,z),x,x) + diff(phi(t,x,z),z,z) = 0:
+BOT_BC := eval(diff(phi(t,x,z),z),z=bot_depth) = 0:
+KIN_BC := diff(eta(t,x),t) + diff(eta(t,x),x)*diff(phi(t,x,z),x) -
+  diff(phi(t,x,z),z):
+DYN_BC := P(t,x) + eta(t,x) + diff(phi(t,x,z),t) +
+  1/2*(diff(phi(t,x,z),x)^2 + diff(phi(t,x,z),z)^2):
 
 # Define form of pressure forcing
 if not pres_forcing then
@@ -100,33 +93,15 @@ if not pres_forcing then
 end if:
 
 # Evaluate at the surface
-KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=Eta(t,x))=0:
-DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=Eta(t,x))=0:
+KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
+DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
-# Define dependent variables in a perturbation series
-Dep_Expansion := {
-Phi(t,x,z) = add(cat(phi__,j)(ts__t,x,z)*epsilon^j, j=leading_order..e_order),
-Eta(t,x) = add(cat(eta__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order),
-P(t,x) = add(cat(p__,j)(ts__t,x)*epsilon^j, j=leading_order..e_order)}:
-
-# Define t-dependence of t[j]
-Indep_Expansion := {seq(cat(t__,j)(t) = t*epsilon^j, j=0..t_num)}:
-
-# Make substitutions
-MultipleScales:-EvalSolutions(PDEs, Dep_Expansion union Indep_Expansion, {ts__t}):
-
-# Undefine t-dependence (so t[j] are just variables, not functions of
-# t); this makes solving the systems easier
-eval['recurse'](%, ts__t_to_ts):
-
-# Remove terms above order $e_order$
-map2(map,MultipleScales:-TruncateExpr,%,e_order):
-
-# Collect terms order-by-order
-unassign('j'):
-pdes := map[5](map2, map, coeff, %, epsilon, [seq(j,j=leading_order..e_order)]):
+# Generate order-by-order expansion of equations
+pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, epsilon, e_order, {t},
+  ':-leading_order'=leading_order):
+ts := op(MultipleScales:-IndName(IndDefs)):
 
 # Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
@@ -182,7 +157,7 @@ sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   ':-assumptions'=assumptions, ':-ICs'=ICs):
 
 # Recreate dependent variables
-map((x,arg) -> x = eval(x,arg), {Eta(t,x), Phi(t,x,z)}, Dep_Expansion);
+map((x,arg) -> x = eval(x,arg), {eta(t,x), phi(t,x,z)}, DepDefs);
 
 # Combine solutions
 gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
@@ -195,20 +170,23 @@ gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
 #assign(%):
 
 # Re-add time dependence to exclude_sol (gen_sol should already have it)
-exclude_sol := eval(exclude_sol, {seq(cat(t__,j) =cat(t__,j)(t),j=0..t_num)}):
+exclude_sol := eval(exclude_sol, MultipleScales:-IndNameToFunc(IndDefs)):
 
 # Package solutions together
 sols := [op(gen_sol), op(exclude_sol)]:
 
 # Re-insert time dependence to ts
-sols := MultipleScales:-EvalSolutions(sols, ts_to_ts__t, {ts__t}):
+sols := MultipleScales:-EvalSolutions(sols,
+MultipleScales:-IndFuncToName(IndDefs), MultipleScales:-IndFunc(IndDefs)):
 
 # Verify solution
-MultipleScales:-VerifySolution(PDEs, e_order, [op(sols), op(ts_to_ts__t)]):
+MultipleScales:-VerifySolution(PDEs, e_order, [op(sols),
+op(IndDefs)]):
 
 # Undefine t-dependence (so t[j] are just variables, not functions of
 # t); this makes the output look nicer
-eval['recurse'](sols, ts__t_to_ts):
+#eval['recurse'](sols, IndDefs):
+eval['recurse'](sols, MultipleScales:-IndFuncToName(IndDefs)):
 
 return %:
 

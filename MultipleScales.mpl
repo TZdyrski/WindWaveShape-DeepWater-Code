@@ -15,6 +15,7 @@ local
   AppendSols,
   BasisCoeff,
   BothSides,
+  DependentVars,
   ExtractCoeffs,
   IndependentVars,
   MapRhs,
@@ -33,6 +34,11 @@ local
 export
   CombineSolutions,
   EvalSolutions,
+  GenEqns,
+  IndFunc,
+  IndFuncToName,
+  IndName,
+  IndNameToFunc,
   RemoveHom,
   SolveSystem,
   TruncateExpr,
@@ -148,7 +154,22 @@ BothSides := proc(
   )
 description "Map `Procedure` to both sides of set\list `eqns`; pass any additioanl arguments to `Procedure`.":
 
-    map2(map, Procedure, eqns, _rest):
+  map2(map, Procedure, eqns, _rest):
+
+  return %:
+
+end proc:
+
+DependentVars := proc(
+  exprs::Or(set,list),
+  $)
+local
+  arguments:
+
+description "Return a set of variables which appear as functions in set of equations or inequations `eqn_sys`":
+
+  # Select all functions
+  indets(exprs,assignable(function)):
 
   return %:
 
@@ -221,6 +242,7 @@ description "Given a set or list of functions `orth_basis`, extract the componen
   return %:
 
 end proc:
+
 
 IndependentVars := proc(
   exprs::Or(set,list),
@@ -583,6 +605,120 @@ description "Use `partial_solutions` to evaluate `full_solution`, possibly exclu
 
   return '%%', '%':
   
+end proc:
+
+GenEqns := proc(
+  eqns::{set,list}(equation),
+  expansion_var::name,
+  expansion_order::integer,
+  scales::{set,list}(name):={},
+  scales_order::integer:=expansion_order-leading_order,
+  {leading_order::integer:=0},
+  $)
+
+local
+  j,
+  ind_scales,
+  IndDef,
+  IndExpnd,
+  DepDef:
+
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If `ind_scales` is provided as a set/list of names, these variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series.":
+
+  # Check if scales was passed
+  if scales = {} then
+    # Get a list of dependent variables
+    ind_scales := IndependentVars(eqns):
+  else
+    # Otherwise, just use scales
+    ind_scales := scales:
+  end if:
+
+  unassign('j'):
+  # Define multiple scales
+  IndDef := map(x -> seq(cat(x,__,j)(x) = x*expansion_var^j,
+    j=0..scales_order), ind_scales):
+  # Define replacement of each independent scale with its expansion
+  IndExpnd := map(x -> x = seq(cat(x,__,j)(t),j=0..scales_order),
+    ind_scales):
+
+  # Generate list of dependent variables
+  DependentVars(eqns):
+
+  # Generate perturbation series for dependent variables
+  DepDef := map(x -> x = add(cat(op(0,x),__,j)(op(x))*expansion_var^j,
+    j=leading_order..expansion_order), %):
+
+  # Replace independent scales with their expansions
+  DepDef := map(x -> lhs(x) = eval(rhs(x), IndExpnd), %):
+
+  # Make substitutions (leave independent variables unevaluated)
+  EvalSolutions(eqns, DepDef union IndDef, IndFunc(IndDef)):
+
+  # Convert independent functions to names; this makes solving the systems easier
+  eval['recurse'](%, IndFuncToName(IndDef)):
+
+  # Remove terms above order expansion_order
+  map2(map,TruncateExpr, % ,expansion_order,
+    ':-expansion_var'=expansion_var):
+
+  # Collect terms order-by-order
+  map[5](map2, map, coeff, %, expansion_var, [seq(j,j=leading_order..expansion_order)]):
+
+  return %, IndDef, DepDef:
+
+end proc:
+
+IndFunc := proc(
+  IndDef::Or(set,list)(function=algebraic),
+  $)
+description "Given a set/list of equations (function=algebraic), returns a set/list of the functions.":
+
+  map(lhs, IndDef):
+
+  return %:
+
+end proc:
+
+IndFuncToName := proc(
+  IndDef::Or(set,list)(function=algebraic),
+  $)
+
+description "Given a set/list of equations (function=algebraic), returns a set/list of equations equating the functions to the names of the functions.":
+
+  map(x -> op(IndFunc({x})) = op(IndName({x})), IndDef):
+
+  return %:
+
+end proc:
+
+IndName := proc(
+  IndDef::Or(set,list)(function=algebraic),
+  $)
+
+description "Given a set/list of equations (function=algebraic), returns a set/list of the names of the functions.":
+
+  IndFunc(IndDef):
+
+  map2(op, 0, %):
+
+  return %:
+
+end proc:
+
+IndNameToFunc := proc(
+  IndDef::Or(set,list)(function=algebraic),
+  $)
+
+description "Given a set/list of equations (function=algebraic), returns a set/list of equations equating the names of the functions to the functions.":
+
+  IndFuncToName(IndDef):
+
+  map(x -> rhs(x) = lhs(x), %):
+
+  return %:
+
+
 end proc:
 
 RemoveHom := proc(
