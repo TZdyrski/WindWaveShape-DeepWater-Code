@@ -711,17 +711,17 @@ cos(3*theta(t__0,t__1)), cos(theta(t__0,t__1)), sin(2*theta(t__0,t__1)),
 sin(3*theta(
 t__0,t__1)), sin(theta(t__0,t__1))}:
 
-const := {a, nu}:
+const := {nu}:
 assumptions := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {theta( t__0,t__1)}:
 
-CodeTools:-Test(SolveSystem(convert(pdes,list), trial_functions,
+CodeTools:-Test(SolveSystem(pdes, trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars),
 [y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
 `R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
 `S__1,1`*sin(theta(t__0,t__1)), theta(t__0,t__1) =
-t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="1st-Order Duffing Test"):
+t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem Test"):
 
 # Test ICs for SolveSystem using 3rd order Duffing oscillator
 pdes := [{Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__0)+y__0(t__0,t__1,t__2,t__3)
