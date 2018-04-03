@@ -20,22 +20,19 @@ description "Run unit tests.":
 # Test default StokesWaves procedure
 CodeTools:-Test(StokesWaves(),
 [Eta(t,x) =
-A*cos(theta(t__0,t__1,t__2,x))*epsilon+(`F__3,2`/A*sin(theta(t__0,t__1,t__2,x))+`G__3,2`/A*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*
-theta(t__0,t__1,t__2,x)))*epsilon^2+(`F__3,1`*sin(theta(t__0,t__1,t__2,x))+`F__3,2`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,
-x))+`G__3,2`*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
-Phi(t,x,z) = exp(z)*A*sin(theta(t__0,t__1,t__2,x))*
-epsilon+(exp(z)*`G__3,2`/A*sin(theta(t__0,t__1,t__2,x))-exp(z)*`F__3,2`/A*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(exp(z)*(-1/8*A^3+`G__3,1`)*sin(
-theta(t__0,t__1,t__2,x))-exp(z)*`F__3,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^3,
-theta(t__0,t__1,t__2,x) = x-t__0-1/2*A^2*t__2+_C1],
+2^(1/2)*`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x))*epsilon+(1/2*`F__3,2`*2^(1/2)/`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))+1/2*`G__3,2`*2^(1/2)/`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x))+`G__2,2`*cos(2*theta(t__0,t__1,t__2,x)))*epsilon^2+(-`B__3,1`*sin(theta(t__0,t__1,t__2,x))+`F__3,2`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,x))+`G__3,2`*cos(2*theta(t__0,t__1,t__2,x))+3/4*`G__2,2`^(3/2)*2^(1/2)*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
+Phi(t,x,z) =
+exp(z)*2^(1/2)*`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))*epsilon+(1/2*exp(z)*`G__3,2`*2^(1/2)/`G__2,2`^(1/2)*sin(theta(t__0,t__1,t__2,x))-1/2*exp(z)*`F__3,2`*2^(1/2)/`G__2,2`^(1/2)*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(exp(z)*(-1/4*`G__2,2`^(3/2)*2^(1/2)+`G__3,1`)*sin(theta(t__0,t__1,t__2,x))+exp(z)*`B__3,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^3,
+theta(t__0,t__1,t__2,x) = -`G__2,2`*t__2+_C1-t__0+x],
 label="Default StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
 [Eta(t,x) =
-A*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*
-epsilon^2, Phi(t,x,z) =
-exp(z)*A*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*
-epsilon^2, theta(t__0,t__1,x) = x-t__0+_C1],
+2^(1/2)*`G__2,2`^(1/2)*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+`G__2,2`*cos(2*theta(t__0,t__1,x)))*epsilon^2,
+Phi(t,x,z) =
+exp(z)*2^(1/2)*`G__2,2`^(1/2)*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*epsilon^2,
+theta(t__0,t__1,x) = x-t__0+_C1],
 label="2nd-Order StokesWaves Procedure Test"):
 
 end proc:
@@ -174,10 +171,10 @@ end do:
 
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num):
-ICs := {cat(eta__,leading_order)(tsZero,x) = A*sin(x)}:
+ICs := {}:
 
 # Specify constants (including leading amplitude)
-const := {p, psi__p, A}:
+const := {p, psi__p, A, ts, x}:
 exclude_vars := {theta(ts,x)}:
 
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
