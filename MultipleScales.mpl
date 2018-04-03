@@ -179,17 +179,40 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
   # Evaluate derivatives
   value(%):
 
-  # Evaluate derivatives of `only_derivs` functions (derivative of
-  # function with single arg)
+  # Evaluate derivatives of `only_derivs` functions (single derivative
+  # of function with single arg)
   evalindets(convert(%,D),
-    typefunc(typefunc({map(identical,map2(op,0,only_derivs))},identical(D))), eval,
-    exclude_fcns):
+    typefunc(
+      typefunc(
+        {map(identical,map2(op,0,only_derivs))},
+        identical(D)
+      )
+    ), eval, exclude_fcns):
 
-  # Evaluate derivatives of `only_derivs` functions (derivative of
+  # Evaluate derivatives of `only_derivs` functions (mulitple #
+  # derivatives of # function with single arg)
+  evalindets(convert(%,D),
+    typefunc(
+      typefunc(
+        {map(identical,map2(op,0,only_derivs))},
+        And(
+          typefunc(
+            identical(`@@`)
+          ),
+          anyfunc(identical(D), posint)
+        )
+      )
+    ), eval, exclude_fcns):
+
+  # Evaluate derivatives of `only_derivs` functions (derivatives of
   # function with multiple args)
   evalindets(convert(%,D),
-    typefunc(typefunc({map(identical,map2(op,0,only_derivs))},specindex(posint,D))),
-    eval, exclude_fcns):
+    typefunc(
+      typefunc(
+        {map(identical,map2(op,0,only_derivs))},
+        specindex(posint,D)
+      )
+    ), eval, exclude_fcns):
 
   return %:
 
@@ -734,6 +757,8 @@ CodeTools:-Test(EvalSolutions({f(g(x))+diff(g(x),x)},{g(x) = A*x^3},
   {g(x)}), {f(g(x)) + 3*A*x^2}, label="EvalSolutions Test 2"):
 CodeTools:-Test(EvalSolutions({Eval(cos(f(x))*D(f)(x),f(x)=0)}, {}),
   {D(f)(x)}, label="EvalSolutions Test 3"):
+CodeTools:-Test(EvalSolutions({D[1,1](f)(t) + f(t)},{f(t) = t^2},
+  {f(t)}), {2 + f(t)}, label="EvalSolutions Test 4"):
 
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
