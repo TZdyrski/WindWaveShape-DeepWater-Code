@@ -21,7 +21,7 @@ CodeTools:-Test(Duffing(1),
 [Y(t) =
 a*cos(theta(t__0,t__1))+(-1/32*nu*a^3*cos(theta(t__0,t__1))+1/32*nu*a^3*cos(3*theta(t__0,t__1)))*epsilon,
 theta(t__0,t__1) = t__0+3/8*nu*a^2*
-t__1+_C1],
+t__1],
 label="1st-Order Duffing Procedure Test"):
 
 # Test 2nd-order Duffing procedure
@@ -30,7 +30,7 @@ CodeTools:-Test(Duffing(2),
 a*cos(theta(t__0,t__1,t__2))+(-1/32*nu*a^3*cos(theta(t__0,t__1,t__2))+1/32*nu*a^3*cos(3*theta(t__0,t__1,t__2)))*epsilon+(23/1024*nu^2*a^5*cos
 (theta(t__0,t__1,t__2))-3/128*nu^2*a^5*cos(3*theta(t__0,t__1,t__2))+1/1024*nu^2*a^5*cos(5*theta(t__0,t__1,t__2)))*epsilon^2,
 theta(t__0,t__1,t__2) =
-t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2+_C1],
+t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2],
 label="2nd-Order Duffing Procedure Test"):
 
 end proc:
@@ -129,15 +129,15 @@ tsZero := seq(0,j=0..t_num):
 ICs := {}:
 for j from leading_order to e_order do
   # Initial position
-  ICs := ICs union {Eval(cat(y__,j)(ts),theta(ts)=0) = 0}:
+  ICs := ICs union {cat(y__,j)(tsZero) = 0}:
   # Initial velocities (with respect to each timescale)
   for l from 0 to t_num do
-    ICs := ICs union {Eval(D[l+1](cat(y__,j))(ts),theta(ts)=0)=0}:
+    ICs := ICs union {D[l+1](cat(y__,j))(tsZero)=0}:
   end do:
 end do:
 # Change leading order IC
-ICs := ICs minus {Eval(cat(y__,leading_order)(ts),theta(ts)=0)=0} union
-  {Eval(cat(y__,leading_order)(ts),theta(ts)=0) = a}:
+ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
+  {cat(y__,leading_order)(tsZero) = a}:
 
 const := {nu,a, ts}:
 exclude_vars := {theta(ts)}:
@@ -145,6 +145,10 @@ exclude_vars := {theta(ts)}:
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars, 'ICs'=ICs):
+
+# Simplifiy solutions
+sols := map(simplify, sols) assuming a>0, nu>0:
+sols := map(combine, sols, 'trig'):
 
 # Recreate dependent variables
 map((x,arg) -> x = eval(x,arg), {Y(t)}, Dep_Expansion);

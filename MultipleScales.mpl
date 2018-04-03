@@ -19,8 +19,9 @@ local
   IndependentVars,
   MapRhs,
   PruneSols,
-  SolveOrder,
   SolveEquations,
+  SolveICs,
+  SolveOrder,
   SolvingVars,
   ToAnalytic,
   TrigCoeff,
@@ -303,10 +304,9 @@ SolveOrder := proc(
   solving_order::integer,
   const::Or(set,list):={},
   {exclude_vars::Or(set,list):={},
-   assumptions::Or(set,list):={},
-   ICs::Or(set,list):={}},
+   assumptions::Or(set,list):={}},
   $)
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system.":
 
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude_vars):
@@ -315,7 +315,7 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars):
 
   # Create pde system by adding assumptions and initial conditions
-  [op(%), op(EvalSolutions([op(assumptions), op(ICs)], trial_functions,
+  [op(%), op(EvalSolutions(assumptions, trial_functions,
     exclude_vars))]:
 
   # Solve system
@@ -339,10 +339,34 @@ description "Solve a set of equation/inequations by determining the depenendent 
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const):
 
-  {PDEtools:-Solve(eqn_sys, %)}:
+  # Bug with Maple2017: PDEtools:-Solve misses solutions that solve
+  # would find (important for solving initial conditions); workaround:
+  # put set/list of solving vars inside another set (ie, a set of a set)
+  {PDEtools:-Solve(eqn_sys, {%})}:
 
   # Make sure it's fully evaluated
   op(value(%)):
+
+  return %:
+
+end proc:
+
+SolveICs := proc(
+  ICs::Or(set,list)(equation),
+  sols::Or(set,list)(assignable=algebraic),
+  const::Or(set,list):={},
+  $)
+
+  # Apply initial conditions (don't use exclude_vars)
+  EvalSolutions(ICs, sols):
+
+  # Solve initial conditions
+  SolveEquations(%, const):
+
+  # Make sure solution set is not empty
+  if(%  = {}) then
+    error cat(`No solution found to initial conditions`):
+  end if:
 
   return %:
 
@@ -629,8 +653,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   for n from 1 to numelems(pdes) do
     # Solve this order
     SolveOrder(pdes[n], sols, orth_basis, n, const,
-      ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions,
-      ':-ICs'=ICs):
+      ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%):
@@ -639,6 +662,18 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     # solutions using new ones
     sols := AppendSols(sols, %, exclude_vars):
   end do:
+
+  if ICs <> {} then
+    # Apply initial conditions
+    SolveICs(ICs, sols, const):
+
+    # Ensure we have only one, simplified solution set
+    PruneSols(%):
+
+    # Add solutions to set and evaluate (right-hand side of) previous
+    # solutions using new ones
+    sols := AppendSols(sols, %, exclude_vars):
+  end if:
 
   # Since `exclude_vars` are unevaluated in `sols`, they won't be
   # evaluated in the returned result; therefore, we should additionally
@@ -727,97 +762,6 @@ CodeTools:-Test(SolveSystem(pdes, trial_functions,
 `R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
 `S__1,1`*sin(theta(t__0,t__1)), theta(t__0,t__1) =
 t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem Test"):
-
-# Test ICs for SolveSystem using 3rd order Duffing oscillator
-pdes := [{Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__0)+y__0(t__0,t__1,t__2,t__3)
-= 0},
-{y__0(t__0,t__1,t__2,t__3)^3*nu+Diff(Diff(y__1(t__0,t__1,t__2,t__3)
-,t__0),t__0)+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__1)+y__1(t__0,t__1,t__2,t__3)
-= 0}, {3*nu*y__0(t__0,t__1,t__2,t__3)^2*y__1(t__0,t__1,t__2,
-t__3)+Diff(Diff(y__2(t__0,t__1,t__2,t__3),t__0),t__0)+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__2)+Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__1),
-t__1)+2*Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__0),t__1)+y__2(t__0,t__1,t__2,t__3)
-= 0}, {3*nu*y__0(t__0,t__1,t__2,t__3)^2*y__2(t__0,t__1,t__2,t__3)+3
-*y__0(t__0,t__1,t__2,t__3)*y__1(t__0,t__1,t__2,t__3)^2*nu+2*Diff(Diff(y__2(t__0,t__1,t__2,t__3),t__0),t__1)+Diff(Diff(y__3(t__0,t__1,t__2,t__3),t__0)
-,t__0)+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__0),t__3)+2*Diff(Diff(y__0(t__0,t__1,t__2,t__3),t__1),t__2)+2*Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__0
-),t__2)+Diff(Diff(y__1(t__0,t__1,t__2,t__3),t__1),t__1)+y__3(t__0,t__1,t__2,t__3)
-= 0}]:
-trial_functions := {y__0(t__0,t__1,t__2,t__3) = `R__0,1`*cos(theta(t__0,t__1,
-t__2,t__3))+`S__0,1`*sin(theta(t__0,t__1,t__2,t__3)),
-y__1(t__0,t__1,t__2,t__3) =
-`R__1,1`*cos(theta(t__0,t__1,t__2,t__3))+`R__1,2`*cos(2*theta(t__0,
-t__1,t__2,t__3))+`R__1,3`*cos(3*theta(t__0,t__1,t__2,t__3))+`S__1,1`*sin(theta(t__0,t__1,t__2,t__3))+`S__1,2`*sin(2*theta(t__0,t__1,t__2,t__3))+
-`S__1,3`*sin(3*theta(t__0,t__1,t__2,t__3)), y__2(t__0,t__1,t__2,t__3) =
-`R__2,1`*cos(theta(t__0,t__1,t__2,t__3))+`R__2,2`*cos(2*theta(t__0,t__1,t__2,
-t__3))+`R__2,3`*cos(3*theta(t__0,t__1,t__2,t__3))+`R__2,4`*cos(4*theta(t__0,t__1,t__2,t__3))+`R__2,5`*cos(5*theta(t__0,t__1,t__2,t__3))+`S__2,1`*sin(
-theta(t__0,t__1,t__2,t__3))+`S__2,2`*sin(2*theta(t__0,t__1,t__2,t__3))+`S__2,3`*sin(3*theta(t__0,t__1,t__2,t__3))+`S__2,4`*sin(4*theta(t__0,t__1,t__2
-,t__3))+`S__2,5`*sin(5*theta(t__0,t__1,t__2,t__3)),
-y__3(t__0,t__1,t__2,t__3) =
-`R__3,1`*cos(theta(t__0,t__1,t__2,t__3))+`R__3,2`*cos(2*theta(t__0,
-t__1,t__2,t__3))+`R__3,3`*cos(3*theta(t__0,t__1,t__2,t__3))+`R__3,4`*cos(4*theta(t__0,t__1,t__2,t__3))+`R__3,5`*cos(5*theta(t__0,t__1,t__2,t__3))+
-`R__3,6`*cos(6*theta(t__0,t__1,t__2,t__3))+`R__3,7`*cos(7*theta(t__0,t__1,t__2,t__3))+`S__3,1`*sin(theta(t__0,t__1,t__2,t__3))+`S__3,2`*sin(2*theta(
-t__0,t__1,t__2,t__3))+`S__3,3`*sin(3*theta(t__0,t__1,t__2,t__3))+`S__3,4`*sin(4*theta(t__0,t__1,t__2,t__3))+`S__3,5`*sin(5*theta(t__0,t__1,t__2,t__3)
-)+`S__3,6`*sin(6*theta(t__0,t__1,t__2,t__3))+`S__3,7`*sin(7*theta(t__0,t__1,t__2,t__3))}:
-
-orth_basis := {cos(2*theta(t__0,t__1,t__2,t__3)), cos(3*theta(t__0,t__1,
-t__2,t__3)), cos(4*theta(t__0,t__1,t__2,t__3)),
-cos(5*theta(t__0,t__1,t__2,t__3)), cos(6*theta(t__0,t__1,t__2,t__3)),
-cos(7*theta(t__0,t__1,t__2,t__3
-)), cos(theta(t__0,t__1,t__2,t__3)), sin(2*theta(t__0,t__1,t__2,t__3)),
-sin(3*theta(t__0,t__1,t__2,t__3)), sin(4*theta(t__0,t__1,t__2,t__3)),
-sin(5*
-theta(t__0,t__1,t__2,t__3)), sin(6*theta(t__0,t__1,t__2,t__3)),
-sin(7*theta(t__0,t__1,t__2,t__3)), sin(theta(t__0,t__1,t__2,t__3))}:
-
-const :={a, nu}:
-
-assumptions := {diff(theta(t__0,t__1,t__2,t__3),t__0) = 1}:
-exclude_vars := {theta(t__0,t__1,t__2,t__3)}:
-ICs := {Eval(y__0(t__0,t__1,t__2,t__3),theta( t__0,t__1,t__2,t__3) = 0) = a,
-Eval(y__1(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) = 0,
-Eval(y__2(t__0,t__1,t__2,t__3),theta(t__0,t__1,
-t__2,t__3) = 0) = 0,
-Eval(y__3(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) = 0,
-Eval(D[1](y__0)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[1](y__1)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[1](y__2)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[1](y__3)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[2](y__0)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[2](y__1)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[2](y__2)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[2](y__3)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[3](y__0)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[3](y__1)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[3](y__2)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[3](y__3)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[4](y__0)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[4](y__1)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0, Eval(D[4](y__2)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,
-t__3) = 0) = 0,
-Eval(D[4](y__3)(t__0,t__1,t__2,t__3),theta(t__0,t__1,t__2,t__3) = 0) =
-0}:
-
-CodeTools:-Test(SolveSystem(convert(pdes,list), trial_functions,
-  orth_basis, const, 'assumptions'=assumptions,
-  'exclude_vars'=exclude_vars, 'ICs'=ICs),
-[y__0(t__0,t__1,t__2,t__3) = a*cos(theta(t__0,t__1,t__2,t__3)),
-y__1(t__0,t__1,t__2,t__3) =
--1/32*a^3*nu*cos(theta(t__0,t__1,t__2,t__3))+1/32*a^3*nu*
-cos(3*theta(t__0,t__1,t__2,t__3)), y__2(t__0,t__1,t__2,t__3) =
-23/1024*a^5*nu^2*cos(theta(t__0,t__1,t__2,t__3))-3/128*a^5*nu^2*cos(3*theta(t__0,t__1,
-t__2,t__3))+1/1024*nu^2*a^5*cos(5*theta(t__0,t__1,t__2,t__3)),
-y__3(t__0,t__1,t__2,t__3) =
--547/32768*a^7*nu^3*cos(theta(t__0,t__1,t__2,t__3))+297/
-16384*a^7*nu^3*cos(3*theta(t__0,t__1,t__2,t__3))-3/2048*nu^3*a^7*cos(5*theta(t__0,t__1,t__2,t__3))+1/32768*nu^3*a^7*cos(7*theta(t__0,t__1,t__2,t__3))
-, theta(t__0,t__1,t__2,t__3) =
-t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2+81/2048*a^6*nu^3*t__3+_C1],
-label="3rd-Order Duffing w/ ICs Test"):
 
 # Test VerifySolutions using 3rd order Duffing equation
 PDE := {diff(diff(Y(t),t),t)+Y(t)+epsilon*nu*Y(t)^3 = 0}:

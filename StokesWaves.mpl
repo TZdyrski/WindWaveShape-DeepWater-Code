@@ -53,6 +53,7 @@ local
   ts,
   ts__t_to_ts,
   ts_to_ts__t,
+  tsZero,
   INCOMP,
   BOT_BC,
   KIN_BC,
@@ -171,8 +172,9 @@ for j from leading_order to e_order do
      seq(sin(l*theta(ts,x)),l=1..multiplier)}:
 end do:
 
-# Change leading order IC
-ICs := {Eval(cat(eta__,leading_order)(ts,x),theta(ts,x)=0) = A}:
+# Generate initial conditions
+tsZero := seq(0,j=0..t_num):
+ICs := {cat(eta__,leading_order)(tsZero,x) = A*sin(x)}:
 
 # Specify constants (including leading amplitude)
 const := {p, psi__p, A}:

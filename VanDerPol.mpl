@@ -135,15 +135,15 @@ tsZero := seq(0,j=0..t_num):
 ICs := {}:
 for j from leading_order to e_order do
   # Initial position
-  ICs := ICs union {Eval(cat(y__,j)(ts),theta(ts)=0) = 0}:
+  ICs := ICs union {cat(y__,j)(tsZero) = 0}:
   # Initial velocities (with respect to each timescale)
   for l from 0 to t_num do
-    ICs := ICs union {Eval(D[l+1](cat(y__,j))(ts),theta(ts)=0)=0}:
+    ICs := ICs union {D[l+1](cat(y__,j))(tsZero)=0}:
   end do:
 end do:
 # Change leading order IC
-ICs := ICs minus {Eval(cat(y__,leading_order)(ts),theta(ts)=0)=0} union
-  {Eval(cat(y__,leading_order)(ts),theta(ts)=0) = a}:
+ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
+  {cat(y__,leading_order)(tsZero) = a}:
 ICs := {}:
 
 const := {nu,a, ts}:
