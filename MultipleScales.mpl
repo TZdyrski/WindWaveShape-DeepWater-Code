@@ -539,8 +539,8 @@ description "Use `partial_solutions` to evaluate `full_solution`, possibly exclu
 
   unassign('j'):
 
-  # Apply `partial_solutions` to the right-hand-side of `full_solution`
-  MapRhs(EvalSolutions, full_solution, partial_solutions, exclude_vars):
+  # Apply `partial_solutions` to `full_solution`
+  EvalSolutions(full_solution, partial_solutions, exclude_vars):
  
   # Calculate excluded solutions
   select((expr,arg) -> member(lhs(expr),arg), partial_solutions,
