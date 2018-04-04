@@ -38,6 +38,7 @@ export
   IndFunc,
   IndFuncToName,
   IndName,
+  IndGen,
   IndNameToFunc,
   RemoveHom,
   SolveSystem,
@@ -637,8 +638,9 @@ description "Given a set/list of differential equations `eqns`, generation a lis
 
   unassign('j'):
   # Define multiple scales
-  IndDef := map(x -> seq(cat(x,__,j)(x) = x*expansion_var^j,
-    j=0..scales_order), ind_scales):
+  IndDef := IndGen(ind_scales, scales_order,
+    ':-expansion_var'=expansion_var):
+
   # Define replacement of each independent scale with its expansion
   IndExpnd := map(x -> x = seq(cat(x,__,j)(t),j=0..scales_order),
     ind_scales):
@@ -706,6 +708,35 @@ description "Given a set/list of equations (function=algebraic), returns a set/l
   return %:
 
 end proc:
+
+IndGen := proc(
+  scales::{set,list}(name),
+  scales_order::integer,
+  {expansion_var::name:=epsilon},
+  $)
+local
+  ind_scales:
+
+description "Given a set/list of names `scales` and an integer `scales_order`, return a set/list of definitions for perturbation scales up to `scales_order` in `expansion_var`. For example, if scales={t} and scales_order=2, then return will be {t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t}.":
+
+  # Check if scales was passed
+  if scales = {} then
+    # Get a list of dependent variables
+    ind_scales := IndependentVars(eqns):
+  else
+    # Otherwise, just use scales
+    ind_scales := scales:
+  end if:
+
+  unassign('j'):
+  # Define multiple scales
+  map(x -> seq(cat(x,__,j)(x) = x*expansion_var^j,
+    j=0..scales_order), ind_scales):
+
+  return %:
+
+end proc:
+
 
 IndNameToFunc := proc(
   IndDef::Or(set,list)(function=algebraic),
