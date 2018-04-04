@@ -99,10 +99,9 @@ DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
-# Generate order-by-order expansion of equations
-pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, e_order, {t},
-  ':-leading_order'=leading_order):
-ts := op(MultipleScales:-IndName(IndDefs)):
+# Generate time scales
+ts := op(MultipleScales:-IndName(
+  MultipleScales:-IndGen({t}, e_order-leading_order))):
 
 # Create assumptions (c__0 will have solutions {-1,1})
 unassign('i'):
@@ -155,14 +154,12 @@ exclude_vars := {theta(ts,x)}:
 
 extra_assumptions := {A::positive}:
 
-sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-  orth_basis, 'const'=const, ':-exclude_vars'=exclude_vars,
-  ':-assumptions'=assumptions, ':-ICs'=ICs):
-
-# Combine solutions and verify equations
-MultipleScales:-VerifyAndCombine(PDEs, sols, e_order,
-  ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
-  ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
+# Solve equations
+MultipleScales:-CompleteSystem(PDEs, e_order,
+  trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
+  ':-const'=const, 'assumptions'=assumptions,
+  'exclude_vars'=exclude_vars, 'ICs'=ICs,
+ ':-extra_assumptions'=extra_assumptions):
 
 return %:
 

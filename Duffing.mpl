@@ -69,10 +69,9 @@ interface(ansi=true, errorbreak=2):
 # Define our system of equations
 PDEs := {diff(y(t),t,t) + y(t) + epsilon*nu*y(t)^3 = 0}:
 
-# Generate order-by-order expansion of equations
-pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, e_order, {t},
-  ':-leading_order'=leading_order):
-ts := op(MultipleScales:-IndName(IndDefs)):
+# Generate time scales
+ts := op(MultipleScales:-IndName(
+  MultipleScales:-IndGen({t}, e_order-leading_order))):
 
 # Create assumptions
 assumptions := {`R__0,1` <> 0, `S__0,1` = 0, D[1](theta)(ts) = 1}:
@@ -119,14 +118,12 @@ exclude_vars := {theta(ts)}:
 
 extra_assumptions := {a::positive, nu::positive}:
 
-sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-  orth_basis, 'const'=const, 'assumptions'=assumptions,
-  'exclude_vars'=exclude_vars, 'ICs'=ICs):
-
-# Combine solutions and verify equations
-MultipleScales:-VerifyAndCombine(PDEs, sols, e_order,
-  ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
-  ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
+# Solve equations
+MultipleScales:-CompleteSystem(PDEs, e_order,
+  trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
+  ':-const'=const, 'assumptions'=assumptions,
+  'exclude_vars'=exclude_vars, 'ICs'=ICs,
+ ':-extra_assumptions'=extra_assumptions):
 
 return %:
 
