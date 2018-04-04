@@ -43,7 +43,7 @@ VanDerPol := proc(
 local
   PDEs,
   ts,
-  assumptions,
+  constraints,
   trial_functions,
   multiplier,
   j,
@@ -53,7 +53,7 @@ local
   l,
   const,
   exclude_vars,
-  extra_assumptions:
+  assumptions:
 
 
 
@@ -69,8 +69,8 @@ PDEs := {diff(y(t),t,t) -epsilon*nu*(1-y(t)^2)*diff(y(t),t)+ y(t) = 0}:
 ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen({t}, e_order-leading_order))):
 
-# Create assumptions
-assumptions := {`R__0,1` <> 0, `S__0,1` = 0, D[1](theta)(ts) = 1}:
+# Create constraints
+constraints := {`R__0,1` <> 0, `S__0,1` = 0, D[1](theta)(ts) = 1}:
 
 # Define trial functions
 unassign('l','multiplier'):
@@ -113,14 +113,14 @@ ICs := {}:
 const := {nu,a, ts}:
 exclude_vars := {theta(ts)}:
 
-extra_assumptions := {a::positive, nu::positive}:
+assumptions := {a::positive, nu::positive}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
-  ':-const'=const, 'assumptions'=assumptions,
+  ':-const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars, 'ICs'=ICs,
- ':-extra_assumptions'=extra_assumptions):
+ ':-assumptions'=assumptions):
 
 return %:
 

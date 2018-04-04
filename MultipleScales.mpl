@@ -335,9 +335,9 @@ SolveOrder := proc(
   solving_order::integer,
   const::Or(set,list)(name):={},
   {exclude_vars::Or(set,list)({name,function}):={},
-   assumptions::Or(set,list)(Or(`=`,`<>`)):={}},
+   constraints::Or(set,list)(Or(`=`,`<>`)):={}},
   $)
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.":
 
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude_vars):
@@ -345,8 +345,8 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   # Extract coefficients of orth_basis
   ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars):
 
-  # Create pde system by adding assumptions and initial conditions
-  [op(%), op(EvalSolutions(assumptions, trial_functions,
+  # Create pde system by adding constraints and initial conditions
+  [op(%), op(EvalSolutions(constraints, trial_functions,
     exclude_vars))]:
 
   # Solve system
@@ -620,10 +620,10 @@ CompleteSystem := proc(
    expansion_var::name:=epsilon,
    leading_order::integer:=0,
    const::Or(set,list)(name):={},
-   assumptions::Or(set,list)(Or(`=`,`<>`)):={},
+   constraints::Or(set,list)(Or(`=`,`<>`)):={},
    ICs::Or(set,list)(equation):={},
    exclude_vars::Or(set,list)({function,name}):={},
-   extra_assumptions::Or(set,list)(name::property):={}},
+   assumptions::Or(set,list)(name::property):={}},
   $)
 local
   pdes,
@@ -638,13 +638,13 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
     expansion_order, scales, ':-leading_order'=leading_order):
 
   sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-    orth_basis, ':-const'=const, ':-assumptions'=assumptions,
+    orth_basis, ':-const'=const, ':-constraints'=constraints,
     ':-exclude_vars'=exclude_vars, ':-ICs'=ICs):
 
   # Combine solutions and verify equations
   MultipleScales:-VerifyAndCombine(eqns, sols, expansion_order,
     ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
-    ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
+    ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions):
 
   return %:
 
@@ -852,13 +852,13 @@ SolveSystem := proc(
   orth_basis::Or(set,list)(function),
   {const::Or(set,list)(name):={},
    exclude_vars::Or(set,list)({function,name}):={},
-   assumptions::Or(set,list)(Or(`=`,`<>`)):={},
+   constraints::Or(set,list)(Or(`=`,`<>`)):={},
    ICs::Or(set,list)(equation):={}},
   $)
 local
   sols,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
 
   # Begin populating solutions list with trial_functions
   sols := convert(trial_functions,list):
@@ -868,7 +868,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   for n from 1 to numelems(pdes) do
     # Solve this order
     SolveOrder(pdes[n], sols, orth_basis, n, const,
-      ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions):
+      ':-exclude_vars'=exclude_vars, ':-constraints'=constraints):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%):
@@ -926,7 +926,7 @@ local
   trial_functions,
   orth_basis,
   const,
-  assumptions,
+  constraints,
   exclude_vars,
   ICs,
   PDE,
@@ -969,11 +969,11 @@ sin(3*theta(
 t__0,t__1)), sin(theta(t__0,t__1))}:
 
 const := {nu}:
-assumptions := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
+constraints := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {theta( t__0,t__1)}:
 
 CodeTools:-Test(SolveSystem(pdes, trial_functions,
-  orth_basis, 'const'=const, 'assumptions'=assumptions,
+  orth_basis, 'const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars),
 [y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
 `R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
@@ -1018,11 +1018,11 @@ consts := {h, psi__p, p}:
 
 exclude_vars := {theta(t__0,x)}:
 
-assumptions := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
+constraints := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
   diff(theta( t__0,x),x) = 1, `F__1,1`() <> 0, theta(t__0,x) <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  'const'=consts, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
+  'const'=consts, 'exclude_vars'=exclude_vars, 'constraints'=constraints),
   [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
     theta(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
@@ -1062,12 +1062,12 @@ const := {h, psi__p, p}:
 
 exclude_vars := {theta(t__0,t__1,x)}:
 
-assumptions := {`G__1,1`(t__1) = 0, diff(theta(t__0, t__1,x),t__0) = -1,
+constraints := {`G__1,1`(t__1) = 0, diff(theta(t__0, t__1,x),t__0) = -1,
 diff(theta(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, theta(t__0,t__1,x)
 <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  'const'=const, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
+  'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints),
   [eta__1(t__0,t__1,x) = -_C1*sin(theta(t__0,t__1,x)),
     eta__2(t__0,t__1,x) =
     -`B__2,1`(t__1)*sin(theta(t__0,t__1,x)) +

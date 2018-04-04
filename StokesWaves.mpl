@@ -52,7 +52,7 @@ local
   DYN_BC,
   PDEs,
   ts,
-  assumptions,
+  constraints,
   trial_functions,
   multiplier,
   j,
@@ -61,7 +61,7 @@ local
   ICs,
   const,
   exclude_vars,
-  extra_assumptions:
+  assumptions:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -95,9 +95,9 @@ PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen({t}, e_order-leading_order))):
 
-# Create assumptions (c__0 will have solutions {-1,1})
+# Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
-assumptions := {`F__1,1` = 0, `G__1,1` <> 0,
+constraints := {`F__1,1` = 0, `G__1,1` <> 0,
   theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
 
 # Define trial functions
@@ -144,14 +144,14 @@ ICs := {}:
 const := {p, psi__p, A, ts, x}:
 exclude_vars := {theta(ts,x)}:
 
-extra_assumptions := {A::positive}:
+assumptions := {A::positive}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
-  ':-const'=const, 'assumptions'=assumptions,
+  ':-const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars, 'ICs'=ICs,
- ':-extra_assumptions'=extra_assumptions):
+ ':-assumptions'=assumptions):
 
 return %:
 
