@@ -70,7 +70,7 @@ interface(ansi=true, errorbreak=2):
 PDEs := {diff(y(t),t,t) + y(t) + epsilon*nu*y(t)^3 = 0}:
 
 # Generate order-by-order expansion of equations
-pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, epsilon, e_order, {t},
+pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, e_order, {t},
   ':-leading_order'=leading_order):
 ts := op(MultipleScales:-IndName(IndDefs)):
 
@@ -120,7 +120,7 @@ exclude_vars := {theta(ts)}:
 extra_assumptions := {a::positive, nu::positive}:
 
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-  orth_basis, const, 'assumptions'=assumptions,
+  orth_basis, 'const'=const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars, 'ICs'=ICs):
 
 # Combine solutions and verify equations

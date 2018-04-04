@@ -100,7 +100,7 @@ DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
 # Generate order-by-order expansion of equations
-pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, epsilon, e_order, {t},
+pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(PDEs, e_order, {t},
   ':-leading_order'=leading_order):
 ts := op(MultipleScales:-IndName(IndDefs)):
 
@@ -156,7 +156,7 @@ exclude_vars := {theta(ts,x)}:
 extra_assumptions := {a::positive, nu::positive}:
 
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-  orth_basis, const, ':-exclude_vars'=exclude_vars,
+  orth_basis, 'const'=const, ':-exclude_vars'=exclude_vars,
   ':-assumptions'=assumptions, ':-ICs'=ICs):
 
 # Combine solutions and verify equations

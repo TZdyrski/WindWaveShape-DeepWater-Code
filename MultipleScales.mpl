@@ -331,9 +331,9 @@ SolveOrder := proc(
   trial_functions::Or(set,list)({name,function}=algebraic),
   orth_basis::Or(set,list)(function),
   solving_order::integer,
-  const::Or(set,list):={},
-  {exclude_vars::Or(set,list):={},
-   assumptions::Or(set,list):={}},
+  const::Or(set,list)(name):={},
+  {exclude_vars::Or(set,list)({name,function}):={},
+   assumptions::Or(set,list)(Or(`=`,`<>`)):={}},
   $)
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `assumptions` are any additional assumptions that should be imposed on the system.":
 
@@ -610,11 +610,11 @@ end proc:
 
 GenEqns := proc(
   eqns::{set,list}(equation),
-  expansion_var::name,
   expansion_order::integer,
   scales::{set,list}(name):={},
-  scales_order::integer:=expansion_order-leading_order,
-  {leading_order::integer:=0},
+  {scales_order::integer:=expansion_order-leading_order,
+   expansion_var::name:=epsilon,
+   leading_order::integer:=0},
   $)
 
 local
@@ -778,10 +778,10 @@ SolveSystem := proc(
   pdes::list({set,list}(Or(`=`, `<>`))),
   trial_functions::Or(set,list)(function=algebraic),
   orth_basis::Or(set,list)(function),
-  const::Or(set,list):={},
-  {exclude_vars::Or(set,list):={},
-   assumptions::Or(set,list):={},
-   ICs::Or(set,list):={}},
+  {const::Or(set,list)(name):={},
+   exclude_vars::Or(set,list)({function,name}):={},
+   assumptions::Or(set,list)(Or(`=`,`<>`)):={},
+   ICs::Or(set,list)(equation):={}},
   $)
 local
   sols,
@@ -901,7 +901,7 @@ assumptions := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {theta( t__0,t__1)}:
 
 CodeTools:-Test(SolveSystem(pdes, trial_functions,
-  orth_basis, const, 'assumptions'=assumptions,
+  orth_basis, 'const'=const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars),
 [y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
 `R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
@@ -950,7 +950,7 @@ assumptions := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
   diff(theta( t__0,x),x) = 1, `F__1,1`() <> 0, theta(t__0,x) <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  consts, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
+  'const'=consts, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
   [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
     theta(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
@@ -995,7 +995,7 @@ diff(theta(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, theta(t__0,t__1,x)
 <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  const, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
+  'const'=const, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
   [eta__1(t__0,t__1,x) = -_C1*sin(theta(t__0,t__1,x)),
     eta__2(t__0,t__1,x) =
     -`B__2,1`(t__1)*sin(theta(t__0,t__1,x)) +
@@ -1003,7 +1003,7 @@ CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
     phi__1(t__0,t__1,x,z) = exp(z)*_C1*cos(theta(t__0,t__1,x)),
     phi__2(t__0,t__1,x,z) =
     exp(z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(theta(t__0,t__1,x)),
-    theta(t__0,t__1,x) = x-t__0+_C2], label="2nd-Order Unforced Stokes Wave Test"):
+    theta(t__0,t__1,x) = x-t__0+_C2], label="SolveSystem 2nd-Order StokesWaves Test"):
 
 end proc:
 
@@ -1012,9 +1012,9 @@ VerifyAndCombine := proc(
   solutions::Or(set,list)(function=algebraic),
   e_order::integer,
   {IndDefs::Or(set,list)(function=algebraic):={},
-  DepDefs::Or(set,list)(function=algebraic):={},
-  exclude_vars::Or(set,list)({function,name}):={},
-  assumptions::Or(set,list)(name::property):={}},
+   DepDefs::Or(set,list)(function=algebraic):={},
+   exclude_vars::Or(set,list)({function,name}):={},
+   assumptions::Or(set,list)(name::property):={}},
   $)
 local
   sols,
