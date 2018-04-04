@@ -46,30 +46,22 @@ StokesWaves := proc(
   $)
 local
   eta__0,
-  ts,
-  tsZero,
-  IndDefs,
-  DepDefs,
   INCOMP,
   BOT_BC,
   KIN_BC,
   DYN_BC,
   PDEs,
-  Dep_Expansion,
-  Indep_Expansion,
-  pdes,
+  ts,
   assumptions,
-  extra_assumptions,
   trial_functions,
   multiplier,
   j,
   orth_basis,
+  tsZero,
   ICs,
   const,
   exclude_vars,
-  sols,
-  gen_sol,
-  exclude_sol:
+  extra_assumptions:
 
 # Load packages
 read("MultipleScales.mpl"):

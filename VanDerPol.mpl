@@ -41,13 +41,9 @@ VanDerPol := proc(
   t_num::integer:=e_order-leading_order, # number of time scales to implement
   $)
 local
-  ts,
   PDEs,
-  DepDefs,
-  IndDefs,
-  pdes,
+  ts,
   assumptions,
-  extra_assumptions,
   trial_functions,
   multiplier,
   j,
@@ -57,9 +53,8 @@ local
   l,
   const,
   exclude_vars,
-  sols,
-  gen_sol,
-  exclude_sol:
+  extra_assumptions:
+
 
 
 # Load packages
