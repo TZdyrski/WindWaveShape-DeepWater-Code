@@ -27,13 +27,8 @@ label="Default VanDerPol Procedure Test"):
 # Test 3rd-order VanDerPol procedure
 CodeTools:-Test(VanDerPol(3),
 [y(t) =
--2*cos(theta(t__0,t__1,t__2,t__3))+(1/12*(-3*nu^2+32*`R__2,3`)/nu*sin(theta(t__0,t__1,t__2,t__3))+1/4*nu*sin(3*theta(t__0,t__1,t__2,t__3)))*
-epsilon+(1/9*`R__2,3`*(-3*nu^2+16*`R__2,3`)/nu^2*cos(theta(t__0,t__1,t__2,t__3))+`R__2,3`*cos(3*theta(t__0,t__1,t__2,t__3))+5/96*nu^2*cos(5*theta(
-t__0,t__1,t__2,t__3))+`S__2,1`*sin(theta(t__0,t__1,t__2,t__3)))*epsilon^2+(`R__3,1`*cos(theta(t__0,t__1,t__2,t__3))+3/8*`S__2,1`*nu*cos(3*theta(t__0,
-t__1,t__2,t__3))+`S__3,1`*sin(theta(t__0,t__1,t__2,t__3))-1/256*(3*nu^4+512*`R__2,3`^2)/nu*sin(3*theta(t__0,t__1,t__2,t__3))-5/1152*nu*(nu^2+80*
-`R__2,3`)*sin(5*theta(t__0,t__1,t__2,t__3))-7/576*nu^3*sin(7*theta(t__0,t__1,t__2,t__3)))*epsilon^3,
-theta(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2
-+_C1],
+-2*cos(theta(t__0,t__1,t__2,t__3))+1/12*(-3*nu^2*sin(theta(t__0,t__1,t__2,t__3))+3*nu^2*sin(3*theta(t__0,t__1,t__2,t__3))+32*sin(theta(t__0,t__1,t__2,t__3))*`R__2,3`)/nu*epsilon+1/288*(288*`S__2,1`*sin(theta(t__0,t__1,t__2,t__3))*nu^2+15*nu^4*cos(5*theta(t__0,t__1,t__2,t__3))+288*cos(3*theta(t__0,t__1,t__2,t__3))*`R__2,3`*nu^2-96*cos(theta(t__0,t__1,t__2,t__3))*`R__2,3`*nu^2+512*cos(theta(t__0,t__1,t__2,t__3))*`R__2,3`^2)/nu^2*epsilon^2+1/2304*(-28*nu^4*sin(7*theta(t__0,t__1,t__2,t__3))-10*sin(5*theta(t__0,t__1,t__2,t__3))*nu^4-27*nu^4*sin(3*theta(t__0,t__1,t__2,t__3))-800*`R__2,3`*nu^2*sin(5*theta(t__0,t__1,t__2,t__3))-4608*`R__2,3`^2*sin(3*theta(t__0,t__1,t__2,t__3))+2304*sin(theta(t__0,t__1,t__2,t__3))*`S__3,1`*nu+864*`S__2,1`*nu^2*cos(3*theta(t__0,t__1,t__2,t__3))+2304*cos(theta(t__0,t__1,t__2,t__3))*nu*`R__3,1`)/nu*epsilon^3,
+theta(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2+_C1],
 label="3rd-Order VanDerPol Procedure Test"):
 
 end proc:
@@ -52,6 +47,7 @@ local
   IndDefs,
   pdes,
   assumptions,
+  extra_assumptions,
   trial_functions,
   multiplier,
   j,
@@ -123,35 +119,16 @@ ICs := {}:
 const := {nu,a, ts}:
 exclude_vars := {theta(ts)}:
 
+extra_assumptions := {a::positive, nu::positive}:
+
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars, 'ICs'=ICs):
 
-# Recreate dependent variables
-map((x,arg) -> x = eval(x,arg), {y(t)}, DepDefs);
-
-# Combine solutions
-gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
-'exclude_vars'=exclude_vars):
-
-# Re-add time dependence to exclude_sol (gen_sol should already have it)
-exclude_sol := eval(exclude_sol, MultipleScales:-IndNameToFunc(IndDefs)):
-
-# Package solutions together
-sols := [op(gen_sol), op(exclude_sol)]:
-
-# Re-insert time dependence to ts
-sols := MultipleScales:-EvalSolutions(sols,
-MultipleScales:-IndFuncToName(IndDefs), MultipleScales:-IndFunc(IndDefs)):
-
-# Verify solution
-MultipleScales:-VerifySolution(PDEs, e_order, [op(sols),
-op(IndDefs)]):
-
-# Undefine t-dependence (so t[j] are just variables, not functions of
-# t); this makes the output look nicer
-#eval['recurse'](sols, IndDefs):
-eval['recurse'](sols, MultipleScales:-IndFuncToName(IndDefs)):
+# Combine solutions and verify equations
+MultipleScales:-VerifyAndCombine(PDEs, sols, e_order,
+  ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
+  ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
 
 return %:
 

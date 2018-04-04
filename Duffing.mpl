@@ -47,6 +47,7 @@ local
   IndDefs,
   pdes,
   assumptions,
+  extra_assumptions,
   trial_functions,
   multiplier,
   j,
@@ -116,39 +117,16 @@ ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
 const := {nu,a, ts}:
 exclude_vars := {theta(ts)}:
 
+extra_assumptions := {a::positive, nu::positive}:
+
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, const, 'assumptions'=assumptions,
   'exclude_vars'=exclude_vars, 'ICs'=ICs):
 
-# Simplifiy solutions
-sols := map(simplify, sols) assuming a>0, nu>0:
-sols := map(combine, sols, 'trig'):
-
-# Recreate dependent variables
-map((x,arg) -> x = eval(x,arg), {y(t)}, DepDefs);
-
-# Combine solutions
-gen_sol, exclude_sol := MultipleScales:-CombineSolutions(%, sols,
-'exclude_vars'=exclude_vars):
-
-# Re-add time dependence to exclude_sol (gen_sol should already have it)
-exclude_sol := eval(exclude_sol, MultipleScales:-IndNameToFunc(IndDefs)):
-
-# Package solutions together
-sols := [op(gen_sol), op(exclude_sol)]:
-
-# Re-insert time dependence to ts
-sols := MultipleScales:-EvalSolutions(sols,
-MultipleScales:-IndFuncToName(IndDefs), MultipleScales:-IndFunc(IndDefs)):
-
-# Verify solution
-MultipleScales:-VerifySolution(PDEs, e_order, [op(sols),
-op(IndDefs)]):
-
-# Undefine t-dependence (so t[j] are just variables, not functions of
-# t); this makes the output look nicer
-#eval['recurse'](sols, IndDefs):
-eval['recurse'](sols, MultipleScales:-IndFuncToName(IndDefs)):
+# Combine solutions and verify equations
+MultipleScales:-VerifyAndCombine(PDEs, sols, e_order,
+  ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
+  ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
 
 return %:
 

@@ -17,6 +17,7 @@ local
   BothSides,
   DependentVars,
   ExtractCoeffs,
+  EvalSolutions,
   IndependentVars,
   MapRhs,
   PruneSols,
@@ -33,7 +34,6 @@ local
 
 export
   CombineSolutions,
-  EvalSolutions,
   GenEqns,
   IndFunc,
   IndFuncToName,
@@ -43,6 +43,7 @@ export
   SolveSystem,
   TruncateExpr,
   UnitTests,
+  VerifyAndCombine,
   VerifySolution:
 
 AppendSols := proc(
@@ -1003,6 +1004,49 @@ CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
     phi__2(t__0,t__1,x,z) =
     exp(z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(theta(t__0,t__1,x)),
     theta(t__0,t__1,x) = x-t__0+_C2], label="2nd-Order Unforced Stokes Wave Test"):
+
+end proc:
+
+VerifyAndCombine := proc(
+  PDEs::Or(set,list)(equation),
+  solutions::Or(set,list)(function=algebraic),
+  e_order::integer,
+  {IndDefs::Or(set,list)(function=algebraic):={},
+  DepDefs::Or(set,list)(function=algebraic):={},
+  exclude_vars::Or(set,list)({function,name}):={},
+  assumptions::Or(set,list)(name::property):={}},
+  $)
+local
+  sols,
+  gen_sol,
+  exclude_sol:
+description "Given a set/list of PDEs and a set/list of solutions, verifies that the PDEs are satisifed up to order `e_order`. If PDEs is expressed in terms of independent variables but solutions are expressed in terms of perturbation expansions of independent variales, the definition of the full ind. variables in terms of the expansions should be passed to `IndDefs`; likewise for `DepDefs` for dependent functions. If some variables/functions should be left unevaluated, they should be passed to `exclude_vars`. Finally, any assumptions on variables (eg. positive or real) should be passed to assumptions.":
+
+  # Simplifiy solutions
+  map(simplify, solutions) assuming op(assumptions):
+  sols := map(combine, %, 'trig'):
+
+  # Combine solutions
+  gen_sol, exclude_sol := CombineSolutions(DepDefs, sols,
+    ':-exclude_vars'=exclude_vars):
+
+  # Re-add time dependence to exclude_sol (gen_sol should already have it)
+  exclude_sol := eval(exclude_sol, IndNameToFunc(IndDefs)):
+
+  # Package solutions together
+  sols := [op(gen_sol), op(exclude_sol)]:
+
+  # Re-insert time dependence to ts
+  sols := EvalSolutions(sols, IndFuncToName(IndDefs), IndFunc(IndDefs)):
+
+  # Verify solution
+  VerifySolution(PDEs, e_order, [op(sols), op(IndDefs)]):
+
+  # Undefine t-dependence (so t[j] are just variables, not functions of
+  # t); this makes the output look nicer
+  eval['recurse'](sols, IndFuncToName(IndDefs)):
+
+  return %:
 
 end proc:
 
