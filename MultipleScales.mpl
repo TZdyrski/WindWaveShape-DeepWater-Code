@@ -34,6 +34,7 @@ local
 
 export
   CombineSolutions,
+  CompleteSystem,
   GenEqns,
   IndFunc,
   IndFuncToName,
@@ -607,6 +608,46 @@ description "Use `partial_solutions` to evaluate `full_solution`, possibly exclu
 
   return '%%', '%':
   
+end proc:
+
+CompleteSystem := proc(
+  eqns::{set,list}(equation),
+  expansion_order::integer,
+  trial_functions::Or(set,list)(function=algebraic),
+  orth_basis::Or(set,list)(function),
+  scales::{set,list}(name):={},
+  {scales_order::integer:=expansion_order-leading_order,
+   expansion_var::name:=epsilon,
+   leading_order::integer:=0,
+   const::Or(set,list)(name):={},
+   assumptions::Or(set,list)(Or(`=`,`<>`)):={},
+   ICs::Or(set,list)(equation):={},
+   exclude_vars::Or(set,list)({function,name}):={},
+   extra_assumptions::Or(set,list)(name::property):={}},
+  $)
+local
+  pdes,
+  IndDefs,
+  DepDefs,
+  sols:
+
+description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Relevant parameters are documented in those functions.":
+
+  # Generate order-by-order expansion of equations
+  pdes, IndDefs, DepDefs := MultipleScales:-GenEqns(eqns,
+    expansion_order, scales, ':-leading_order'=leading_order):
+
+  sols := MultipleScales:-SolveSystem(pdes, trial_functions,
+    orth_basis, ':-const'=const, ':-assumptions'=assumptions,
+    ':-exclude_vars'=exclude_vars, ':-ICs'=ICs):
+
+  # Combine solutions and verify equations
+  MultipleScales:-VerifyAndCombine(eqns, sols, expansion_order,
+    ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
+    ':-exclude_vars'=exclude_vars, ':-assumptions'=extra_assumptions):
+
+  return %:
+
 end proc:
 
 GenEqns := proc(
