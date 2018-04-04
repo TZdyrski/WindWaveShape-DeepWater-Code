@@ -906,7 +906,7 @@ CodeTools:-Test(SolveSystem(pdes, trial_functions,
 [y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
 `R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
 `S__1,1`*sin(theta(t__0,t__1)), theta(t__0,t__1) =
-t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem Test"):
+t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem 1st-Order Duffing Test"):
 
 # Test VerifySolutions using 3rd order Duffing equation
 PDE := {diff(diff(Y(t),t),t)+Y(t)+epsilon*nu*Y(t)^3 = 0}:
@@ -953,7 +953,7 @@ CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
   consts, 'exclude_vars'=exclude_vars, 'assumptions'=assumptions),
   [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
-    theta(t__0,x) = x-t__0+_C1], label="1st-Order Unforced Stokes Wave Test"):
+    theta(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
 
 # Test SolveSystem with order-2 unforced Stokes Wave
 pdes :=
