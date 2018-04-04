@@ -153,7 +153,7 @@ ICs := {}:
 const := {p, psi__p, A, ts, x}:
 exclude_vars := {theta(ts,x)}:
 
-extra_assumptions := {a::positive, nu::positive}:
+extra_assumptions := {A::positive}:
 
 sols := MultipleScales:-SolveSystem(pdes, trial_functions,
   orth_basis, 'const'=const, ':-exclude_vars'=exclude_vars,
