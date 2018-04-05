@@ -1187,6 +1187,7 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
   map2(map,TruncateExpr,%, solving_order, ':-expansion_var'=expansion_var):
 
   # Simplify expressions
+  expand(%):
   simplify(%):
 
   # Check if equations are TRUE
