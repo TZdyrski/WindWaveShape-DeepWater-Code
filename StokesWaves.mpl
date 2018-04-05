@@ -141,7 +141,7 @@ tsZero := seq(0,j=0..t_num):
 ICs := {}:
 
 # Specify constants (including leading amplitude)
-const := {p, psi__p, A, ts, x}:
+const := {p, psi__p, A, ts, x, z}:
 exclude_vars := {theta(ts,x)}:
 
 assumptions := {A::positive}:
