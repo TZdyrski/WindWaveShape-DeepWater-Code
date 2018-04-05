@@ -20,18 +20,18 @@ description "Run unit tests.":
 # Test default StokesWaves procedure
 CodeTools:-Test(StokesWaves(),
 [eta(t,x) =
-A*cos(theta(t__0,t__1,t__2,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,t__2,x))+`A__2,1`*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*theta(t__0,t__1,t__2,x)))*epsilon^2+(`F__3,1`*sin(theta(t__0,t__1,t__2,x))-A*`B__2,1`*sin(2*theta(t__0,t__1,t__2,x))+`G__3,1`*cos(theta(t__0,t__1,t__2,x))+A*`A__2,1`*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
+A*cos(theta(t__0,t__1,t__2,x))*epsilon+(-1/2*A^2*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*theta(t__0,t__1,t__2,x)))*epsilon^2+(1/8*A^3*cos(theta(t__0,t__1,t__2,x))-1/2*A^3*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
 phi(t,x,z) =
-exp(z)*A*sin(theta(t__0,t__1,t__2,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,t__2,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,t__2,x)))*epsilon^2+(-1/8*A^3*exp(z)*sin(theta(t__0,t__1,t__2,x))-exp(z)*`F__3,1`*cos(theta(t__0,t__1,t__2,x))+`G__3,1`*exp(z)*sin(theta(t__0,t__1,t__2,x)))*epsilon^3,
+exp(z)*A*sin(theta(t__0,t__1,t__2,x))*epsilon-1/2*exp(z)*A^2*sin(theta(t__0,t__1,t__2,x))*epsilon^2,
 theta(t__0,t__1,t__2,x) = -1/2*A^2*t__2-t__0+x],
 label="Default StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
 [eta(t,x) =
-A*cos(theta(t__0,t__1,x))*epsilon+(-`B__2,1`*sin(theta(t__0,t__1,x))+`A__2,1`*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*epsilon^2,
+A*cos(theta(t__0,t__1,x))*epsilon+(-1/2*A^2*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*epsilon^2,
 phi(t,x,z) =
-exp(z)*A*sin(theta(t__0,t__1,x))*epsilon+(exp(z)*`A__2,1`*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`*cos(theta(t__0,t__1,x)))*epsilon^2,
+exp(z)*A*sin(theta(t__0,t__1,x))*epsilon-1/2*exp(z)*A^2*sin(theta(t__0,t__1,x))*epsilon^2,
 theta(t__0,t__1,x) = x-t__0],
 label="2nd-Order StokesWaves Procedure Test"):
 
@@ -139,8 +139,16 @@ end do:
 
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num):
-ICs := {cat(eta__,leading_order)(tsZero,x) = A*cos(x),
-      theta(tsZero,x) = x}:
+ICs := {}:
+for j from leading_order to e_order do
+  # Initial position
+  ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
+  # Initial velocities (with respect to each t__0)
+  ICs := ICs union {D[1](cat(eta__,j))(tsZero,0)=0}:
+end do:
+# Change leading order IC
+ICs := ICs minus {cat(eta__,leading_order)(tsZero,0) = 0}
+  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), theta(tsZero,x) = x}:
 
 # Specify constants (including leading amplitude)
 const := {p, psi__p, A}:
@@ -164,4 +172,4 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
-StokesWaves:-StokesWaves(4);
+StokesWaves:-StokesWaves(3);
