@@ -33,6 +33,17 @@ theta(t__0,t__1,t__2) =
 t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2],
 label="2nd-Order Duffing Procedure Test"):
 
+# Test 3rd-order Duffing procedure
+CodeTools:-Test(Duffing(3),
+[y(t) =
+a*cos(theta(t__0,t__1,t__2,t__3))+(-1/32*cos(theta(t__0,t__1,t__2,t__3))*a^3*nu+1/32*a^3*nu*cos(3*theta(t__0,t__1,t__2,t__3)))*epsilon+(-3/
+128*a^5*nu^2*cos(3*theta(t__0,t__1,t__2,t__3))+1/1024*a^5*nu^2*cos(5*theta(t__0,t__1,t__2,t__3))+23/1024*a^5*nu^2*cos(theta(t__0,t__1,t__2,t__3)))*
+epsilon^2+(-3/2048*a^7*nu^3*cos(5*theta(t__0,t__1,t__2,t__3))+1/32768*a^7*nu^3*cos(7*theta(t__0,t__1,t__2,t__3))+297/16384*a^7*nu^3*cos(3*theta(t__0,
+t__1,t__2,t__3))-547/32768*a^7*nu^3*cos(theta(t__0,t__1,t__2,t__3)))*epsilon^3,
+theta(t__0,t__1,t__2,t__3) = t__0+3/8*nu*a^2*t__1+81/2048*a^6*nu^3*
+t__3-21/256*a^4*nu^2*t__2],
+label="3rd-Order Duffing Procedure Test"):
+
 end proc:
 
 Duffing := proc(
