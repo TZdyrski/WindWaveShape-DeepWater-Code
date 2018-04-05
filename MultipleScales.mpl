@@ -300,12 +300,13 @@ end proc:
 
 PruneSols := proc(
   sol_set::seq(Or(set,list)(Or(`=`,`<>`))),
+  {prev_sol::Or(set,list)(Or(`=`,`<>`)):={},
+   assumptions::Or(set,list)(name::property):={}},
   $)
 local
   sols,
   solution:
-description "Ensure solution set is single-valued and simplified":
-
+description "Ensure solution set is single-valued and simplified. If `prev_sol` or `assumptions` are supplied, they are also used in determining which solution to retain if multiple are provided.":
   # If input is empty, return
   if {sol_set} = {} then
     return:
@@ -317,6 +318,15 @@ description "Ensure solution set is single-valued and simplified":
   if numelems(sols) > 1 then
     # Remove any sets containing imaginary solutions
     sols := remove(has,sols,I):
+
+    # If we still have more than one option, ensure previous solutions
+    # are also real-valued
+    if numelems(sols) > 1 then
+      # Select only solutions that are real when names/functions are
+      # real
+      sols := select((x,y,z) -> RealEquations(y,x,z), sols, prev_sol,
+        ':-assumptions'=assumptions):
+    end if:
 
     if numelems(sols) = 0 then
       # We removed all terms
@@ -676,7 +686,7 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
 
   sols := MultipleScales:-SolveSystem(pdes, trial_functions,
     orth_basis, ':-const'=const, ':-constraints'=constraints,
-    ':-exclude_vars'=exclude_vars, ':-ICs'=ICs):
+    ':-exclude_vars'=exclude_vars, ':-ICs'=ICs, ':-assumptions'=assumptions):
 
   # Combine solutions and verify equations
   MultipleScales:-VerifyAndCombine(eqns, sols, expansion_order,
@@ -890,12 +900,13 @@ SolveSystem := proc(
   {const::Or(set,list)(name):={},
    exclude_vars::Or(set,list)({function,name}):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
-   ICs::Or(set,list)(equation):={}},
+   ICs::Or(set,list)(equation):={},
+   assumptions::Or(set,list)(name::property):={}},
   $)
 local
   sols,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. Finally, `ICs` are any initial conditions to be imposed.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real).":
 
   # Begin populating solutions list with trial_functions
   sols := convert(trial_functions,list):
@@ -908,7 +919,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
       ':-exclude_vars'=exclude_vars, ':-constraints'=constraints):
 
     # Ensure we have only one, simplified solution set
-    PruneSols(%):
+    PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
 
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
@@ -920,7 +931,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     SolveICs(ICs, sols, const):
 
     # Ensure we have only one, simplified solution set
-    PruneSols(%):
+    PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
 
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
