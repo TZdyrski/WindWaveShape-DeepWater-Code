@@ -21,6 +21,7 @@ local
   IndependentVars,
   MapRhs,
   PruneSols,
+  RealEquations,
   SolveEquations,
   SolveICs,
   SolveOrder,
@@ -367,6 +368,31 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   if(%  = {}) then
     error cat(`No solution found at order `, solving_order):
   end if:
+
+  return %:
+
+end proc:
+
+RealEquations := proc(
+  eqns::Or(set,list)(equation),
+  siderels::Or(set,list)({name,function}=algebraic):={},
+  {assumptions::Or(set,list)(name::property):={}},
+  $)
+description "Given a set/list of equations, it verifies that all equations are real when their names/functions are assumed real. If `siderels` are supplied, they are used to evaluate `eqns` before checking realness. If `assumptions` are supplied, they will be applied while evaluating eqns":
+
+  # Evaluate eqns using siderels
+  EvalSolutions(eqns, siderels):
+
+  # Evaluate lhs and rhs of each equation assuming all functions/names
+  # are real
+  map(x -> [evalc(Im(lhs(x))), evalc(Im(rhs(x)))], %) assuming op(assumptions):
+  #map(x -> evalc(Im(rhs(x))), %) assuming op(assumptions):
+
+  # Check that each side was zero
+  map(x->verify(x,[0,0]), %):
+
+  # Check that all equations were real
+  `and`(op(%)):
 
   return %:
 
