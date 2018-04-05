@@ -377,6 +377,11 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   # Extract coefficients of orth_basis
   ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars):
 
+  # Check if coefficient extraction worked
+  if % = {0 = 0} then
+    error cat(`Basis functions not found at order `, solving_order):
+   end if:
+
   # Create pde system by adding constraints and initial conditions
   [op(%), op(EvalSolutions(constraints, trial_functions,
     exclude_vars))]:
