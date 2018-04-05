@@ -98,7 +98,7 @@ ts := op(MultipleScales:-IndName(
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
 constraints := {`F__1,1` = 0, `G__1,1` <> 0,
-  theta(ts,x) <> 0, diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
+  diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
 
 # Define trial functions
 unassign('l', 'multiplier'):
@@ -161,4 +161,4 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
-StokesWaves:-StokesWaves(2);
+StokesWaves:-StokesWaves(4);
