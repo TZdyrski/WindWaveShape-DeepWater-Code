@@ -310,16 +310,19 @@ description "Ensure solution set is single-valued and simplified":
     return:
   end if:
 
-  sols := sol_set:
+  sols := [sol_set]:
 
-  # If more than one solution is found, we have a set of sets
-  if type(sols[1],set) then
+  # Check if more than one solution was passed
+  if numelems(sols) > 1 then
     # Remove any sets containing imaginary solutions
-    sols := remove(has,{sols},I):
+    sols := remove(has,sols,I):
 
     # Then, choose the first one
-    sols := sols[1]:
+    sols := {sols[1]}:
   end if:
+
+  # Remove from set
+  sols := op(sols):
 
   # It's possible we'll have both exponentials and trig functions;
   # convert all trigh to exp
