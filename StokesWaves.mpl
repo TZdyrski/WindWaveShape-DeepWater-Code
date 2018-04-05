@@ -41,7 +41,7 @@ StokesWaves := proc(
   e_order::integer:=3, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
    t_num::integer:=e_order-leading_order, # number of time scales to implement
-   bot_depth::name:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
+   bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
    pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(theta) = e*p*eta(theta + psi__p); if false, set P(theta) = 0. Here, theta=x-c__0*t[0]-c__1*t[1]-...
   $)
 local
