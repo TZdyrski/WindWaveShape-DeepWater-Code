@@ -317,6 +317,14 @@ description "Ensure solution set is single-valued and simplified":
     # Remove any sets containing imaginary solutions
     sols := remove(has,sols,I):
 
+    if numelems(sols) = 0 then
+      # We removed all terms
+      error "Only complex solutions found.":
+    elif numelems(sols) > 1 then
+      # We still have multiple solutions
+      print("Multiple solutions found; choosing the first solution"):
+    end if:
+
     # Then, choose the first one
     sols := {sols[1]}:
   end if:
