@@ -48,8 +48,8 @@ end proc:
 
 Duffing := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
-  leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
-  t_num::integer:=e_order-leading_order, # number of time scales to implement
+  {leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
+   t_num::integer:=e_order-leading_order}, # number of time scales to implement
   $)
 local
   PDEs,
