@@ -173,7 +173,17 @@ local
 description "Return a set of variables which appear as functions in set of equations or inequations `eqn_sys`":
 
   # Select all functions
-  indets(exprs,assignable(function)):
+  indets(exprs,And(assignable,function,unknown)):
+
+  # Convert to list
+  convert(%, list):
+
+  # Remove duplicate functions
+  ListTools:-MakeUnique(%, 1,
+    proc(x,y) evalb(op(0,x) = op(0,y)) end proc):
+
+  # Convert to set
+  convert(%, set):
 
   return %:
 
