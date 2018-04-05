@@ -90,7 +90,7 @@ local
   regulator,
   normaliz:
 
-description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the Hermitian inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
+description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
 
   # Define integration variable
   int_func := var_integration:
@@ -130,13 +130,13 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
   end if:
 
   # Calculate normalization of basis_func_repl
-  basis_func_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
+  basis_func_repl*basis_func_repl*exp(-regulator*int_func^2):
   normaliz := int(%,int_var=-limits..limits):
 
   # Apply Gaussian regulator
-  expr_repl*conjugate(basis_func_repl)*exp(-regulator*int_func^2):
+  expr_repl*basis_func_repl*exp(-regulator*int_func^2):
 
-  # Calculate Hermitian inner product
+  # Calculate inner product
   int(%,int_var=-limits..limits):
 
   # Normalize
