@@ -388,14 +388,14 @@ RealEquations := proc(
   siderels::Or(set,list)({name,function}=algebraic):={},
   {assumptions::Or(set,list)(name::property):={}},
   $)
-description "Given a set/list of equations, it verifies that all equations are real when their names/functions are assumed real. If `siderels` are supplied, they are used to evaluate `eqns` before checking realness. If `assumptions` are supplied, they will be applied while evaluating eqns":
+description "Given a set/list of equations, it verifies that all equations are real when their names/functions are assumed real. If `siderels` are supplied, they are used to evaluate `eqns` before checking realness. If `assumptions` are supplied, they will be applied while evaluating eqns. Note: all names/functions are assumed positive.":
 
   # Evaluate eqns using siderels
   EvalSolutions(eqns, siderels):
 
   # Evaluate lhs and rhs of each equation assuming all functions/names
   # are real
-  map(x -> [evalc(Im(lhs(x))), evalc(Im(rhs(x)))], %) assuming op(assumptions):
+  map(x -> [evalc(Im(lhs(x))), evalc(Im(rhs(x)))], %) assuming positive, op(assumptions):
   #map(x -> evalc(Im(rhs(x))), %) assuming op(assumptions):
 
   # Check that each side was zero
