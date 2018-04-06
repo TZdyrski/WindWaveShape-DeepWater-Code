@@ -86,7 +86,7 @@ unassign('l','multiplier'):
 trial_functions := {}:
 multiplier:=-1:
 for j from leading_order to e_order do
-  multiplier := multiplier + 2: 
+  multiplier := multiplier + 2:
   add(cat(`R__`,j,`,`,l)*cos(l*theta(ts)),l=1..multiplier)+
   add(cat(`S__`,j,`,`,l)*sin(l*theta(ts)),l=1..multiplier):
   convert(%,expsincos):
@@ -97,7 +97,7 @@ orth_basis := {}:
 multiplier:=-1:
 # Generate orthogonal basis
 for j from leading_order to e_order do
-  multiplier := multiplier + 2: 
+  multiplier := multiplier + 2:
   orth_basis := orth_basis union
     {seq(cos(j*theta(ts)),j=1..multiplier),
      seq(sin(j*theta(ts)),j=1..multiplier)}:

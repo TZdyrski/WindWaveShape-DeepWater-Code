@@ -282,7 +282,7 @@ description "Return a set of variables which appear as parameters of functions i
 
     arguments := %:
   end do:
-  
+
 
   # It's possible we have some constants now; remove them
   indets(%, assignable):
@@ -303,7 +303,7 @@ description "Maps function `fcn` to the right-hand-side of `equn`":
   # `map` command; instead, store the result to a temporary variable
   # `rest_args` that can be accessed with `map`
   rest_args := _rest:
-  
+
   map(expr -> lhs(expr) = fcn(rhs(expr), rest_args), equn):
 
 end proc:
@@ -665,13 +665,13 @@ description "Use `partial_solutions` to evaluate `full_solution`, possibly exclu
 
   # Apply `partial_solutions` to `full_solution`
   EvalSolutions(full_solution, partial_solutions, exclude_vars):
- 
+
   # Calculate excluded solutions
   select((expr,arg) -> member(lhs(expr),arg), partial_solutions,
     exclude_vars):
 
   return '%%', '%':
-  
+
 end proc:
 
 CompleteSystem := proc(
@@ -1202,7 +1202,7 @@ local
 description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`).":
 
   # Evaluate pdes using solutions
-  simplified_pdes := EvalSolutions(pdes, solutions):  
+  simplified_pdes := EvalSolutions(pdes, solutions):
 
   # Remove terms above order solving_order
   map2(map,TruncateExpr,%, solving_order, ':-expansion_var'=expansion_var):
@@ -1216,7 +1216,7 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
 
   # Convert to set
   convert(%,set):
- 
+
   if(% <> {true}) then
     error cat(`False solution at `,solving_order,`th order`):
     quit:

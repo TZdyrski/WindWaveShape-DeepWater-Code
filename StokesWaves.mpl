@@ -105,7 +105,7 @@ unassign('l', 'multiplier'):
 trial_functions := {}:
 multiplier:=0:
 for j from leading_order to e_order do
-  multiplier := multiplier + 1: 
+  multiplier := multiplier + 1:
   if bot_depth <> -infinity then
     add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
       sin(l*theta(ts,x)), l=1..multiplier) +
@@ -130,7 +130,7 @@ orth_basis := {}:
 multiplier:=0:
 # Generate orthogonal basis
 for j from leading_order to e_order do
-  multiplier := multiplier + 1: 
+  multiplier := multiplier + 1:
   orth_basis := orth_basis union
     {seq(cos(l*theta(ts,x)),l=1..multiplier),
      seq(sin(l*theta(ts,x)),l=1..multiplier)}:
