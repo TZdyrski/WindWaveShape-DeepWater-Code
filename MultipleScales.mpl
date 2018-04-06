@@ -16,6 +16,7 @@ local
   BasisCoeff,
   BothSides,
   DependentVars,
+  DedupRanking,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
@@ -31,7 +32,8 @@ local
   TrigExpand,
   UniqueName,
   counter,
-  UnapplyFuncs:
+  UnapplyFuncs,
+  UpdateRanking:
 
 export
   CombineSolutions,
@@ -236,6 +238,37 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
 end proc:
 
+DedupRanking := proc(
+  ranking::list(Or(set,list)),
+  $)
+local
+  rev_ranking,
+  new_ranking,
+  j:
+description "Remove duplicates from lower order ranking.":
+
+  # Reverse ranking
+  rev_ranking := ListTools:-Reverse(ranking):
+
+  new_ranking := []:
+  unassign('j'):
+  # Remove duplicates from lower order in the rev_ranking
+  for j from 1 to numelems(rev_ranking) do
+    # Remove indets from current element that appear in previous
+    # elements
+    remove(member, rev_ranking[j], `union`(op([1..j-1], rev_ranking))):
+
+    # Append to new_rev_ranking
+    new_ranking := [op(new_ranking), %]:
+  end do:
+
+  # Undo ranking reversal
+  ListTools:-Reverse(%):
+
+  return %:
+
+end proc:
+
 ExtractCoeffs := proc (
   exprs::Or(set,list)(equation),
   orth_basis::Or(set,list)(function),
@@ -368,9 +401,10 @@ SolveOrder := proc(
   const::Or(set,list)(name):={},
   {exclude_vars::Or(set,list)({name,function}):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
-   extract_type::{"trig","innerProduct"}:="trig"},
+   extract_type::{"trig","innerProduct"}:="trig",
+   ranking::list(Or(set,list)):=[]},
   $)
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables.":
 
   # Insert trial functions
   EvalSolutions(PDEs, trial_functions, exclude_vars):
@@ -389,7 +423,7 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     exclude_vars))]:
 
   # Solve system
-  SolveEquations(%, const):
+  SolveEquations(%, const, ':-ranking'=ranking):
 
   # Make sure solution set is not empty
   if(%  = {}) then
@@ -428,16 +462,21 @@ end proc:
 SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   const::Or(set,list):={},
+  {ranking::list(Or(set,list)):=[]},
   $)
-description "Solve a set of equation/inequations by determining the depenendent variables and using Solve.":
+description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables.":
 
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const):
 
-  # Bug with Maple2017: PDEtools:-Solve misses solutions that solve
-  # would find (important for solving initial conditions); workaround:
-  # put set/list of solving vars inside another set (ie, a set of a set)
-  {PDEtools:-Solve(eqn_sys, {%})}:
+  # Prepend solutions to ranking
+  [%, op(ranking)]:
+
+  # Remove duplicate rankings
+  DedupRanking(%):
+
+  # Solve system
+  {PDEtools:-Solve(eqn_sys, %)}:
 
   # Make sure it's fully evaluated
   op(value(%)):
@@ -651,6 +690,43 @@ description "Return a uniquely generated name of the form _D{$num} where $num is
 
   counter := counter+1:
   return cat(_D,counter):
+end proc:
+
+UpdateRanking := proc(
+  ranking::list(Or(set,list)),
+  sols::Or(set,list)({name,function}=algebraic),
+  {const::Or(set,list)(name):={}},
+  $)
+local
+  old_ranking,
+  j,
+  name:
+description "Given a ranking as a list of sets/lists and a set/list of solutions (name=algebraic), update the ranking be replacing elements that appear on the LHS of sols with a sequence of indets (excluding those in `const`) of the RHS.":
+
+  old_ranking := ranking:
+  unassign('j'):
+  for j in sols do
+    # Determin name of sol
+    if type(lhs(j), 'function') then
+      name := op(0,lhs(j)):
+    else
+      name := lhs(j):
+    end if:
+
+    # Determine indets of sol
+    indets(rhs(j), 'assignable') minus const:
+
+    # Replace functions with names
+    subsindets[2](%, 'function', 0, op):
+
+    old_ranking := subs(name = op(%), old_ranking):
+  end do:
+
+  # Remove duplicates from ranking
+  DedupRanking(%):
+
+  return %:
+
 end proc:
 
 CombineSolutions := proc(
@@ -925,11 +1001,16 @@ SolveSystem := proc(
   $)
 local
   sols,
+  new_sols,
+  ranking,
   n:
 description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description.":
 
   # Begin populating solutions list with trial_functions
   sols := convert(trial_functions,list):
+
+  # Create ranking of solving variables
+  ranking := []:
 
   # Solve equations order-by-order
   unassign('n'):
@@ -937,14 +1018,26 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     # Solve this order
     SolveOrder(pdes[n], sols, orth_basis, n, const,
       ':-exclude_vars'=exclude_vars, ':-constraints'=constraints,
-      ':-extract_type'=extract_type):
+      ':-extract_type'=extract_type, ':-ranking'=ranking):
 
     # Ensure we have only one, simplified solution set
-    PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
+    new_sols := PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
 
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
     sols := AppendSols(sols, %, exclude_vars):
+
+    # Create list of variables for which to solve
+    SolvingVars(new_sols, const):
+
+    # Prepend solutions to ranking
+    [%, op(ranking)]:
+
+    # Update ranking
+    UpdateRanking(%, new_sols, ':-const'=const):
+
+    # Remove duplicate rankings
+    ranking := DedupRanking(%):
   end do:
 
   if ICs <> {} then
@@ -1000,8 +1093,7 @@ local
   ICs,
   PDE,
   solving_order,
-  sols,
-  consts:
+  sols:
 
 description "Run unit tests.":
 
@@ -1037,7 +1129,7 @@ cos(3*theta(t__0,t__1)), cos(theta(t__0,t__1)), sin(2*theta(t__0,t__1)),
 sin(3*theta(
 t__0,t__1)), sin(theta(t__0,t__1))}:
 
-const := {nu}:
+const := {nu, t__0, t__1}:
 constraints := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {theta( t__0,t__1)}:
 
@@ -1083,7 +1175,7 @@ trial_functions := {eta__1(t__0,x) = `F__1,1`()*sin(theta(t__0,x))+
 orth_basis := {cos(theta(t__0,x))
 , sin(theta(t__0,x))}:
 
-consts := {h, psi__p, p}:
+const := {h, psi__p, p, t__0}:
 
 exclude_vars := {theta(t__0,x)}:
 
@@ -1091,7 +1183,7 @@ constraints := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
   diff(theta( t__0,x),x) = 1, `F__1,1`() <> 0, theta(t__0,x) <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  'const'=consts, 'exclude_vars'=exclude_vars, 'constraints'=constraints),
+  'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints),
   [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
     theta(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
@@ -1127,7 +1219,7 @@ z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(2*z)*`A__2,2`(t__1)*sin(2*theta(t_
 orth_basis := {cos(2*theta(t__0,t__1,x)), cos(theta(t__0,t__1,x)),
   sin(2*theta(t__0,t__1,x)), sin(theta(t__0,t__1,x))}:
 
-const := {h, psi__p, p}:
+const := {h, psi__p, p, t__0, t__1, x}:
 
 exclude_vars := {theta(t__0,t__1,x)}:
 
