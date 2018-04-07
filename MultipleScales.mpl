@@ -15,8 +15,9 @@ local
   AppendSols,
   BasisCoeff,
   BothSides,
-  DependentVars,
+  DedupNamesFuncs,
   DedupRanking,
+  DependentVars,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
@@ -166,6 +167,29 @@ description "Map `Procedure` to both sides of set\list `eqns`; pass any additioa
 
 end proc:
 
+DedupNamesFuncs := proc(
+  funcs::Or(set,list)({name,function}),
+  $)
+description "Given a set/list of functions, remove duplicates.":
+
+  # Convert to list
+  convert(funcs, list):
+
+  # Remove duplicate functions
+  ListTools:-MakeUnique(%, 1,
+    proc(x,y) type(x,'function') and type(y, 'function') and
+      evalb(op(0,x) = op(0,y)) end proc):
+
+  # Remove duplicate names
+  ListTools:-MakeUnique(%, 1,
+    proc(x,y) type(x,'name') and type(y, 'name') and
+      evalb(x = y) end proc):
+
+  # Convert back to original type
+  convert(%, whattype(funcs)):
+
+end proc:
+
 DedupRanking := proc(
   ranking::list(Or(set,list)),
   $)
@@ -212,8 +236,7 @@ description "Return a set of variables which appear as functions in set of equat
   convert(%, list):
 
   # Remove duplicate functions
-  ListTools:-MakeUnique(%, 1,
-    proc(x,y) evalb(op(0,x) = op(0,y)) end proc):
+  DedupNamesFuncs(%):
 
   # Convert to set
   convert(%, set):
@@ -534,13 +557,10 @@ description "Return a set of variables which appear in set of equations or inequ
   % minus IndependentVars(%):
 
   # Remove duplicate functions
-  convert(%, list):
-  ListTools:-MakeUnique(%, 1,
-    proc(x,y) type(x,'function') and type(y, 'function') and
-    evalb(op(0,x) = op(0,y)) end proc):
+  DedupNamesFuncs(%):
 
-  # Convert to set to remove duplicates; additionally, there is no
-  # logical ordering to these, so a list wouldn't make sense)
+  # Convert to set: there is no logical ordering to these, so a list
+  # wouldn't make sense)
   convert(%, set):
 
   return %:
