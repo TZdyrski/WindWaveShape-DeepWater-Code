@@ -166,6 +166,37 @@ description "Map `Procedure` to both sides of set\list `eqns`; pass any additioa
 
 end proc:
 
+DedupRanking := proc(
+  ranking::list(Or(set,list)),
+  $)
+local
+  rev_ranking,
+  new_ranking,
+  j:
+description "Remove duplicates from lower order ranking.":
+
+  # Reverse ranking
+  rev_ranking := ListTools:-Reverse(ranking):
+
+  new_ranking := []:
+  unassign('j'):
+  # Remove duplicates from lower order in the rev_ranking
+  for j from 1 to numelems(rev_ranking) do
+    # Remove indets from current element that appear in previous
+    # elements
+    remove(member, rev_ranking[j], `union`(op([1..j-1], rev_ranking))):
+
+    # Append to new_rev_ranking
+    new_ranking := [op(new_ranking), %]:
+  end do:
+
+  # Undo ranking reversal
+  ListTools:-Reverse(%):
+
+  return %:
+
+end proc:
+
 DependentVars := proc(
   exprs::Or(set,list),
   $)
@@ -233,37 +264,6 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
         )
       )
     ), eval, exclude_fcns):
-
-  return %:
-
-end proc:
-
-DedupRanking := proc(
-  ranking::list(Or(set,list)),
-  $)
-local
-  rev_ranking,
-  new_ranking,
-  j:
-description "Remove duplicates from lower order ranking.":
-
-  # Reverse ranking
-  rev_ranking := ListTools:-Reverse(ranking):
-
-  new_ranking := []:
-  unassign('j'):
-  # Remove duplicates from lower order in the rev_ranking
-  for j from 1 to numelems(rev_ranking) do
-    # Remove indets from current element that appear in previous
-    # elements
-    remove(member, rev_ranking[j], `union`(op([1..j-1], rev_ranking))):
-
-    # Append to new_rev_ranking
-    new_ranking := [op(new_ranking), %]:
-  end do:
-
-  # Undo ranking reversal
-  ListTools:-Reverse(%):
 
   return %:
 
