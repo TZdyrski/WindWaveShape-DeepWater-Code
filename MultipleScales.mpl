@@ -476,7 +476,14 @@ description "Solve a set of equation/inequations by determining the depenendent 
   DedupRanking(%):
 
   # Solve system
-  {PDEtools:-Solve(eqn_sys, %)}:
+
+  # Bug with Maple2017: PDEtools:-Solve raises an error if solving_vars
+  # is a list of a set; workaround: try/catch with pdsolve instead
+  try
+    {PDEtools:-Solve(eqn_sys, %)}:
+  catch:
+    {pdsolve(eqn_sys, %)}:
+  end try:
 
   # Make sure it's fully evaluated
   op(value(%)):
