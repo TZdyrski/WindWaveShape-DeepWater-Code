@@ -832,7 +832,7 @@ local
   IndExpnd,
   DepDef:
 
-description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If `ind_scales` is provided as a set/list of names, these variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series.":
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If `scales` is provided as a set/list of names, these variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series.":
 
   # Check if scales was passed
   if scales = {} then
