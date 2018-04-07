@@ -530,6 +530,7 @@ SolveICs := proc(
   sols::Or(set,list)(assignable=algebraic),
   const::Or(set,list)(name):={},
   $)
+description "Solve a set/list of intial conditions ICs applied to a set/list of solutions. 'const' is a set/list of variables that will not be solved for.":
 
   # Apply initial conditions (don't use exclude_vars)
   EvalSolutions(ICs, sols):
