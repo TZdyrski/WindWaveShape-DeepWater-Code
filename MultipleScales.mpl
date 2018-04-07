@@ -825,7 +825,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
     ':-expansion_var'=expansion_var):
 
   # Define replacement of each independent scale with its expansion
-  IndExpnd := map(x -> x = seq(cat(x,__,j)(t),j=0..scales_order),
+  IndExpnd := map(x -> x = seq(cat(x,__,j)(x),j=0..scales_order),
     ind_scales):
 
   # Generate list of dependent variables
