@@ -526,8 +526,11 @@ description "Return a set of variables which appear in set of equations or inequ
   # eval(diff(f(t1),t1),t1=0), so t1 would be spurious
   % minus IndependentVars(%):
 
-  # Change functions to names
-  subsindets[2](%, 'function', 0, op):
+  # Remove duplicate functions
+  convert(%, list):
+  ListTools:-MakeUnique(%, 1,
+    proc(x,y) type(x,'function') and type(y, 'function') and
+    evalb(op(0,x) = op(0,y)) end proc):
 
   # Convert to set to remove duplicates; additionally, there is no
   # logical ordering to these, so a list wouldn't make sense)
