@@ -18,6 +18,7 @@ local
   DedupNamesFuncs,
   DedupRanking,
   DependentVars,
+  EmptyFuncs,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
@@ -292,6 +293,19 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
 end proc:
 
+EmptyFuncs := proc(
+  exprs::Or(set,list),
+  $)
+
+  # Maple2017 bug: having functions with zero arguments (eg, f() ) causes
+  # PDEtools/Solve to throw an error. Workaround: replace functions of a
+  # single argument with their name (ie, replace f() with f).
+  subsindets[2](exprs, anyfunc(), 0, op);
+
+  return %:
+
+end proc:
+
 ExtractCoeffs := proc (
   exprs::Or(set,list)(equation),
   orth_basis::Or(set,list)(function),
@@ -492,6 +506,9 @@ description "Solve a set of equation/inequations by determining the depenendent 
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const):
 
+  # Change functions of zero arguments to names
+  EmptyFuncs(%):
+
   # Prepend solutions to ranking
   [%, op(ranking)]:
 
@@ -499,14 +516,7 @@ description "Solve a set of equation/inequations by determining the depenendent 
   DedupRanking(%):
 
   # Solve system
-
-  # Bug with Maple2017: PDEtools:-Solve raises an error if solving_vars
-  # is a list of a set; workaround: try/catch with pdsolve instead
-  try
-    {PDEtools:-Solve(eqn_sys, %)}:
-  catch:
-    {pdsolve(eqn_sys, %)}:
-  end try:
+  {PDEtools:-Solve(eqn_sys, %)}:
 
   # Make sure it's fully evaluated
   op(value(%)):
@@ -745,6 +755,9 @@ description "Given a ranking as a list of sets/lists and a set/list of solutions
     # Replace rankings with sols
     old_ranking := subs(name = op(%), old_ranking):
   end do:
+
+  # Change functions of zero arguments to names
+  EmptyFuncs(%):
 
   # Remove duplicates from ranking
   DedupRanking(%):
