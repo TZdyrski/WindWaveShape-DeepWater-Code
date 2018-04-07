@@ -707,18 +707,12 @@ description "Given a ranking as a list of sets/lists and a set/list of solutions
   unassign('j'):
   for j in sols do
     # Determin name of sol
-    if type(lhs(j), 'function') then
-      name := op(0,lhs(j)):
-    else
-      name := lhs(j):
-    end if:
+    name := lhs(j):
 
     # Determine indets of sol
     indets(rhs(j), 'assignable') minus const:
 
-    # Replace functions with names
-    subsindets[2](%, 'function', 0, op):
-
+    # Replace rankings with sols
     old_ranking := subs(name = op(%), old_ranking):
   end do:
 
