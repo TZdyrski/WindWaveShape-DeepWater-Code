@@ -461,7 +461,7 @@ end proc:
 
 SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
-  const::Or(set,list):={},
+  const::Or(set,list)(name):={},
   {ranking::list(Or(set,list)):=[]},
   $)
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables.":
@@ -488,7 +488,7 @@ end proc:
 SolveICs := proc(
   ICs::Or(set,list)(equation),
   sols::Or(set,list)(assignable=algebraic),
-  const::Or(set,list):={},
+  const::Or(set,list)(name):={},
   $)
 
   # Apply initial conditions (don't use exclude_vars)
@@ -508,7 +508,7 @@ end proc:
 
 SolvingVars := proc(
   eqn_sys::Or(set,list)(Or(`=`,`<>`)),
-  const::set:={},
+  const::Or(set,list)(name):={},
   $)
 local
   indeps:
