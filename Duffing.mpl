@@ -19,28 +19,28 @@ description "Run unit tests.":
 # Test 1st-order Duffing procedure
 CodeTools:-Test(Duffing(1),
 [y(t) =
-a*cos(theta(t__0,t__1))+(-1/32*nu*a^3*cos(theta(t__0,t__1))+1/32*nu*a^3*cos(3*theta(t__0,t__1)))*epsilon,
-theta(t__0,t__1) = t__0+3/8*nu*a^2*
+a*cos(tau(t__0,t__1))+(-1/32*nu*a^3*cos(tau(t__0,t__1))+1/32*nu*a^3*cos(3*tau(t__0,t__1)))*epsilon,
+tau(t__0,t__1) = t__0+3/8*nu*a^2*
 t__1],
 label="1st-Order Duffing Procedure Test"):
 
 # Test 2nd-order Duffing procedure
 CodeTools:-Test(Duffing(2),
 [y(t) =
-a*cos(theta(t__0,t__1,t__2))+(-1/32*nu*a^3*cos(theta(t__0,t__1,t__2))+1/32*nu*a^3*cos(3*theta(t__0,t__1,t__2)))*epsilon+(23/1024*nu^2*a^5*cos
-(theta(t__0,t__1,t__2))-3/128*nu^2*a^5*cos(3*theta(t__0,t__1,t__2))+1/1024*nu^2*a^5*cos(5*theta(t__0,t__1,t__2)))*epsilon^2,
-theta(t__0,t__1,t__2) =
+a*cos(tau(t__0,t__1,t__2))+(-1/32*nu*a^3*cos(tau(t__0,t__1,t__2))+1/32*nu*a^3*cos(3*tau(t__0,t__1,t__2)))*epsilon+(23/1024*nu^2*a^5*cos
+(tau(t__0,t__1,t__2))-3/128*nu^2*a^5*cos(3*tau(t__0,t__1,t__2))+1/1024*nu^2*a^5*cos(5*tau(t__0,t__1,t__2)))*epsilon^2,
+tau(t__0,t__1,t__2) =
 t__0+3/8*a^2*nu*t__1-21/256*a^4*nu^2*t__2],
 label="2nd-Order Duffing Procedure Test"):
 
 # Test 3rd-order Duffing procedure
 CodeTools:-Test(Duffing(3),
 [y(t) =
-a*cos(theta(t__0,t__1,t__2,t__3))+(-1/32*cos(theta(t__0,t__1,t__2,t__3))*a^3*nu+1/32*a^3*nu*cos(3*theta(t__0,t__1,t__2,t__3)))*epsilon+(-3/
-128*a^5*nu^2*cos(3*theta(t__0,t__1,t__2,t__3))+1/1024*a^5*nu^2*cos(5*theta(t__0,t__1,t__2,t__3))+23/1024*a^5*nu^2*cos(theta(t__0,t__1,t__2,t__3)))*
-epsilon^2+(-3/2048*a^7*nu^3*cos(5*theta(t__0,t__1,t__2,t__3))+1/32768*a^7*nu^3*cos(7*theta(t__0,t__1,t__2,t__3))+297/16384*a^7*nu^3*cos(3*theta(t__0,
-t__1,t__2,t__3))-547/32768*a^7*nu^3*cos(theta(t__0,t__1,t__2,t__3)))*epsilon^3,
-theta(t__0,t__1,t__2,t__3) = t__0+3/8*nu*a^2*t__1+81/2048*a^6*nu^3*
+a*cos(tau(t__0,t__1,t__2,t__3))+(-1/32*cos(tau(t__0,t__1,t__2,t__3))*a^3*nu+1/32*a^3*nu*cos(3*tau(t__0,t__1,t__2,t__3)))*epsilon+(-3/
+128*a^5*nu^2*cos(3*tau(t__0,t__1,t__2,t__3))+1/1024*a^5*nu^2*cos(5*tau(t__0,t__1,t__2,t__3))+23/1024*a^5*nu^2*cos(tau(t__0,t__1,t__2,t__3)))*
+epsilon^2+(-3/2048*a^7*nu^3*cos(5*tau(t__0,t__1,t__2,t__3))+1/32768*a^7*nu^3*cos(7*tau(t__0,t__1,t__2,t__3))+297/16384*a^7*nu^3*cos(3*tau(t__0,
+t__1,t__2,t__3))-547/32768*a^7*nu^3*cos(tau(t__0,t__1,t__2,t__3)))*epsilon^3,
+tau(t__0,t__1,t__2,t__3) = t__0+3/8*nu*a^2*t__1+81/2048*a^6*nu^3*
 t__3-21/256*a^4*nu^2*t__2],
 label="3rd-Order Duffing Procedure Test"):
 
@@ -79,7 +79,7 @@ ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen({t}, e_order-leading_order))):
 
 # Create constraints
-constraints := {`R__0,1` <> 0, `S__0,1` = 0, D[1](theta)(ts) = 1}:
+constraints := {`R__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
 
 # Define trial functions
 unassign('l','multiplier'):
@@ -87,8 +87,8 @@ trial_functions := {}:
 multiplier:=-1:
 for j from leading_order to e_order do
   multiplier := multiplier + 2:
-  add(cat(`R__`,j,`,`,l)*cos(l*theta(ts)),l=1..multiplier)+
-  add(cat(`S__`,j,`,`,l)*sin(l*theta(ts)),l=1..multiplier):
+  add(cat(`R__`,j,`,`,l)*cos(l*tau(ts)),l=1..multiplier)+
+  add(cat(`S__`,j,`,`,l)*sin(l*tau(ts)),l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
 end do:
@@ -99,8 +99,8 @@ multiplier:=-1:
 for j from leading_order to e_order do
   multiplier := multiplier + 2:
   orth_basis := orth_basis union
-    {seq(cos(j*theta(ts)),j=1..multiplier),
-     seq(sin(j*theta(ts)),j=1..multiplier)}:
+    {seq(cos(j*tau(ts)),j=1..multiplier),
+     seq(sin(j*tau(ts)),j=1..multiplier)}:
 end do:
 
 # Generate initial conditions
@@ -119,7 +119,7 @@ ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
   {cat(y__,leading_order)(tsZero) = a}:
 
 const := {nu,a, ts}:
-exclude_vars := {theta(ts)}:
+exclude_vars := {tau(ts)}:
 
 assumptions := {a::positive, nu::positive}:
 

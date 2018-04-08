@@ -1186,8 +1186,8 @@ CodeTools:-Test(TrigExpand(cos(x-y), {y}), cos(y)*cos(x)+sin(y)*sin(x),
   label="TrigExpand Test 2"):
 CodeTools:-Test(TrigExpand(cos(x-2*y), {y}),
   cos(x)*cos(2*y)+sin(x)*sin(2*y), label="TrigExpand Test 3"):
-CodeTools:-Test(TrigExpand(p*cos(-theta(t)+psi),
-  {theta(t)}), p*cos(theta(t))*cos(psi)+p*sin(theta(t))*sin(psi),
+CodeTools:-Test(TrigExpand(p*cos(-tau(t)+psi),
+  {tau(t)}), p*cos(tau(t))*cos(psi)+p*sin(tau(t))*sin(psi),
   label="TrigExpand Test 3"):
 
 # Test SolveSystem using 1st order Duffing oscillator
@@ -1196,39 +1196,39 @@ pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 (y__1(t__0,t__1),t__0),t__0) = 0}]:
 
 trial_functions := {y__0(t__0,t__1) =
-`R__0,1`*cos(theta(t__0,t__1))+`S__0,1`*sin(theta(t__0,t__1)),
+`R__0,1`*cos(tau(t__0,t__1))+`S__0,1`*sin(tau(t__0,t__1)),
 y__1(t__0,t__1) = `R__1,1`*cos(
-theta(t__0,t__1))+`R__1,2`*cos(2*theta(t__0,t__1))+`R__1,3`*cos(3*theta(t__0,t__1))+`S__1,1`*sin(theta(t__0,t__1))+`S__1,2`*sin(2*theta(t__0,t__1))+
-`S__1,3`*sin(3*theta(t__0,t__1))}:
+tau(t__0,t__1))+`R__1,2`*cos(2*tau(t__0,t__1))+`R__1,3`*cos(3*tau(t__0,t__1))+`S__1,1`*sin(tau(t__0,t__1))+`S__1,2`*sin(2*tau(t__0,t__1))+
+`S__1,3`*sin(3*tau(t__0,t__1))}:
 
-orth_basis := {cos(2*theta(t__0,t__1)),
-cos(3*theta(t__0,t__1)), cos(theta(t__0,t__1)), sin(2*theta(t__0,t__1)),
-sin(3*theta(
-t__0,t__1)), sin(theta(t__0,t__1))}:
+orth_basis := {cos(2*tau(t__0,t__1)),
+cos(3*tau(t__0,t__1)), cos(tau(t__0,t__1)), sin(2*tau(t__0,t__1)),
+sin(3*tau(
+t__0,t__1)), sin(tau(t__0,t__1))}:
 
 const := {nu}:
 ind_vars := {t__0,t__1}:
-constraints := {`S__0,1` = 0, diff(theta(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
-exclude_vars := {theta( t__0,t__1)}:
+constraints := {`S__0,1` = 0, diff(tau(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
+exclude_vars := {tau( t__0,t__1)}:
 
 CodeTools:-Test(SolveSystem(pdes, trial_functions,
   orth_basis, 'const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars, 'ind_vars'=ind_vars),
-[y__0(t__0,t__1) = `R__0,1`*cos(theta(t__0,t__1)), y__1(t__0,t__1) =
-`R__1,1`*cos(theta(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*theta(t__0,t__1))+
-`S__1,1`*sin(theta(t__0,t__1)), theta(t__0,t__1) =
+[y__0(t__0,t__1) = `R__0,1`*cos(tau(t__0,t__1)), y__1(t__0,t__1) =
+`R__1,1`*cos(tau(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*tau(t__0,t__1))+
+`S__1,1`*sin(tau(t__0,t__1)), tau(t__0,t__1) =
 t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem 1st-Order Duffing Test"):
 
 # Test VerifySolutions using 3rd order Duffing equation
 PDE := {diff(diff(Y(t),t),t)+Y(t)+epsilon*nu*Y(t)^3 = 0}:
 solving_order := 3:
 sols := [Y(t) =
-a*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))+(-1/32*a^3*nu*cos(theta(t__0(t),t__1(t),
-t__2(t),t__3(t)))+1/32*a^3*nu*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon+(23/1024*a^5*nu^2*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))-3/
-128*a^5*nu^2*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t)))+1/1024*nu^2*a^5*cos(5*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^2+(-547/32768*a^7*
-nu^3*cos(theta(t__0(t),t__1(t),t__2(t),t__3(t)))+297/16384*a^7*nu^3*cos(3*theta(t__0(t),t__1(t),t__2(t),t__3(t)))-3/2048*nu^3*a^7*cos(5*theta(t__0(t)
-,t__1(t),t__2(t),t__3(t)))+1/32768*nu^3*a^7*cos(7*theta(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^3,
-theta(t__0(t),t__1(t),t__2(t),t__3(t)) = t__0(t
+a*cos(tau(t__0(t),t__1(t),t__2(t),t__3(t)))+(-1/32*a^3*nu*cos(tau(t__0(t),t__1(t),
+t__2(t),t__3(t)))+1/32*a^3*nu*cos(3*tau(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon+(23/1024*a^5*nu^2*cos(tau(t__0(t),t__1(t),t__2(t),t__3(t)))-3/
+128*a^5*nu^2*cos(3*tau(t__0(t),t__1(t),t__2(t),t__3(t)))+1/1024*nu^2*a^5*cos(5*tau(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^2+(-547/32768*a^7*
+nu^3*cos(tau(t__0(t),t__1(t),t__2(t),t__3(t)))+297/16384*a^7*nu^3*cos(3*tau(t__0(t),t__1(t),t__2(t),t__3(t)))-3/2048*nu^3*a^7*cos(5*tau(t__0(t)
+,t__1(t),t__2(t),t__3(t)))+1/32768*nu^3*a^7*cos(7*tau(t__0(t),t__1(t),t__2(t),t__3(t))))*epsilon^3,
+tau(t__0(t),t__1(t),t__2(t),t__3(t)) = t__0(t
 )+3/8*nu*a^2*t__1(t)-21/256*a^4*nu^2*t__2(t)+81/2048*a^6*nu^3*t__3(t)+_C1,
 t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t, t__3(t) =
 epsilon
@@ -1245,28 +1245,28 @@ D[1](eta__1)(t__0,x)-eval
 limit(Diff(phi__1(t__0,x,z),z)
 ,z = -infinity) = 0}]:
 
-trial_functions := {eta__1(t__0,x) = `F__1,1`()*sin(theta(t__0,x))+
-  `G__1,1`()*cos(theta(t__0,x)), phi__1(t__0,x,z) =
+trial_functions := {eta__1(t__0,x) = `F__1,1`()*sin(tau(t__0,x))+
+  `G__1,1`()*cos(tau(t__0,x)), phi__1(t__0,x,z) =
   exp(z)*`A__1,1`()*sin(
-  theta(t__0,x))+exp(z)*`B__1,1`()*cos(theta(t__0,x))}:
+  tau(t__0,x))+exp(z)*`B__1,1`()*cos(tau(t__0,x))}:
 
-orth_basis := {cos(theta(t__0,x))
-, sin(theta(t__0,x))}:
+orth_basis := {cos(tau(t__0,x))
+, sin(tau(t__0,x))}:
 
 const := {h, psi__p, p}:
 ind_vars := {t__0, x, z}:
 
-exclude_vars := {theta(t__0,x)}:
+exclude_vars := {tau(t__0,x)}:
 
-constraints := {`G__1,1`() = 0, diff(theta(t__0,x),t__0) = -1,
-  diff(theta( t__0,x),x) = 1, `F__1,1`() <> 0, theta(t__0,x) <> 0}:
+constraints := {`G__1,1`() = 0, diff(tau(t__0,x),t__0) = -1,
+  diff(tau( t__0,x),x) = 1, `F__1,1`() <> 0, tau(t__0,x) <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
   'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints,
   'ind_vars'=ind_vars),
-  [eta__1(t__0,x) = -`B__1,1`()*sin(theta(t__0,x)),
-    phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(theta(t__0,x)),
-    theta(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
+  [eta__1(t__0,x) = -`B__1,1`()*sin(tau(t__0,x)),
+    phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(tau(t__0,x)),
+    tau(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
 
 # Test SolveSystem with order-2 unforced Stokes Wave
 pdes :=
@@ -1287,38 +1287,38 @@ t__1)+eta__2(t__0,t__1,x)+eval(Diff(phi__1(t__0,t__1,x,t1),t__0,t1),{t1
 infinity) = 0}]:
 
 trial_functions := {eta__1(t__0,t__1,x) =
-`F__1,1`(t__1)*sin(theta(t__0,t__1,x))+`G__1,1`(t__1)*cos(theta(t__0,t__1,x)),
+`F__1,1`(t__1)*sin(tau(t__0,t__1,x))+`G__1,1`(t__1)*cos(tau(t__0,t__1,x)),
 eta__2(t__0,t__1,x) = `F__2,1`
-(t__1)*sin(theta(t__0,t__1,x))+`F__2,2`(t__1)*sin(2*theta(t__0,t__1,x))+`G__2,1`(t__1)*cos(theta(t__0,t__1,x))+`G__2,2`(t__1)*cos(2*theta(t__0,t__1,x
+(t__1)*sin(tau(t__0,t__1,x))+`F__2,2`(t__1)*sin(2*tau(t__0,t__1,x))+`G__2,1`(t__1)*cos(tau(t__0,t__1,x))+`G__2,2`(t__1)*cos(2*tau(t__0,t__1,x
 )), phi__1(t__0,t__1,x,z) =
-exp(z)*`A__1,1`(t__1)*sin(theta(t__0,t__1,x))+exp(z)*`B__1,1`(t__1)*cos(theta(t__0,t__1,x)),
+exp(z)*`A__1,1`(t__1)*sin(tau(t__0,t__1,x))+exp(z)*`B__1,1`(t__1)*cos(tau(t__0,t__1,x)),
 phi__2(t__0,t__1,x,z) = exp(
-z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(2*z)*`A__2,2`(t__1)*sin(2*theta(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(theta(t__0,t__1,x))+exp(2*z)*
-`B__2,2`(t__1)*cos(2*theta(t__0,t__1,x))}:
+z)*`A__2,1`(t__1)*sin(tau(t__0,t__1,x))+exp(2*z)*`A__2,2`(t__1)*sin(2*tau(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(tau(t__0,t__1,x))+exp(2*z)*
+`B__2,2`(t__1)*cos(2*tau(t__0,t__1,x))}:
 
-orth_basis := {cos(2*theta(t__0,t__1,x)), cos(theta(t__0,t__1,x)),
-  sin(2*theta(t__0,t__1,x)), sin(theta(t__0,t__1,x))}:
+orth_basis := {cos(2*tau(t__0,t__1,x)), cos(tau(t__0,t__1,x)),
+  sin(2*tau(t__0,t__1,x)), sin(tau(t__0,t__1,x))}:
 
 const := {h, psi__p, p}:
 ind_vars := {t__0, t__1, x, z}:
 
-exclude_vars := {theta(t__0,t__1,x)}:
+exclude_vars := {tau(t__0,t__1,x)}:
 
-constraints := {`G__1,1`(t__1) = 0, diff(theta(t__0, t__1,x),t__0) = -1,
-diff(theta(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, theta(t__0,t__1,x)
+constraints := {`G__1,1`(t__1) = 0, diff(tau(t__0, t__1,x),t__0) = -1,
+diff(tau(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, tau(t__0,t__1,x)
 <> 0}:
 
 CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
   'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints,
   'ind_vars'=ind_vars),
-  [eta__1(t__0,t__1,x) = -_C1*sin(theta(t__0,t__1,x)),
+  [eta__1(t__0,t__1,x) = -_C1*sin(tau(t__0,t__1,x)),
     eta__2(t__0,t__1,x) =
-    -`B__2,1`(t__1)*sin(theta(t__0,t__1,x)) +
-    `A__2,1`(t__1)*cos(theta(t__0,t__1,x))-1/2*_C1^2*cos(2*theta(t__0,t__1,x)),
-    phi__1(t__0,t__1,x,z) = exp(z)*_C1*cos(theta(t__0,t__1,x)),
+    -`B__2,1`(t__1)*sin(tau(t__0,t__1,x)) +
+    `A__2,1`(t__1)*cos(tau(t__0,t__1,x))-1/2*_C1^2*cos(2*tau(t__0,t__1,x)),
+    phi__1(t__0,t__1,x,z) = exp(z)*_C1*cos(tau(t__0,t__1,x)),
     phi__2(t__0,t__1,x,z) =
-    exp(z)*`A__2,1`(t__1)*sin(theta(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(theta(t__0,t__1,x)),
-    theta(t__0,t__1,x) = x-t__0+_C2], label="SolveSystem 2nd-Order StokesWaves Test"):
+    exp(z)*`A__2,1`(t__1)*sin(tau(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(tau(t__0,t__1,x)),
+    tau(t__0,t__1,x) = x-t__0+_C2], label="SolveSystem 2nd-Order StokesWaves Test"):
 
 end proc:
 

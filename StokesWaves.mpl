@@ -20,19 +20,19 @@ description "Run unit tests.":
 # Test default StokesWaves procedure
 CodeTools:-Test(StokesWaves(),
 [eta(t,x) =
-A*cos(x+theta(t__0,t__1,t__2))*epsilon+(-1/2*A^2*cos(x+theta(t__0,t__1,t__2))+1/2*A^2*cos(2*x+2*theta(t__0,t__1,t__2)))*epsilon^2+(1/8*A^3*cos(x+theta(t__0,t__1,t__2))-1/2*A^3*cos(2*x+2*theta(t__0,t__1,t__2))+3/8*A^3*cos(3*x+3*theta(t__0,t__1,t__2)))*epsilon^3,
+A*cos(x+tau(t__0,t__1,t__2))*epsilon+(-1/2*A^2*cos(x+tau(t__0,t__1,t__2))+1/2*A^2*cos(2*x+2*tau(t__0,t__1,t__2)))*epsilon^2+(1/8*A^3*cos(x+tau(t__0,t__1,t__2))-1/2*A^3*cos(2*x+2*tau(t__0,t__1,t__2))+3/8*A^3*cos(3*x+3*tau(t__0,t__1,t__2)))*epsilon^3,
 phi(t,x,z) =
-exp(z)*A*sin(x+theta(t__0,t__1,t__2))*epsilon-1/2*exp(z)*A^2*sin(x+theta(t__0,t__1,t__2))*epsilon^2,
-theta(t__0,t__1,t__2) = -1/2*A^2*t__2-t__0],
+exp(z)*A*sin(x+tau(t__0,t__1,t__2))*epsilon-1/2*exp(z)*A^2*sin(x+tau(t__0,t__1,t__2))*epsilon^2,
+tau(t__0,t__1,t__2) = -1/2*A^2*t__2-t__0],
 label="Default StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
 [eta(t,x) =
-A*cos(x+theta(t__0,t__1))*epsilon+(-1/2*A^2*cos(x+theta(t__0,t__1))+1/2*A^2*cos(2*x+2*theta(t__0,t__1)))*epsilon^2,
+A*cos(x+tau(t__0,t__1))*epsilon+(-1/2*A^2*cos(x+tau(t__0,t__1))+1/2*A^2*cos(2*x+2*tau(t__0,t__1)))*epsilon^2,
 phi(t,x,z) =
-exp(z)*A*sin(x+theta(t__0,t__1))*epsilon-1/2*exp(z)*A^2*sin(x+theta(t__0,t__1))*epsilon^2,
-theta(t__0,t__1) = -t__0],
+exp(z)*A*sin(x+tau(t__0,t__1))*epsilon-1/2*exp(z)*A^2*sin(x+tau(t__0,t__1))*epsilon^2,
+tau(t__0,t__1) = -t__0],
 label="2nd-Order StokesWaves Procedure Test"):
 
 end proc:
@@ -42,7 +42,7 @@ StokesWaves := proc(
   {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
    t_num::integer:=e_order-leading_order, # number of time scales to implement
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
-   pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(theta) = e*p*eta(theta + psi__p); if false, set P(theta) = 0. Here, theta=x-c__0*t[0]-c__1*t[1]-...
+   pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
   $)
 local
   eta__0,
@@ -99,7 +99,7 @@ ts := op(MultipleScales:-IndName(
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
 constraints := {`F__1,1` = 0, `G__1,1` <> 0,
-  diff(theta(ts),t__0) = -1}:
+  diff(tau(ts),t__0) = -1}:
 
 # Define trial functions
 unassign('l', 'multiplier'):
@@ -109,20 +109,20 @@ for j from leading_order to e_order do
   multiplier := multiplier + 1:
   if bot_depth <> -infinity then
     add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
-      sin(l*(x+theta(ts))), l=1..multiplier) +
+      sin(l*(x+tau(ts))), l=1..multiplier) +
     add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
-      cos(l*(x+theta(ts))), l=1..multiplier):
+      cos(l*(x+tau(ts))), l=1..multiplier):
   else
-    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*(x+theta(ts))),
+    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*(x+tau(ts))),
       l=1..multiplier)+
-    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*(x+theta(ts))),
+    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*(x+tau(ts))),
       l=1..multiplier):
   end if:
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  add(cat(`F__`,j,`,`,l)*sin(l*(x+theta(ts))), l=1..multiplier)+
-    add(cat(`G__`,j,`,`,l)*cos(l*(x+theta(ts))), l=1..multiplier):
+  add(cat(`F__`,j,`,`,l)*sin(l*(x+tau(ts))), l=1..multiplier)+
+    add(cat(`G__`,j,`,`,l)*cos(l*(x+tau(ts))), l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
@@ -133,8 +133,8 @@ multiplier:=0:
 for j from leading_order to e_order do
   multiplier := multiplier + 1:
   orth_basis := orth_basis union
-    {seq(cos(l*theta(ts)),l=1..multiplier),
-     seq(sin(l*theta(ts)),l=1..multiplier)}:
+    {seq(cos(l*tau(ts)),l=1..multiplier),
+     seq(sin(l*tau(ts)),l=1..multiplier)}:
 end do:
 
 # Generate initial conditions
@@ -148,11 +148,11 @@ for j from leading_order to e_order do
 end do:
 # Change leading order IC
 ICs := ICs minus {cat(eta__,leading_order)(tsZero,0) = 0}
-  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), theta(tsZero) = 0}:
+  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), tau(tsZero) = 0}:
 
 # Specify constants (including leading amplitude)
 const := {p, psi__p, A}:
-exclude_vars := {theta(ts)}:
+exclude_vars := {tau(ts)}:
 ind_vars := {x, z}:
 
 assumptions := {A::positive}:
