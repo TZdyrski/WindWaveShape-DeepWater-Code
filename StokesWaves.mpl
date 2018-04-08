@@ -60,7 +60,8 @@ local
   ICs,
   const,
   exclude_vars,
-  assumptions:
+  assumptions,
+  ind_vars:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -140,8 +141,9 @@ tsZero := seq(0,j=0..t_num):
 ICs := {}:
 
 # Specify constants (including leading amplitude)
-const := {p, psi__p, A, ts, x, z}:
+const := {p, psi__p, A}:
 exclude_vars := {theta(ts,x)}:
+ind_vars := {x, z}:
 
 assumptions := {A::positive}:
 
@@ -150,7 +152,7 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
   ':-const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars, 'ICs'=ICs,
- ':-assumptions'=assumptions):
+ ':-assumptions'=assumptions, ':-ind_vars'=ind_vars):
 
 return %:
 
