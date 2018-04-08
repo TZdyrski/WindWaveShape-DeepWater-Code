@@ -637,8 +637,11 @@ TrigCoeff := proc (
   $)
 description "Calculate the coefficient of `basis` trigonometric function in expr after combining trigonometric functions in `expr`. `exclude_vars` will be excluded from trigonometric combination: `exclude_vars` should contain the argument of `basis` function.":
 
-  # Combine trig functions
-  combine(expr, trig):
+  # Expand first (makes combine/trig quicker)
+  expand(expr):
+
+  # Combine powers of sin/cos into multiple-angles form
+  combine(%, 'trig'):
 
   # Expand trig so that any sin(A+B) terms are split
   TrigExpand(%, exclude_vars):
@@ -660,7 +663,7 @@ local
 description "Expand trig functions in `expr` without expanding multiples of `argument_var`":
 
   # Combine trig so that sin(n*(x+y)) becomes sin(n*x + n*y)
-  frozen_expr := combine(expr, 'trig'):
+  frozen_expr := evalindets(expr, specfunc({sin,cos}), x -> op(0,x)(expand(op(x))));
 
   for elem in argument_var do
     # Freeze n*elem
