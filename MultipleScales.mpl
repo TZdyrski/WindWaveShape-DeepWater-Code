@@ -510,6 +510,8 @@ SolveEquations := proc(
   {ranking::list(Or(set,list)):=[],
    ind_vars::Or(set,list)({name,function}):={}},
   $)
+local
+  new_ranking:
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Create list of variables for which to solve
@@ -522,10 +524,23 @@ description "Solve a set of equation/inequations by determining the depenendent 
   [%, op(ranking)]:
 
   # Remove duplicate rankings
-  DedupRanking(%):
+  new_ranking := DedupRanking(%):
+
+  # Bug in Maple2017: PDEtools/Solve doesn't pass the ivars option
+  # through to casesplit. This is a problem in case some independent
+  # variables appear in the equation, but not as parameters (eg: D(A)(t)
+  # = A(t)*x with both x and t as ivars; here, the only solution is A(t)
+  # = 0. Workaround: add fake function depending on all the independent
+  # variables so the PDEtools/Solve recognizes them as independent
+  # variables
+  eqn_sys:
+  if ind_vars <> {} then
+    new_ranking := [fake_func(op(ind_vars)), op(new_ranking)]:
+    [op(eqn_sys), fake_func(op(ind_vars)) = 0]:
+  end if:
 
   # Solve system
-  {PDEtools:-Solve(eqn_sys, %, 'ivars'=ind_vars)}:
+  {PDEtools:-Solve(%, new_ranking, 'ivars'=ind_vars)}:
 
   # Make sure it's fully evaluated
   op(value(%)):
@@ -1091,7 +1106,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
   if ICs <> {} then
     # Apply initial conditions
-    SolveICs(ICs, sols, const, ':-ind_vars'=ind_vars):
+    SolveICs(ICs, sols, const):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
