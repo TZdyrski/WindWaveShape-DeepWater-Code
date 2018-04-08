@@ -641,44 +641,25 @@ TrigExpand := proc(
   argument_var::Or({name,function},Or(set,list)({name,function})),
   $)
 local
-  j,
-  subs_expr,
-  name,
-  params,
+  frozen_expr,
   elem:
 description "Expand trig functions in `expr` without expanding multiples of `argument_var`":
 
-  subs_expr := expr:
-  unassign('j'):
-  for elem in argument_var do
-    # Get element's name
-    name := op(0, elem):
-    # Get element's parameters
-    params := op(elem):
+  # Combine trig so that sin(n*(x+y)) becomes sin(n*x + n*y)
+  frozen_expr := combine(expr, 'trig'):
 
-    # Replace j*elem with elem__j
-    map[3](map2,applyrule,j::integer*name(params) =
-      %cat(name,__,j)(params), subs_expr):
-    subs_expr := value(%):
+  for elem in argument_var do
+    # Freeze n*elem
+    frozen_expr := subsindets(frozen_expr,
+      And(specop(`*`),anyop(integer,identical(elem))), x->freeze(x));
   end do:
 
   # Expand trig so that any sin(A + B) terms are split
-  subs_expr := expand(subs_expr):
+  expand(%):
 
-  for elem in argument_var do
-    # Get element's name
-    name := op(0, elem):
-    # Get element's parameters
-    params := op(elem):
+  thaw(%);
 
-    # Undo replacement of j*elem with elem__j
-    # Note: this is a very dangerous way of doing this!
-    StringTools:-RegSubs(cat("(",name,")__([0-9]+)") = "\\2*\\1",
-      convert(subs_expr,string)):
-    subs_expr := parse(%);
-  end do:
-
-  return subs_expr:
+  return %:
 
 end proc:
 
@@ -1188,10 +1169,11 @@ CodeTools:-Test(TrigExpand(cos(2*x + y), {x}),
   label="TrigExpand Test 1"):
 CodeTools:-Test(TrigExpand(cos(x-y), {y}), cos(y)*cos(x)+sin(y)*sin(x),
   label="TrigExpand Test 2"):
-CodeTools:-Test(TrigExpand(cos(x-2*y), {y}), cos(x)*cos(p)+sin(x)*sin(p),
+CodeTools:-Test(TrigExpand(cos(x-2*y), {y}),
+  cos(x)*cos(2*y)+sin(x)*sin(2*y), label="TrigExpand Test 3"):
+CodeTools:-Test(TrigExpand(p*cos(-theta(t)+psi),
+  {theta(t)}), p*cos(theta(t))*cos(psi)+p*sin(theta(t))*sin(psi),
   label="TrigExpand Test 3"):
-CodeTools:-Test(TrigExpand( cos(-theta(t__0,t__1,x)+psi__p)*p,
-  {theta(t__0,t__1,x)}), label="TrigExpand Test 3"):
 
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
