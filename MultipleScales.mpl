@@ -542,9 +542,12 @@ description "Solve a set of equation/inequations by determining the depenendent 
   {PDEtools:-Solve(%, new_ranking, 'ivars'=ind_vars)}:
 
   # Make sure it's fully evaluated
-  op(value(%)):
+  value(%):
 
-  return %:
+  # Convert RootOf to radical
+  convert(%, radical):
+
+  return op(%):
 
 end proc:
 
