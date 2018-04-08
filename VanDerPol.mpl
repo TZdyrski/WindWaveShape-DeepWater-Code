@@ -43,8 +43,6 @@ label="5th-Order VanDerPol Procedure Test"):
 
 end proc:
 
-
-
 VanDerPol := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
@@ -64,8 +62,6 @@ local
   const,
   exclude_vars,
   assumptions:
-
-
 
 # Load packages
 read("MultipleScales.mpl"):
