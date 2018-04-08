@@ -170,11 +170,17 @@ end proc:
 
 DedupNamesFuncs := proc(
   funcs::Or(set,list)({name,function}),
+  {ind_vars::Or(set,list)({name,function}):={}},
   $)
-description "Given a set/list of functions, remove duplicates.":
+description "Given a set/list of functions, remove duplicates; optionally, remove functions with arguments not included in the set/list ind_vars.":
 
   # Convert to list
   convert(funcs, list):
+
+  if numelems(ind_vars) > 0 then
+    # Remove functions depending on arbitrary independent variables
+    remove((x,set) -> type(x,function) and not({op(x)} subset set ), %, convert(ind_vars,set)):
+  end if:
 
   # Remove duplicate functions
   ListTools:-MakeUnique(%, 1,
@@ -224,11 +230,12 @@ end proc:
 
 DependentVars := proc(
   exprs::Or(set,list),
+  {ind_vars::Or(set,list)({name,function}):={}},
   $)
 local
   arguments:
 
-description "Return a set of variables which appear as functions in set of equations or inequations `eqn_sys`":
+description "Return a set of variables which appear as functions in set of equations or inequations `eqn_sys`. If `ind_vars` is passed, only functions depending on a subset of `ind_var` will be returned.":
 
   # Select all functions
   indets(exprs,And(assignable,function,unknown)):
@@ -237,7 +244,7 @@ description "Return a set of variables which appear as functions in set of equat
   convert(%, list):
 
   # Remove duplicate functions
-  DedupNamesFuncs(%):
+  DedupNamesFuncs(%, ':-ind_vars'=ind_vars):
 
   # Convert to set
   convert(%, set):
@@ -566,13 +573,13 @@ description "Return a set of variables which appear in set of equations or inequ
   # Create list of variables for which to solve
   indets(%,`assignable`) minus const minus ind_vars:
 
-  # Remove independent variables (converting to Diff) may have also
+  # Remove independent variables (converting to Diff) may have
   # introduced spurious variables. Eg: D(f)(0) converts to
   # eval(diff(f(t1),t1),t1=0), so t1 would be spurious
   % minus IndependentVars(%):
 
   # Remove duplicate functions
-  DedupNamesFuncs(%):
+  DedupNamesFuncs(%, ':-ind_vars'=ind_vars):
 
   # Convert to set: there is no logical ordering to these, so a list
   # wouldn't make sense)
@@ -885,7 +892,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
   new_ind_vars := {op(scales), op(ind_vars)}:
 
   # Generate list of dependent variables
-  DependentVars(eqns):
+  DependentVars(eqns, ':-ind_vars'=%):
 
   # Generate perturbation series for dependent variables
   DepDef := map(x -> x = add(cat(op(0,x),__,j)(op(x))*expansion_var^j,
