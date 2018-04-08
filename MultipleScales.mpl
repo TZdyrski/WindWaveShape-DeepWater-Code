@@ -492,7 +492,6 @@ description "Given a set/list of equations, it verifies that all equations are r
   # Evaluate lhs and rhs of each equation assuming all functions/names
   # are real
   map(x -> [evalc(Im(lhs(x))), evalc(Im(rhs(x)))], %) assuming op(assumptions):
-  #map(x -> evalc(Im(rhs(x))), %) assuming op(assumptions):
 
   # Check that each side was zero
   map(x->verify(x,[0,0]), %):
