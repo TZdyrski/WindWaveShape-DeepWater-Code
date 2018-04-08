@@ -116,7 +116,7 @@ end do:
 ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
   {cat(y__,leading_order)(tsZero) = a}:
 
-const := {nu,a, ts}:
+const := {nu,a}:
 exclude_vars := {tau(ts)}:
 
 assumptions := {a::positive, nu::positive}:

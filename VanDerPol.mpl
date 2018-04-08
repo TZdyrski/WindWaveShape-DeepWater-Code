@@ -107,7 +107,7 @@ end do:
 # sense to include ICs
 ICs := {}:
 
-const := {nu,a, ts}:
+const := {nu,a}:
 exclude_vars := {tau(ts)}:
 
 assumptions := {a::positive, nu::positive}:
