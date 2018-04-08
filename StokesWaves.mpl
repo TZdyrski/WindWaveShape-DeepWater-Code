@@ -143,7 +143,7 @@ ICs := {}:
 for j from leading_order to e_order do
   # Initial position
   ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
-  # Initial velocities (with respect to each t__0)
+  # Initial velocities (with respect to t__0)
   ICs := ICs union {D[1](cat(eta__,j))(tsZero,0)=0}:
 end do:
 # Change leading order IC
