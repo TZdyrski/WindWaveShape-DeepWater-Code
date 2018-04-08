@@ -101,17 +101,10 @@ for j from leading_order to e_order do
 end do:
 
 # Generate initial conditions
-tsZero := seq(0,j=0..t_num):
-ICs := {}:
-for j from leading_order to e_order do
-  # Initial position
-  ICs := ICs union {cat(y__,j)(tsZero) = 0}:
-  # Initial velocities (with respect to t__0)
-  ICs := ICs union {D[1](cat(y__,j))(tsZero)=0}:
-end do:
-# Change leading order IC
-ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
-  {cat(y__,leading_order)(tsZero) = a}:
+
+# The VanDerPol oscillator has a unique limit cycle; since
+# Poincare-Lindstedt can only find the limit cycles, it doesn't make
+# sense to include ICs
 ICs := {}:
 
 const := {nu,a, ts}:
