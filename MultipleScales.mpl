@@ -388,7 +388,7 @@ end proc:
 PruneSols := proc(
   sol_set::seq(Or(set,list)(Or(`=`,`<>`))),
   {prev_sol::Or(set,list)(Or(`=`,`<>`)):={},
-   assumptions::Or(set,list)(name::property):={}},
+   assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
 local
   sols,
@@ -482,7 +482,7 @@ end proc:
 RealEquations := proc(
   eqns::Or(set,list)(equation),
   siderels::Or(set,list)({name,function}=algebraic):={},
-  {assumptions::Or(set,list)(name::property):={}},
+  {assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
 description "Given a set/list of equations, it verifies that all equations are real when their names/functions are assumed real. If `siderels` are supplied, they are used to evaluate `eqns` before checking realness. If `assumptions` are supplied, they will be applied while evaluating eqns.":
 
@@ -812,7 +812,7 @@ CompleteSystem := proc(
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
    ICs::Or(set,list)(equation):={},
    exclude_vars::Or(set,list)({function,name}):={},
-   assumptions::Or(set,list)(name::property):={},
+   assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
    extract_type::{"trig","innerProduct"}:="trig"},
   $)
 local
@@ -1061,7 +1061,7 @@ SolveSystem := proc(
    exclude_vars::Or(set,list)({function,name}):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
    ICs::Or(set,list)(equation):={},
-   assumptions::Or(set,list)(name::property):={},
+   assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
    extract_type::{"trig","innerProduct"}:="trig"},
   $)
 local
@@ -1331,7 +1331,7 @@ VerifyAndCombine := proc(
   {IndDefs::Or(set,list)(function=algebraic):={},
    DepDefs::Or(set,list)(function=algebraic):={},
    exclude_vars::Or(set,list)({function,name}):={},
-   assumptions::Or(set,list)(name::property):={}},
+   assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
 local
   sols,
