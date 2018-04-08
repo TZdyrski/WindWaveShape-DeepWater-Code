@@ -20,19 +20,19 @@ description "Run unit tests.":
 # Test default StokesWaves procedure
 CodeTools:-Test(StokesWaves(),
 [eta(t,x) =
-A*cos(theta(t__0,t__1,t__2,x))*epsilon+(-1/2*A^2*cos(theta(t__0,t__1,t__2,x))+1/2*A^2*cos(2*theta(t__0,t__1,t__2,x)))*epsilon^2+(1/8*A^3*cos(theta(t__0,t__1,t__2,x))-1/2*A^3*cos(2*theta(t__0,t__1,t__2,x))+3/8*A^3*cos(3*theta(t__0,t__1,t__2,x)))*epsilon^3,
+A*cos(x+theta(t__0,t__1,t__2))*epsilon+(-1/2*A^2*cos(x+theta(t__0,t__1,t__2))+1/2*A^2*cos(2*x+2*theta(t__0,t__1,t__2)))*epsilon^2+(1/8*A^3*cos(x+theta(t__0,t__1,t__2))-1/2*A^3*cos(2*x+2*theta(t__0,t__1,t__2))+3/8*A^3*cos(3*x+3*theta(t__0,t__1,t__2)))*epsilon^3,
 phi(t,x,z) =
-exp(z)*A*sin(theta(t__0,t__1,t__2,x))*epsilon-1/2*exp(z)*A^2*sin(theta(t__0,t__1,t__2,x))*epsilon^2,
-theta(t__0,t__1,t__2,x) = -1/2*A^2*t__2-t__0+x],
+exp(z)*A*sin(x+theta(t__0,t__1,t__2))*epsilon-1/2*exp(z)*A^2*sin(x+theta(t__0,t__1,t__2))*epsilon^2,
+theta(t__0,t__1,t__2) = -1/2*A^2*t__2-t__0],
 label="Default StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
 [eta(t,x) =
-A*cos(theta(t__0,t__1,x))*epsilon+(-1/2*A^2*cos(theta(t__0,t__1,x))+1/2*A^2*cos(2*theta(t__0,t__1,x)))*epsilon^2,
+A*cos(x+theta(t__0,t__1))*epsilon+(-1/2*A^2*cos(x+theta(t__0,t__1))+1/2*A^2*cos(2*x+2*theta(t__0,t__1)))*epsilon^2,
 phi(t,x,z) =
-exp(z)*A*sin(theta(t__0,t__1,x))*epsilon-1/2*exp(z)*A^2*sin(theta(t__0,t__1,x))*epsilon^2,
-theta(t__0,t__1,x) = x-t__0],
+exp(z)*A*sin(x+theta(t__0,t__1))*epsilon-1/2*exp(z)*A^2*sin(x+theta(t__0,t__1))*epsilon^2,
+theta(t__0,t__1) = -t__0],
 label="2nd-Order StokesWaves Procedure Test"):
 
 end proc:
@@ -99,7 +99,7 @@ ts := op(MultipleScales:-IndName(
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
 constraints := {`F__1,1` = 0, `G__1,1` <> 0,
-  diff(theta(ts,x),x) = 1, diff(theta(ts,x),t__0) = -1}:
+  diff(theta(ts),t__0) = -1}:
 
 # Define trial functions
 unassign('l', 'multiplier'):
@@ -109,20 +109,20 @@ for j from leading_order to e_order do
   multiplier := multiplier + 1:
   if bot_depth <> -infinity then
     add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
-      sin(l*theta(ts,x)), l=1..multiplier) +
+      sin(l*(x+theta(ts))), l=1..multiplier) +
     add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
-      cos(l*theta(ts,x)), l=1..multiplier):
+      cos(l*(x+theta(ts))), l=1..multiplier):
   else
-    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*theta(ts,x)),
+    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*(x+theta(ts))),
       l=1..multiplier)+
-    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*theta(ts,x)),
+    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*(x+theta(ts))),
       l=1..multiplier):
   end if:
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  add(cat(`F__`,j,`,`,l)*sin(l*theta(ts,x)), l=1..multiplier)+
-    add(cat(`G__`,j,`,`,l)*cos(l*theta(ts,x)), l=1..multiplier):
+  add(cat(`F__`,j,`,`,l)*sin(l*(x+theta(ts))), l=1..multiplier)+
+    add(cat(`G__`,j,`,`,l)*cos(l*(x+theta(ts))), l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
@@ -133,8 +133,8 @@ multiplier:=0:
 for j from leading_order to e_order do
   multiplier := multiplier + 1:
   orth_basis := orth_basis union
-    {seq(cos(l*theta(ts,x)),l=1..multiplier),
-     seq(sin(l*theta(ts,x)),l=1..multiplier)}:
+    {seq(cos(l*theta(ts)),l=1..multiplier),
+     seq(sin(l*theta(ts)),l=1..multiplier)}:
 end do:
 
 # Generate initial conditions
@@ -148,11 +148,11 @@ for j from leading_order to e_order do
 end do:
 # Change leading order IC
 ICs := ICs minus {cat(eta__,leading_order)(tsZero,0) = 0}
-  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), theta(tsZero,x) = x}:
+  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), theta(tsZero) = 0}:
 
 # Specify constants (including leading amplitude)
 const := {p, psi__p, A}:
-exclude_vars := {theta(ts,x)}:
+exclude_vars := {theta(ts)}:
 ind_vars := {x, z}:
 
 assumptions := {A::positive}:
