@@ -1182,6 +1182,17 @@ CodeTools:-Test(EvalSolutions({Eval(cos(f(x))*D(f)(x),f(x)=0)}, {}),
 CodeTools:-Test(EvalSolutions({D[1,1](f)(t) + f(t)},{f(t) = t^2},
   {f(t)}), {2 + f(t)}, label="EvalSolutions Test 4"):
 
+# Test TrigExpand
+CodeTools:-Test(TrigExpand(cos(2*x + y), {x}),
+  cos(2*x)*cos(y) - sin(2*x)*sin(y),
+  label="TrigExpand Test 1"):
+CodeTools:-Test(TrigExpand(cos(x-y), {y}), cos(y)*cos(x)+sin(y)*sin(x),
+  label="TrigExpand Test 2"):
+CodeTools:-Test(TrigExpand(cos(x-2*y), {y}), cos(x)*cos(p)+sin(x)*sin(p),
+  label="TrigExpand Test 3"):
+CodeTools:-Test(TrigExpand( cos(-theta(t__0,t__1,x)+psi__p)*p,
+  {theta(t__0,t__1,x)}), label="TrigExpand Test 3"):
+
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 {y__0(t__0,t__1)^3*nu+y__1(t__0,t__1)+2*Diff(Diff(y__0(t__0,t__1),t__0),t__1)+Diff(Diff
