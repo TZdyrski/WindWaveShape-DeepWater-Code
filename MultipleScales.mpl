@@ -531,10 +531,15 @@ description "Solve a set of equation/inequations by determining the depenendent 
   # = A(t)*x with both x and t as ivars; here, the only solution is A(t)
   # = 0. Workaround: add fake function depending on all the independent
   # variables so the PDEtools/Solve recognizes them as independent
-  # variables
+  # variables. Note: it is important that fake_func be unioned into one
+  # of the existing sets of ranking, otherwise PDEtools/Solve won't be
+  # able to solve (another facet of this bug). For instance, if
+  # new_ranking is [{a,b,c}], then [fake_func, {a,b,c}] will *not* work.
+  # Instead, it must be [{fake_func,a,b,c}].
   eqn_sys:
   if ind_vars <> {} then
-    new_ranking := [fake_func(op(ind_vars)), op(new_ranking)]:
+    new_ranking := [op(1,new_ranking) union {fake_func(op(ind_vars))},
+      op(subsop(1=NULL,new_ranking))]:
     [op(eqn_sys), fake_func(op(ind_vars)) = 0]:
   end if:
 
