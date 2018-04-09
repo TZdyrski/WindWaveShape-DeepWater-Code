@@ -56,24 +56,12 @@ export
 AppendSols := proc(
   existing_sols::Or(set,list)({name,function}=algebraic),
   new_sols::Or(set,list)({name,function}=algebraic),
-  exclude_vars::Or(set,list):={},
   $)
-local
-  evaluated_existing:
 
-description "Use all solutions found in `new_sols` and not in `exclude_vars` to evaluate `existing_sols`; then, append new_sols":
-
-  # Evaluate right-hand-side of `existing_sols` using `new_sols`; only
-  # evaluate derivatives of `exclude_vars`
-  evaluated_existing := MapRhs(EvalSolutions, existing_sols, new_sols,
-    exclude_vars):
-
-  # We should only append `new_sols` that don't appear in
-  # `existing_sols` in order to prevent multiple definitions
-  remove(expr -> member(lhs(expr), map(lhs, existing_sols)), new_sols):
+description "Simply append new_sols after existing_sols":
 
   # Append `new_sols` to `existing_sols`
-  [op(evaluated_existing), op(%)]:
+  [op(existing_sols), op(new_sols)]:
 
   return %:
 
@@ -294,7 +282,7 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
           )
         )
       )
-    ), eval, exclude_fcns):
+    ), eval['recurse'], [op(exclude_fcns), op(eval_fcns)]):
 
   return %:
 
@@ -1099,7 +1087,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
-    sols := AppendSols(sols, %, exclude_vars):
+    sols := AppendSols(sols, %):
 
     # Create list of variables for which to solve
     SolvingVars(new_sols, const, ':-ind_vars'=ind_vars):
@@ -1123,13 +1111,19 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
-    sols := AppendSols(sols, %, exclude_vars):
+    sols := AppendSols(sols, %):
   end if:
 
   # Since `exclude_vars` are unevaluated in `sols`, they won't be
   # evaluated in the returned result; therefore, we should additionally
   # return them
   select((expr,arg) -> member(lhs(expr),arg), sols, exclude_vars):
+
+  # Evaluate these terms
+  MapRhs(EvalSolutions, %, sols):
+
+  # Remove duplicates
+  ListTools:-MakeUnique(%):
 
   # Apply solutions to right-hand-side of `trial_functions`
   MapRhs(EvalSolutions, trial_functions, sols, exclude_vars):
