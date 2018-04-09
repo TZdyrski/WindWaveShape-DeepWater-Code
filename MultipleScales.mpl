@@ -386,7 +386,7 @@ description "Maps function `fcn` to the right-hand-side of `equn`":
 end proc:
 
 PruneSols := proc(
-  sol_set::seq(Or(set,list)(Or(`=`,`<>`))),
+  sol_set::Or(set,list)(Or(set,list)(Or(`=`,`<>`))),
   {prev_sol::Or(set,list)(Or(`=`,`<>`)):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
@@ -395,11 +395,11 @@ local
   solution:
 description "Ensure solution set is single-valued and simplified. If `prev_sol` or `assumptions` are supplied, they are also used in determining which solution to retain if multiple are provided.":
   # If input is empty, return
-  if {sol_set} = {} then
+  if sol_set = {} then
     return:
   end if:
 
-  sols := [sol_set]:
+  sols := sol_set:
 
   # Check if more than one solution was passed
   if numelems(sols) > 1 then
@@ -547,7 +547,7 @@ description "Solve a set of equation/inequations by determining the depenendent 
   # Convert RootOf to radical
   convert(%, radical):
 
-  return op(%):
+  return %:
 
 end proc:
 
