@@ -98,7 +98,7 @@ ts := op(MultipleScales:-IndName(
 
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
-constraints := {`F__1,1` = 0, `G__1,1` <> 0,
+constraints := {`ES__1,1` = 0, `EC__1,1` <> 0,
   diff(tau(ts),t__0) = -1}:
 
 # Define trial functions
@@ -113,16 +113,16 @@ for j from leading_order to e_order do
     add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
       cos(l*(x+tau(ts))), l=1..multiplier):
   else
-    add(exp(l*z)*cat(`A__`,j,`,`,l)*sin(l*(x+tau(ts))),
+    add(exp(l*z)*cat(`PS__`,j,`,`,l)*sin(l*(x+tau(ts))),
       l=1..multiplier)+
-    add(exp(l*z)*cat(`B__`,j,`,`,l)*cos(l*(x+tau(ts))),
+    add(exp(l*z)*cat(`PC__`,j,`,`,l)*cos(l*(x+tau(ts))),
       l=1..multiplier):
   end if:
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
 
-  add(cat(`F__`,j,`,`,l)*sin(l*(x+tau(ts))), l=1..multiplier)+
-    add(cat(`G__`,j,`,`,l)*cos(l*(x+tau(ts))), l=1..multiplier):
+  add(cat(`ES__`,j,`,`,l)*sin(l*(x+tau(ts))), l=1..multiplier)+
+    add(cat(`EC__`,j,`,`,l)*cos(l*(x+tau(ts))), l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:

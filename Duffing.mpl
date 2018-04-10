@@ -79,7 +79,7 @@ ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen({t}, t_num))):
 
 # Create constraints
-constraints := {`R__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
+constraints := {`C__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
 
 # Define trial functions
 unassign('l','multiplier'):
@@ -87,7 +87,7 @@ trial_functions := {}:
 multiplier:=-1:
 for j from leading_order to e_order do
   multiplier := multiplier + 2:
-  add(cat(`R__`,j,`,`,l)*cos(l*tau(ts)),l=1..multiplier)+
+  add(cat(`C__`,j,`,`,l)*cos(l*tau(ts)),l=1..multiplier)+
   add(cat(`S__`,j,`,`,l)*sin(l*tau(ts)),l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
