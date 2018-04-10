@@ -19,26 +19,24 @@ description "Run unit tests.":
 # Test default VanDerPol procedure
 CodeTools:-Test(VanDerPol(),
 [y(t) =
--2*cos(tau(t__0,t__1))+(`R__1,1`*cos(tau(t__0,t__1))+`S__1,1`*sin(tau(t__0,t__1))+1/4*nu*sin(3*tau(t__0,t__1)))*epsilon,
-tau(t__0,
-t__1) = t__0+_C1],
+-2*cos(tau(t__0,t__1))+(`R__1,1`*cos(tau(t__0,t__1))-3/4*nu*sin(tau(t__0,t__1))+1/4*nu*sin(3*tau(t__0,t__1)))*epsilon,
+tau(t__0,t__1) = t__0],
 label="Default VanDerPol Procedure Test"):
 
 # Test 3rd-order VanDerPol procedure
 CodeTools:-Test(VanDerPol(3),
 [y(t) =
--2*cos(tau(t__0,t__1,t__2,t__3))+1/12*(-3*nu^2*sin(tau(t__0,t__1,t__2,t__3))+3*nu^2*sin(3*tau(t__0,t__1,t__2,t__3))+32*sin(tau(t__0,t__1,t__2,t__3))*`R__2,3`)/nu*epsilon+1/288*(288*`S__2,1`*sin(tau(t__0,t__1,t__2,t__3))*nu^2+15*nu^4*cos(5*tau(t__0,t__1,t__2,t__3))+288*cos(3*tau(t__0,t__1,t__2,t__3))*`R__2,3`*nu^2-96*cos(tau(t__0,t__1,t__2,t__3))*`R__2,3`*nu^2+512*cos(tau(t__0,t__1,t__2,t__3))*`R__2,3`^2)/nu^2*epsilon^2+1/2304*(-28*nu^4*sin(7*tau(t__0,t__1,t__2,t__3))-10*sin(5*tau(t__0,t__1,t__2,t__3))*nu^4-27*nu^4*sin(3*tau(t__0,t__1,t__2,t__3))-800*`R__2,3`*nu^2*sin(5*tau(t__0,t__1,t__2,t__3))-4608*`R__2,3`^2*sin(3*tau(t__0,t__1,t__2,t__3))+2304*sin(tau(t__0,t__1,t__2,t__3))*`S__3,1`*nu+864*`S__2,1`*nu^2*cos(3*tau(t__0,t__1,t__2,t__3))+2304*cos(tau(t__0,t__1,t__2,t__3))*nu*`R__3,1`)/nu*epsilon^3,
-tau(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2+_C1],
+-2*cos(tau(t__0,t__1,t__2,t__3))+(-3/4*nu*sin(tau(t__0,t__1,t__2,t__3))+1/4*nu*sin(3*tau(t__0,t__1,t__2,t__3)))*epsilon+(1/8*nu^2*cos(tau(t__0,t__1,t__2,t__3))-3/16*cos(3*tau(t__0,t__1,t__2,t__3))*nu^2+5/96*nu^2*cos(5*tau(t__0,t__1,t__2,t__3)))*epsilon^2+(`R__3,1`*cos(tau(t__0,t__1,t__2,t__3))+7/256*nu^3*sin(tau(t__0,t__1,t__2,t__3))-21/256*nu^3*sin(3*tau(t__0,t__1,t__2,t__3))+35/576*nu^3*sin(5*tau(t__0,t__1,t__2,t__3))-7/576*nu^3*sin(7*tau(t__0,t__1,t__2,t__3)))*epsilon^3,
+tau(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2],
 label="3rd-Order VanDerPol Procedure Test"):
 
 # Test 5th-order VanDerPol procedure
 
 CodeTools:-Test(VanDerPol(5),
 [y(t) =
--2*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+1/12*(-3*nu^2*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))+3*nu^2*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))+32*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`)/nu*epsilon+1/288*(288*`S__2,1`*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^2+15*nu^4*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+288*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*nu^2-96*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*nu^2+512*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2)/nu^2*epsilon^2+1/2304*(-10*nu^4*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))-28*nu^4*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-27*nu^4*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-800*`R__2,3`*nu^2*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))-4608*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2+2304*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`S__3,1`*nu+864*`S__2,1`*nu^2*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-288*`S__2,1`*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^2+3072*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*`S__2,1`)/nu*epsilon^3+1/1658880*(276480*nu^4*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*`S__2,1`+11796480*nu^2*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2*`S__2,1`+2211840*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*`S__3,1`*nu^3-2488320*`R__2,3`*`S__2,1`*nu^4*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-138240*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2*nu^4-1920000*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2*nu^4-188160*cos(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*nu^6-77760*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*nu^6-48000*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*nu^6+77760*nu^6*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`S__2,1`+46080*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^2*nu^4+414720*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`S__2,1`^2*nu^4-207360*cos(tau(t__0,t__1,t__2,
-t__3,t__4,t__5))*`S__3,1`*nu^5-491520*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^3*nu^2+4423680*nu^3*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__5,3`+675*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^8-3045*nu^8*cos(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-4941*nu^8*cos(9*tau(t__0,t__1,t__2,t__3,t__4,t__5))-1890*nu^8*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-6600*nu^8*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))-216000*nu^6*`S__2,1`*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+622080*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`S__3,1`*nu^5-3932160*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^3*nu^2+1310720*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^4)/nu^4*epsilon^4+1/66355200*(-99532800*`R__2,3`*`S__3,1`*nu^3*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-57600000*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`*`S__2,1`*nu^4-18662400*`S__2,1`^2*nu^4*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))+66355200*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__5,3`*nu^3+163840000*`R__2,3`^3*nu^2*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+22118400*`R__2,3`^3*nu^2*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-8640000*`S__3,1`*nu^5*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+8320000*`R__2,3`^2*nu^4*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+35123200*`R__2,3`^2*nu^4*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))+6220800*`R__2,3`^2*nu^4*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-2822400*nu^6*`S__2,1`*cos(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-720000*nu^6*`S__2,1`*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+2371680*`R__2,3`*nu^6*sin(9*tau(t__0,t__1,t__2,t__3,t__4,t__5))+1136800*`R__2,3`*nu^6*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))+1760000*`R__2,3`*nu^6*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+302400*`R__2,3`*nu^6*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-65025*nu^8*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))+42012*nu^8*sin(9*tau(t__0,t__1,t__2,t__3,t__4,t__5))+49797*nu^8*sin(11*tau(t__0,t__1,t__2,t__3,t__4,t__5))+84560*nu^8*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))+31625*nu^8*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+98304000*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__2,3`^4+66355200*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^3*`S__5,1`+66355200*nu^3*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))*`R__5,1`)/nu^3*epsilon^5,
+-2*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+(-3/4*nu*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))+1/4*nu*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon+(1/8*nu^2*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))-3/16*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^2+5/96*nu^2*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^2+(7/256*nu^3*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))-21/256*nu^3*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))+35/576*nu^3*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))-7/576*nu^3*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^3+(-73/12288*nu^4*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+47/1536*nu^4*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-1085/27648*nu^4*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+2149/110592*nu^4*cos(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-61/20480*nu^4*cos(9*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^4+(`R__5,1`*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+12971/4423680*nu^5*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))+2591/294912*nu^5*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-52885/2654208*nu^5*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+110621/6635520*nu^5*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-7457/1228800*nu^5*sin(9*tau(t__0,t__1,t__2,t__3,t__4,t__5))+5533/7372800*nu^5*sin(11*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^5,
 tau(t__0,t__1,t__2,t__3,t__4,t__5) =
-t__0-1/16*nu^2*t__2+17/3072*nu^4*t__4+_C1],
+t__0-1/16*nu^2*t__2+17/3072*nu^4*t__4],
 label="5th-Order VanDerPol Procedure Test"):
 
 end proc:
@@ -101,11 +99,17 @@ for j from leading_order to e_order do
 end do:
 
 # Generate initial conditions
-
-# The VanDerPol oscillator has a unique limit cycle; since
-# Poincare-Lindstedt can only find the limit cycles, it doesn't make
-# sense to include ICs
+tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
+for j from leading_order to e_order do
+  # Initial velocities (with respect to t__0)
+  ICs := ICs union {D[1](cat(y__,j))(tsZero)=0}:
+end do:
+# Change leading order IC
+ICs := ICs minus {cat(y__,leading_order)(tsZero)=0}:
+# The VanDerPol oscillator has a unique limit cycle; since
+# Poincare-Lindstedt can only find the limit cycles, we won't specify
+# the initial position, y__0(tsZero)
 
 const := {nu,a}:
 exclude_vars := {tau(ts)}:
