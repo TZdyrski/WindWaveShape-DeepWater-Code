@@ -455,20 +455,24 @@ end proc:
 
 SolveOrder := proc(
   PDEs::{set,list}(Or(`=`, `<>`)),
-  trial_functions::Or(set,list)({name,function}=algebraic),
   orth_basis::Or(set,list)(function),
   solving_order::integer,
   const::Or(set,list)(name):={},
-  {exclude_vars::Or(set,list)({name,function}):={},
+  {prev_sols::Or(set,list)({name,function}=algebraic):={},
+   trial_functions::Or(set,list)({name,function}=algebraic):={},
+   exclude_vars::Or(set,list)({name,function}):={},
    ind_vars::Or(set,list)({name,function}):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
    extract_type::{"trig","innerProduct"}:="trig",
    ranking::list(Or(set,list)):=[]},
   $)
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of trial functions `trial_functions` of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression` and a set/list of trial functions `trial_functions` of the same form to solve as ansatz to assist in solving the PDEs. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
-  # Insert trial functions
-  EvalSolutions(PDEs, trial_functions, exclude_vars):
+  # Insert previous solutions
+  EvalSolutions(PDEs, prev_sols, exclude_vars):
+
+  # Insert trial functions (using prev_sols to evaluate them)
+  EvalSolutions(%, [op(trial_functions), op(prev_sols)], exclude_vars):
 
   # Extract coefficients of orth_basis
   ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars,
@@ -480,7 +484,7 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
    end if:
 
   # Create pde system by adding constraints and initial conditions
-  [op(%), op(EvalSolutions(constraints, trial_functions,
+  [op(%), op(EvalSolutions(constraints, [op(trial_functions), op(prev_sols)],
     exclude_vars))]:
 
   # Solve system
@@ -490,6 +494,15 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   if(%  = {}) then
     error cat(`No solution found at order `, solving_order):
   end if:
+
+  # Add trial_function definitions (that appeared in PDEs) to the
+  # solutions (otherwise, the solutions will only contain the components
+  # of trial_solutions, but not the definitions themselves (ie, if
+  # trial_solutions had a term y__0(x) = A*sin(x) + B*cos(x), solutions
+  # would only contain the solutions for A and B, but not the definition
+  # of y__0(x) in terms of A and B
+  map(`union`, %, select(x -> member(lhs(x), indets(PDEs,
+    'assignable')), trial_functions)):
 
   return %:
 
@@ -1095,8 +1108,8 @@ local
   n:
 description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
-  # Begin populating solutions list with trial_functions
-  sols := convert(trial_functions,list):
+  # Create solutions list
+  sols := []:
 
   # Create ranking of solving variables
   ranking := []:
@@ -1105,10 +1118,10 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   unassign('n'):
   for n from 1 to numelems(pdes) do
     # Solve this order
-    SolveOrder(pdes[n], sols, orth_basis, n, const,
+    SolveOrder(pdes[n], orth_basis, n, const, ':-prev_sols'=sols,
       ':-exclude_vars'=exclude_vars, ':-constraints'=constraints,
       ':-extract_type'=extract_type, ':-ranking'=ranking,
-      ':-ind_vars'=ind_vars):
+      ':-ind_vars'=ind_vars, ':-trial_functions'=trial_functions):
 
     # Ensure we have only one, simplified solution set
     new_sols := PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
