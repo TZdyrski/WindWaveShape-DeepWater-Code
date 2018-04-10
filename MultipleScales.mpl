@@ -282,7 +282,7 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
   # Remove any `only_derivs` from `solutions`
   exclude_fcns, eval_fcns := selectremove((expr,arg) ->
-    member(lhs(expr),arg), solutions, only_derivs):
+    member(lhs(expr),arg), convert(solutions,D), only_derivs):
 
   # Unapply solutions to get them in functional form
   eval_fcns := UnapplyFuncs(eval_fcns):
