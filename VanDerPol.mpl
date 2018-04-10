@@ -44,7 +44,7 @@ end proc:
 VanDerPol := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order}, # number of time scales to implement
+   t_num::integer:=e_order-leading_order+1}, # number of time scales to implement
   $)
 local
   PDEs,
@@ -71,7 +71,7 @@ PDEs := {diff(y(t),t,t) -epsilon*nu*(1-y(t)^2)*diff(y(t),t)+ y(t) = 0}:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
-  MultipleScales:-IndGen({t}, e_order-leading_order))):
+  MultipleScales:-IndGen({t}, t_num))):
 
 # Create constraints
 constraints := {`R__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:

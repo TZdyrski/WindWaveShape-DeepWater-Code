@@ -40,7 +40,7 @@ end proc:
 StokesWaves := proc(
   e_order::integer:=3, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order, # number of time scales to implement
+   t_num::integer:=e_order-leading_order+1, # number of time scales to implement
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
    pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
   $)
@@ -71,7 +71,7 @@ read("MultipleScales.mpl"):
 # Since P is proportional to e*Eta, p__n will be defined in terms of
 # eta__(n-1); therefore, we need eta__0 to be defined
 unassign('j'):
-eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num),x):
+eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num-1),x):
 
 # Define our system of equations
 INCOMP := diff(phi(t,x,z),x,x) + diff(phi(t,x,z),z,z) = 0:
@@ -94,7 +94,7 @@ PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
-  MultipleScales:-IndGen({t}, e_order-leading_order))):
+  MultipleScales:-IndGen({t}, t_num))):
 
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
@@ -138,7 +138,7 @@ for j from leading_order to e_order do
 end do:
 
 # Generate initial conditions
-tsZero := seq(0,j=0..t_num):
+tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
 for j from leading_order to e_order do
   # Initial position
