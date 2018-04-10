@@ -49,7 +49,9 @@ end proc:
 Duffing := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order+1}, # number of time scales to implement
+   t_num::integer:=e_order-leading_order+1, # number of time scales to implement
+   MMS::truefalse:=false}, # if true (default: false), use the method of
+                           # multiple scales instead of the Poincare-Lindstedt method
   $)
 local
   PDEs,
@@ -64,7 +66,8 @@ local
   l,
   const,
   exclude_vars,
-  assumptions:
+  assumptions,
+  constantsToReplace:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -121,6 +124,23 @@ exclude_vars := {tau(ts)}:
 
 assumptions := {a::positive, nu::positive}:
 
+# Change from Poincare-Lindstedt to method of multiple scales (except
+# for leading order, as they are equivalent)
+if MMS and e_order-leading_order > 0 then
+  # Determine all constants
+  constantsToReplace := indets(trial_functions, 'assignable'(name)) minus
+    const minus {ts}:
+  # Replace constants with slow-time-dependent functions
+  trial_functions := subsindets(trial_functions, {map(identical,
+    constantsToReplace)}, x -> x(ts[2])):
+  constraints := subsindets(constraints, {map(identical,
+    constantsToReplace)}, x -> x(ts[2])):
+
+  # For method of multiple scales, we cannot apply ICs to highest order
+  # solution
+  ICs := remove((x,y) -> has(lhs(x),y), ICs, cat(y__,e_order)):
+end if:
+
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
@@ -134,4 +154,4 @@ end proc:
 
 end module:
 
-Duffing:-Duffing(3);
+Duffing:-Duffing(2, 'MMS'=true);
