@@ -37,6 +37,9 @@ local
   UnapplyFuncs,
   UpdateRanking:
 
+global
+  `inttrans/expandc`:
+
 export
   CombineSolutions,
   CompleteSystem,
@@ -52,6 +55,31 @@ export
   UnitTests,
   VerifyAndCombine,
   VerifySolution:
+
+# Bug Fix submitted by vv at
+# www.mapleprimes.com/questions/224385-Bug-Corrected-In-Inttranshilbert
+`inttrans/expandc` := proc(expr, t)
+local xpr, j, econst, op1, op2;
+      xpr := expr;
+      for j in indets(xpr,specfunc(`+`,exp)) do
+          econst := select(type,op(j),('freeof')(t));
+          if 0 < nops(econst) and econst <> 0 then
+              xpr := subs(j = ('exp')(econst)*combine(j/('exp')(econst),exp),xpr)
+          end if
+      end do;
+      for j in indets(xpr,{('cos')(linear(t)), ('sin')(linear(t))}) do
+          if type(op(j),`+`) then
+              op1:=select(has, op(j),t);
+              op2:=op(j)-op1;
+              if op(0,j) = sin then
+                  xpr := subs(j = cos(op2)*sin(op1)+sin(op2)*cos(op1),xpr)
+              else
+                  xpr := subs(j = cos(op1)*cos(op2)-sin(op1)*sin(op2),xpr)
+              end if
+          end if
+      end do;
+      return xpr
+end proc:
 
 AppendSols := proc(
   existing_sols::Or(set,list)({name,function}=algebraic),
