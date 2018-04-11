@@ -457,8 +457,8 @@ SolveOrder := proc(
   PDEs::{set,list}(Or(`=`, `<>`)),
   orth_basis::Or(set,list)(function),
   solving_order::integer,
-  const::Or(set,list)(name):={},
-  {prev_sols::Or(set,list)({name,function}=algebraic):={},
+  {const::Or(set,list)(name):={},
+   prev_sols::Or(set,list)({name,function}=algebraic):={},
    trial_functions::Or(set,list)({name,function}=algebraic):={},
    exclude_vars::Or(set,list)({name,function}):={},
    ind_vars::Or(set,list)({name,function}):={},
@@ -488,7 +488,7 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     exclude_vars))]:
 
   # Solve system
-  SolveEquations(%, const, ':-ranking'=ranking, ':-ind_vars'=ind_vars):
+  SolveEquations(%, ':-const'=const, ':-ranking'=ranking, ':-ind_vars'=ind_vars):
 
   # Make sure solution set is not empty
   if(%  = {}) then
@@ -534,8 +534,8 @@ end proc:
 
 SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
-  const::Or(set,list)(name):={},
-  {ranking::list(Or(set,list)):=[],
+  {const::Or(set,list)(name):={},
+   ranking::list(Or(set,list)):=[],
    ind_vars::Or(set,list)({name,function}):={}},
   $)
 local
@@ -597,7 +597,7 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
   EvalSolutions(ICs, sols):
 
   # Solve initial conditions
-  SolveEquations(%, const, ':-ind_vars'=ind_vars):
+  SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars):
 
   # Make sure solution set is not empty
   if(%  = {}) then
@@ -1118,7 +1118,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   unassign('n'):
   for n from 1 to numelems(pdes) do
     # Solve this order
-    SolveOrder(pdes[n], orth_basis, n, const, ':-prev_sols'=sols,
+    SolveOrder(pdes[n], orth_basis, n, ':-const'=const, ':-prev_sols'=sols,
       ':-exclude_vars'=exclude_vars, ':-constraints'=constraints,
       ':-extract_type'=extract_type, ':-ranking'=ranking,
       ':-ind_vars'=ind_vars, ':-trial_functions'=trial_functions):
