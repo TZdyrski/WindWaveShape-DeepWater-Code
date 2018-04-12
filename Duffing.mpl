@@ -154,4 +154,4 @@ end proc:
 
 end module:
 
-Duffing:-Duffing(2, 'MMS'=true);
+Duffing:-Duffing(2);

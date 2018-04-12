@@ -149,4 +149,4 @@ end proc:
 
 end module:
 
-VanDerPol:-VanDerPol(1, 'MMS'=true);
+VanDerPol:-VanDerPol(1);
