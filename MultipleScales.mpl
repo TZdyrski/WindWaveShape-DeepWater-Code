@@ -931,7 +931,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
 
   # Generate perturbation series for dependent variables
   DepDef := map(x -> x = add(cat(op(0,x),__,j)(op(x))*expansion_var^j,
-    j=leading_order..expansion_order), %):
+    j=0..expansion_order), %):
 
   # Replace independent scales with their expansions
   DepDef := map(x -> lhs(x) = eval(rhs(x), IndFuncExpnd), %):

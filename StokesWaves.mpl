@@ -45,7 +45,6 @@ StokesWaves := proc(
    pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
   $)
 local
-  eta__0,
   INCOMP,
   BOT_BC,
   KIN_BC,
@@ -68,10 +67,7 @@ local
 read("MultipleScales.mpl"):
 
 
-# Since P is proportional to e*Eta, p__n will be defined in terms of
-# eta__(n-1); therefore, we need eta__0 to be defined
 unassign('j'):
-eta__0 := unapply(0, seq(cat(t__,j),j=0..t_num-1),x):
 
 # Define our system of equations
 INCOMP := diff(phi(t,x,z),x,x) + diff(phi(t,x,z),z,z) = 0:
@@ -126,6 +122,9 @@ for j from leading_order to e_order do
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
 end do:
+# Add steady-state conditions
+trial_functions := trial_functions union {'eta__0'(ts,x) = 0,
+  'phi__0'(ts,x,z) = 0}:
 
 orth_basis := {}:
 multiplier:=0:
