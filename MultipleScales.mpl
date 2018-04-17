@@ -1197,6 +1197,20 @@ CodeTools:-Test(TrigExpand(p*cos(-tau(t)+psi),
   {tau(t)}), p*cos(tau(t))*cos(psi)+p*sin(tau(t))*sin(psi),
   label="TrigExpand Test 3"):
 
+# Test bug fixes
+CodeTools:-Test(
+  expand(inttrans:-hilbert(sin(a)*sin(t+b), t, s)),
+  -sin(s)*sin(a)*sin(b)+cos(s)*sin(a)*cos(b),
+  label="inttrans:-hilbert Bug Fix Test"):
+CodeTools:-Test(
+  PDEtools:-Solve({diff(A(t),t) = A(t)*x}, {A(t)}, ivars={x,t}),
+  {A(t)=0},
+  label="PDEtools:-Solve Pass-Through Parameters Bug Fix Test"):
+CodeTools:-Test(
+  PDEtools:-Solve({D(B)(x) = 0, A()* D(B)(x) = 0}, [{A(), B(x)}]),
+  {A() = A(), B(x) = _C1},
+  label="PDEtools:-Solve Empty Function Bug Fix Test"):
+
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 {y__0(t__0,t__1)^3*nu+y__1(t__0,t__1)+2*Diff(Diff(y__0(t__0,t__1),t__0),t__1)+Diff(Diff
