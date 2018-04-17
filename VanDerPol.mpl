@@ -2,7 +2,7 @@
 #
 # Solves the Van der Pol oscillator using the method of multiple scales.
 #
-# Written for Maple 2017
+# Written for Maple 2018
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 20 March 2018
 

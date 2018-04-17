@@ -4,7 +4,7 @@
 # - A package used for solving systems of nonlinear partial differential
 #   equations using the Method of Multiple Scales
 #
-# Written for Maple 2017
+# Written for Maple 2018
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 March 2018
 
@@ -18,7 +18,6 @@ local
   DedupNamesFuncs,
   DedupRanking,
   DependentVars,
-  EmptyFuncs,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
@@ -316,19 +315,6 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
 end proc:
 
-EmptyFuncs := proc(
-  exprs::Or(set,list),
-  $)
-
-  # Maple2017 bug: having functions with zero arguments (eg, f() ) causes
-  # PDEtools/Solve to throw an error. Workaround: replace functions of a
-  # single argument with their name (ie, replace f() with f).
-  subsindets[2](exprs, anyfunc(), 0, op);
-
-  return %:
-
-end proc:
-
 ExtractCoeffs := proc (
   exprs::Or(set,list)(equation),
   orth_basis::Or(set,list)(function),
@@ -545,35 +531,14 @@ description "Solve a set of equation/inequations by determining the depenendent 
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
 
-  # Change functions of zero arguments to names
-  EmptyFuncs(%):
-
   # Prepend solutions to ranking
   [%, op(ranking)]:
 
   # Remove duplicate rankings
   new_ranking := DedupRanking(%):
 
-  # Bug in Maple2017: PDEtools/Solve doesn't pass the ivars option
-  # through to casesplit. This is a problem in case some independent
-  # variables appear in the equation, but not as parameters (eg: D(A)(t)
-  # = A(t)*x with both x and t as ivars; here, the only solution is A(t)
-  # = 0. Workaround: add fake function depending on all the independent
-  # variables so the PDEtools/Solve recognizes them as independent
-  # variables. Note: it is important that fake_func be unioned into one
-  # of the existing sets of ranking, otherwise PDEtools/Solve won't be
-  # able to solve (another facet of this bug). For instance, if
-  # new_ranking is [{a,b,c}], then [fake_func, {a,b,c}] will *not* work.
-  # Instead, it must be [{fake_func,a,b,c}].
-  eqn_sys:
-  if ind_vars <> {} then
-    new_ranking := [op(1,new_ranking) union {fake_func(op(ind_vars))},
-      op(subsop(1=NULL,new_ranking))]:
-    [op(eqn_sys), fake_func(op(ind_vars)) = 0]:
-  end if:
-
   # Solve system
-  {PDEtools:-Solve(%, new_ranking, 'ivars'=ind_vars)}:
+  {PDEtools:-Solve(eqn_sys, new_ranking, 'ivars'=ind_vars)}:
 
   # Make sure it's fully evaluated
   value(%):
@@ -803,9 +768,6 @@ description "Given a ranking as a list of sets/lists and a set/list of solutions
     # Replace rankings with sols
     old_ranking := subs(name = op(%), old_ranking):
   end do:
-
-  # Change functions of zero arguments to names
-  EmptyFuncs(%):
 
   # Remove duplicates from ranking
   DedupRanking(%):

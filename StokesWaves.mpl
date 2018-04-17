@@ -3,7 +3,7 @@
 # Solves the Stokes Wave problem using the method of multiple scales.
 # Solves the irrotational Euler equations with a free surface.
 #
-# Written for Maple 2017
+# Written for Maple 2018
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2018
 
