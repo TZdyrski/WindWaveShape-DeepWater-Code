@@ -50,14 +50,20 @@ interface(ansi=true, errorbreak=2):
 
 # Define our system of equations
 PDEs := [
-(d+1)*(diff(Gamma(t,x)^2*P(t,x)*u0(t,x)^2,t) +
-diff(Gamma(t,x)^2*P(t,x)*u0(t,x)*u1(t,x),x)) - diff(P(t,x),t)=0,
-(d+1)*(diff(Gamma(t,x)^2*P(t,x)*u0(t,x)*u1(t,x),t) +
-diff(Gamma(t,x)^2*P(t,x)*u1(t,x)^2,x)) + diff(P(t,x),x)=0,
--u0(t,x)^2 + u1(t,x)^2 = -1
+diff(Gamma(t,x)*n(t,x),t) + diff(Gamma(t,x)*n(t,x)*u(t,x),x) = 0,
+diff(Gamma(t,x)*(e(t,x)+P(t,x)),t) +
+  diff(Gamma(t,x)*(e(t,x)+P(t,x))*u(t,x),x) - diff(P(t,x),t) =
+  Gamma(t,x)*n(t,x)*ee*E(t,x)*u(t,x),
+Gamma(t,x)^2*(e(t,x)+P(t,x))*(diff(u(t,x),t) + u(t,x)*diff(u(t,x),x)) =
+  -(u(t,x)*diff(P(t,x),t) + diff(P(t,x),x)) + n(t,x)*ee*(E(t,x) +
+  u(t,x)*B(t,x))
 ]:
-#PDEs := eval(PDEs, {Gamma = ((t,x) -> 1/sqrt(1-u1(t,x)^2))}):
-PDEs := eval(PDEs, {Gamma = ((t,x) -> 1+u1(t,x)^2+u1(t,x)^4)}):
+PDEs := eval(PDEs,
+  {Gamma = ((t,x) -> 1+u(t,x)^2),
+  B=0, E=((t,x) -> 4*Pi*ee*d1*d2/kappa/(d1+d2)*(diff(n(t,x),x) +
+  d1*d2*diff(n(t,x),x,x,x)))}):
+# Dirac fluid
+#PDEs := eval(PDEs, {e = ((t,x) -> d*P(t,x))}):
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
@@ -74,26 +80,27 @@ for j from leading_order_eqs to e_order do
   multiplier := multiplier + 1:
 
   cat(`Pcons__`,j)+
-  add(cat(`PS__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
-  add(cat(`PC__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
+  add(cat(`PC__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
+  add(cat(`PS__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
   convert(%,expsincos):
   trial_functions := trial_functions union {cat(P__,j)(ts,x) = %}:
 
-  cat(`U0cons__`,j)+
-  add(cat(`U0C__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
-  add(cat(`U0S__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
+  cat(`ucons__`,j)+
+  add(cat(`uC__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
+  add(cat(`uS__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
   convert(%,expsincos):
-  trial_functions := trial_functions union {cat(u0__,j)(ts,x) = %}:
+  trial_functions := trial_functions union {cat(u__,j)(ts,x) = %}:
 
-  cat(`U1cons__`,j)+
-  add(cat(`U1C__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
-  add(cat(`U1S__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
+  cat(`ncons__`,j)+
+  add(cat(`nC__`,j,`,`,l)*cos(l*(x+tau(ts))),l=1..multiplier)+
+  add(cat(`nS__`,j,`,`,l)*sin(l*(x+tau(ts))),l=1..multiplier):
   convert(%,expsincos):
-  trial_functions := trial_functions union {cat(u1__,j)(ts,x) = %}:
+  trial_functions := trial_functions union {cat(n__,j)(ts,x) = %}:
 end do:
 trial_functions := remove((x,y) -> member(lhs(x),y), trial_functions,
-  {P__0(ts,x),u0__0(ts,x),u1__0(ts,x)}):
-trial_functions := trial_functions union {P__0(ts,x) = P0, u0__0(ts,x) = 1, u1__0(ts,x) = 0}:
+  {P__0(ts,x),u__0(ts,x),n__0(ts,x)}):
+trial_functions := trial_functions union {P__0(ts,x) = P0, u__0(ts,x)=0,
+  n__0(ts,x) = n0}:
 
 orth_basis := {}:
 multiplier:=0:
@@ -122,11 +129,11 @@ ICs := ICs minus {cat(y__,leading_order_eqs)(tsZero)=0}:
 # the initial position, y__0(tsZero)
 ICs := {}:
 
-const := {d, P0}:
+const := {d, d1, d2, ee, P0, n0, kappa}:
 exclude_vars := {tau(ts)}:
 ind_vars := {x}:
 
-assumptions := {d::positive, P0::positive}:
+assumptions := {}:
 
 # Change from Poincare-Lindstedt to method of multiple scales (except
 # for leading order, as they are equivalent)
@@ -151,7 +158,8 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, ':-ind_vars'=ind_vars,
   'exclude_vars'=exclude_vars, 'ICs'=ICs, ':-assumptions'=assumptions,
-  'extract_type'="innerProduct"):
+  'extract_type'="innerProduct",
+  'scales_order'=t_num):
 
 return %:
 
@@ -159,4 +167,4 @@ end proc:
 
 end module:
 
-Graphene:-Graphene(1);
+Graphene:-Graphene(2, 't_num'=1);
