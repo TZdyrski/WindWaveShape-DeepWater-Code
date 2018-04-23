@@ -167,4 +167,4 @@ end proc:
 
 end module:
 
-Graphene:-Graphene(2, 't_num'=1);
+Graphene:-Graphene(2, 't_num'=2);
