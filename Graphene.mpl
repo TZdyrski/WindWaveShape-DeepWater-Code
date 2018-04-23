@@ -60,7 +60,7 @@ Gamma(t,x)^2*(e(t,x)+P(t,x))*(diff(u(t,x),t) + u(t,x)*diff(u(t,x),x)) =
 ]:
 PDEs := eval(PDEs,
   {Gamma = ((t,x) -> 1+u(t,x)^2),
-  B=0, E=((t,x) -> 4*Pi*ee*d1*d2/kappa/(d1+d2)*(diff(n(t,x),x) +
+  B=0, E=((t,x) -> epsilon*4*Pi*ee*d1*d2/kappa/(d1+d2)*(diff(n(t,x),x) +
   d1*d2*diff(n(t,x),x,x,x)))}):
 # Dirac fluid
 #PDEs := eval(PDEs, {e = ((t,x) -> d*P(t,x))}):
