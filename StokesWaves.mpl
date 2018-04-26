@@ -42,7 +42,8 @@ StokesWaves := proc(
   {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
    t_num::integer:=e_order-leading_order+1, # number of time scales to implement
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
-   pres_forcing::truefalse:=false},  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
+   pres_forcing::truefalse:=false,  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
+   eps_def::{"amplitude","fundamental","height",""}:="amplitude"}, # Choose the definition of the small parameter epsilon: if "amplitude", the epsilon is defined such that the amplitude at the crest is epsilon; if "fundamental", then epsilon is the coefficient of the first harmonic sin(x-tau); if "height" then epsilon is defined to be the height, that is the distance from crest to trough, if empty, no explicit definition is made and the various homogenous terms are left arbitrary
   $)
 local
   INCOMP,
@@ -140,14 +141,39 @@ end do:
 tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
 for j from leading_order to e_order do
-  # Height at origin (just to make things nicer)
-  ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
+  if eps_def = "amplitude" then
+    # Use epsilon = ak with a the amplitude at the origin
+    ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
+  elif eps_def = "fundamental" then
+    # Use epsilon = ak with a the coefficient of cos(x+tau)
+    ICs := ICs union {%coeff(cat(eta__,j)(ts,x),cos(x+tau(ts)))=0}:
+  elif eps_def = "height" then
+    # Use epsilon = ak with a the half-height
+    ICs := ICs union {cat(eta__,j)(tsZero,0) - cat(eta__,j)(tsZero,Pi) = 0}:
+  end if:
+
   # Put crest at origin (x-slope zero)
   ICs := ICs union {D[t_num+1](cat(eta__,j))(tsZero,0)=0}:
 end do:
-# Change leading order IC
-ICs := ICs minus {cat(eta__,leading_order)(tsZero,0) = 0}
-  union {cat(eta__,leading_order)(tsZero,x) = A*cos(x), tau(tsZero) = 0}:
+
+# Change leading order behavior
+j := leading_order:
+if eps_def = "amplitude" then
+  # Change leading order IC for a the amplitude at the origin
+  ICs := ICs minus {cat(eta__,j)(tsZero,0) = 0} union
+    {cat(eta__,j)(tsZero,0) = A}:
+elif eps_def = "fundamental" then
+  # Change leading order IC for a the coefficent of cos(x+tau)
+  ICs := ICs minus {%coeff(cat(eta__,j)(ts,x),cos(x+tau(ts)))=0}
+    union {%coeff(cat(eta__,j)(ts,x),cos(x+tau(ts)))=A}:
+elif eps_def = "height" then
+  # Change leading order IC for a the half-height
+  ICs := ICs minus {cat(eta__,j)(tsZero,0) - cat(eta__,j)(tsZero,Pi) = 0}
+    union {cat(eta__,j)(tsZero,0) - cat(eta__,j)(tsZero,Pi) = 2*A}:
+end if:
+
+# Add IC for tau
+ICs := ICs union {tau(tsZero) = 0}:
 
 # Specify constants (including leading amplitude)
 const := {p, psi__p, A}:
