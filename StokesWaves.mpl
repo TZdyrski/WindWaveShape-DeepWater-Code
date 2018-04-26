@@ -42,7 +42,7 @@ StokesWaves := proc(
   {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
    t_num::integer:=e_order-leading_order+1, # number of time scales to implement
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
-   pres_forcing::truefalse:=false,  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
+   press::truefalse:=false,  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
    eps_def::{"amplitude","fundamental","height",""}:="amplitude"}, # Choose the definition of the small parameter epsilon: if "amplitude", the epsilon is defined such that the amplitude at the crest is epsilon; if "fundamental", then epsilon is the coefficient of the first harmonic sin(x-tau); if "height" then epsilon is defined to be the height, that is the distance from crest to trough, if empty, no explicit definition is made and the various homogenous terms are left arbitrary
   $)
 local
@@ -79,7 +79,7 @@ DYN_BC := P(t,x) + eta(t,x) + diff(phi(t,x,z),t) +
   1/2*(diff(phi(t,x,z),x)^2 + diff(phi(t,x,z),z)^2):
 
 # Define form of pressure forcing
-if not pres_forcing then
+if not press then
   DYN_BC := eval(DYN_BC, P=0):
 end if:
 
