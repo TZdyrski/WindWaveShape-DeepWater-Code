@@ -140,10 +140,10 @@ end do:
 tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
 for j from leading_order to e_order do
-  # Initial position
+  # Height at origin (just to make things nicer)
   ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
-  # Initial slope (with respect to x)
-  ICs := ICs union {D[e_order-leading_order+2](cat(eta__,j))(tsZero,0)=0}:
+  # Put crest at origin (x-slope zero)
+  ICs := ICs union {D[t_num+1](cat(eta__,j))(tsZero,0)=0}:
 end do:
 # Change leading order IC
 ICs := ICs minus {cat(eta__,leading_order)(tsZero,0) = 0}
