@@ -1107,7 +1107,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
   if ICs <> {} then
     # Apply initial conditions
-    SolveICs(ICs, sols, const):
+    SolveICs(ICs, sols, const, ':-ind_vars'=ind_vars):
 
     # Ensure we have only one, simplified solution set
     PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
