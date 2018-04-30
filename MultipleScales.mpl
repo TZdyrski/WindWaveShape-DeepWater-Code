@@ -336,7 +336,6 @@ description "Given a set or list of functions `orth_basis`, extract the componen
 
 end proc:
 
-
 IndependentVars := proc(
   exprs::Or(set,list),
   $)
