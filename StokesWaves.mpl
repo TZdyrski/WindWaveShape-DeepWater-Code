@@ -51,6 +51,7 @@ local
   KIN_BC,
   DYN_BC,
   PDEs,
+  solve_eqns,
   ts,
   constraints,
   trial_functions,
@@ -88,6 +89,7 @@ KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
+solve_eqns := 3..4:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
@@ -187,7 +189,8 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, ':-scales'=t,
   ':-leading_order'=leading_order, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
-  ':-assumptions'=assumptions, ':-ind_vars'=ind_vars):
+  ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
+  ':-solve_eqns'=solve_eqns):
 
 return %:
 

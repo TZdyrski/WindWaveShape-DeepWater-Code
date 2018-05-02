@@ -811,7 +811,8 @@ CompleteSystem := proc(
    ICs::Or(set,list)(equation):={},
    exclude_vars::Or(set,list)({function,name}):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
-   extract_type::{"trig","innerProduct"}:="trig"},
+   extract_type::{"trig","innerProduct"}:="trig",
+   solve_eqns::{range,int}:={}},
   $)
 local
   pdes,
@@ -820,12 +821,17 @@ local
   sols:
 local
   new_ind_vars:
-description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Relevant parameters are documented in those functions.":
+description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Relevant parameters are documented in those functions.  The only new option is solve_eqs: if eqns is a list and solve_eqns is an integer or range of integers, then only those indexed equations in eqns will be solved (all will be verified though). This is useful if some of the equations can be solved exactly and are used to constrain trail_functions.":
 
   # Generate order-by-order expansion of equations
   pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(eqns,
     expansion_order, ':-scales'=scales, ':-scales_order'=scales_order,
     ':-leading_order'=leading_order, ':-ind_vars'=ind_vars):
+
+  if type(eqns, list) and solve_eqns <> {} then
+    # Only pass equations to be solved
+    pdes := map(x -> [op(solve_eqns, x)], pdes):
+  end if:
 
   sols := MultipleScales:-SolveSystem(pdes, trial_functions,
     orth_basis, ':-const'=const, ':-constraints'=constraints,
