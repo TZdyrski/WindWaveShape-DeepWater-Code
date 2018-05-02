@@ -119,6 +119,10 @@ end do:
 ICs := ICs minus {cat(y__,leading_order)(tsZero)=0} union
   {cat(y__,leading_order)(tsZero) = a}:
 
+# Add IC for tau
+ICs := ICs union {tau(tsZero) = 0}:
+
+# Specify constants (including leading amplitude)
 const := {nu,a}:
 exclude_vars := {tau(ts)}:
 

@@ -114,6 +114,10 @@ ICs := ICs minus {cat(y__,leading_order)(tsZero)=0}:
 # Poincare-Lindstedt can only find the limit cycles, we won't specify
 # the initial position, y__0(tsZero)
 
+# Add IC for tau
+ICs := ICs union {tau(tsZero) = 0}:
+
+# Specify constants (including leading amplitude)
 const := {nu,a}:
 exclude_vars := {tau(ts)}:
 
