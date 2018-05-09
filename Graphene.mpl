@@ -182,4 +182,98 @@ end proc:
 
 end module:
 
-Graphene:-Graphene(2, 't_num'=2);
+Graphene:-Graphene(2, 't_num'=2):
+pdes := %:
+
+# Equilibrium Solution
+eval(pdes, {
+  n__0 = ((t0,t1,x) -> n0),
+  P__0 = ((t0,t1,x) -> P0),
+  e__0 = ((t0,t1,x) -> e0),
+  u__0 = 0
+}):
+
+## First-order
+# Solutions
+eval(%, {
+  n__1 = ((t0,t1,x) -> n0/(e0+P0)*e__1(t0,t1,x)),
+  u__1 = ((t0,t1,x) -> v0/(e0+P0)*e__1(t0,t1,x))
+}):
+
+# Travelling wave solutions
+eval(%, {
+  P__1 = ((t0,t1,x) -> P1(x-v0*t0-v1*t1)),
+  e__1 = ((t0,t1,x) -> e1(x-v0*t0-v1*t1)),
+  P__2 = ((t0,t1,x) -> P2(x-v0*t0-v1*t1)),
+  e__2 = ((t0,t1,x) -> e2(x-v0*t0-v1*t1)),
+  u__2 = ((t0,t1,x) -> u2(x-v0*t0-v1*t1)),
+  n__2 = ((t0,t1,x) -> n2(x-v0*t0-v1*t1))
+}):
+
+# Dirac solution
+eval(%, {
+  e0 = P0*d,
+  e1 = ((phi) -> P1(phi)*d),
+  e2 = ((phi) -> P2(phi)*d)
+}):
+
+# Velocity solution
+eval(%, {
+  v0 = 1/sqrt(d)*sqrt(1-d*A*n0^2/P0/(d+1))
+}):
+
+## Second-order
+
+# Move to lhs
+map2(map,x -> lhs(x) - rhs(x) = 0, %):
+
+# Only consider third-order equation
+%[2]:
+
+# Remove higher order terms
+-A*n0*d*%[1] + v0*d*%[3] + %[2]:
+eval(%, {
+  v0 = 1/sqrt(d)*sqrt(1-d*A*n0^2/P0/(d+1))
+}):
+
+# Simplify
+expand(%):
+simplify(%):
+%/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)-d*A*n0^2)/P0/(d+1)):
+eval(%, P1 = (x->(d+1)/d/n0*P0*n1(x))):
+result := subs((-sqrt((P0*(d+1)-d*A*n0^2)/P0/(d+1))*t__0+(-t__1*v1 +
+  x)*sqrt(d))/sqrt(d)=X,%):
+expand(%):
+result := simplify(lhs(%)):
+
+
+## Cleaner form of solution
+1/2*A*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X) +
+  v0^2*P0^4*(d+1)^4*d*v1*D(n1)(X)/n0 +
+  v0*(d+1)^2*P0^2/d/n0^2*(A^2*n0^4*d^2+1/2*A*P0*n0^2*d*(3*d-5)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X)*D(n1)(X):
+expand(%):
+simplify(%):
+compat := %:
+
+# Verify cleaner form is equivalent
+verify(result,%):
+#print(%):
+
+# General form of solution to KdV
+#0 = -c*D(f)(x) + N*D[1,1,1](f)(x) -M*f(x)*D(f)(x):
+#eval(%,f = (x -> -3/M*c*sech(sqrt(c)/2*x/sqrt(N))^2)):
+
+# Generate solution
+c := -v0^2*P0^4*(d+1)^4*d*v1/n0:
+N := 1/2*A*v0*d*(d+1)^3*P0^3*n0*d1*d2:
+M := -v0*(d+1)^2*P0^2/d/n0^2*(A^2*n0^4*d^2+1/2*A*P0*n0^2*d*(3*d-5)*(d+1)+P0^2*(d+1)*(1-d^2)):
+sol := -3/M*c*sech(sqrt(c)/2*X/sqrt(N))^2:
+
+# Verify solution
+eval(compat, n1 = unapply(sol,X)):
+
+print(`Verifying`):
+simplify(%):
+print(%):
+print(`Soliton Solution`):
+print(sol):
