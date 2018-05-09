@@ -41,7 +41,11 @@ local
   ind_vars,
   assumptions,
   constantsToReplace,
-  unit:
+  unit,
+  pdes,
+  IndDefs,
+  DepDefs,
+  new_ind_vars:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -67,6 +71,14 @@ PDEs := eval(PDEs,
 
 # Dirac fluid
 #PDEs := eval(PDEs, {e = ((t,x) -> d*P(t,x))}):
+
+ind_vars := {x}:
+
+pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(PDEs,
+  e_order, ':-scales'=t, ':-scales_order'=t_num,
+  ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars)[1..4]:
+
+return pdes:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
