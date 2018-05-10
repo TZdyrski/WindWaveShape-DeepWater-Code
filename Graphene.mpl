@@ -21,7 +21,7 @@
 #
 ## Define other functions
 #{U[~mu] = Gamma(X)*Vector([u(X),0,0,1]),
-#J[~mu]=n(X)*U[~mu],
+#J[~mu]=-ee*n(X)*U[~mu],
 #T[~mu,~nu]=(e(X) + P(X))*U[~mu]*U[~nu] + P(X)*g_[~mu,~nu],
 #A[~mu]=[0,0,0,AA/ee*(n(X) + epsilon*d1*d2*diff(n(X),x1,x1))]}:
 #Define(op(%)):
@@ -35,8 +35,8 @@
 ## Define equations
 #PDEs := [
 #d_[mu](J[~mu])=0,
-#d_[mu](T[~0,~mu]) = -ee*F[~0,~mu].J[mu],
-#d_[mu](T[~i,~mu]) = -ee*F[~i,~mu].J[mu]
+#d_[mu](T[~0,~mu]) = F[~0,~mu].J[mu],
+#d_[mu](T[~i,~mu]) = F[~i,~mu].J[mu]
 #]:
 #
 #PDEs := SumOverRepeatedIndices(%):
@@ -173,15 +173,12 @@ interface(ansi=true, errorbreak=2):
 
 # Define our system of equations
 PDEs :=
-[diff(n(x,t),x)*Gamma(x,t)*u(x,t)+n(x,t)*diff(Gamma(x,t),x)*u(x,t)+n(x,t)*Gamma(x,t)*diff(u(x,t),x)+diff(n(x,t),t)*Gamma(x,t)+n(x,t)*diff(Gamma(x,t),t)
-= 0, (diff(e(x,t),x)+diff(P(x,t),x))*Gamma(x,t)^2*u(x,t)+2*
-(e(x,t)+P(x,t))*Gamma(x,t)*u(x,t)*diff(Gamma(x,t),x)+(e(x,t)+P(x,t))*Gamma(x,t)^2*diff(u(x,t),x)+(diff(e(x,t),t)+diff(P(x,t),t))*Gamma(x,t)^2+2*(e(x,t)+P(x,t))*Gamma(x,t)*diff(Gamma(x,t),t)-diff(P(x,t),t)
-= AA*n
-(x,t)*Gamma(x,t)*u(x,t)*(epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x)+diff(n(x,t),x)),
-Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*e(x,t)+Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*P(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*e(x,t)+Gamma
-(x,t)^2*diff(u(x,t),t)*P(x,t)+diff(P(x,t),t)*u(x,t)+diff(P(x,t),x) =
--AA*n(x,t)*Gamma(x,t)*(diff(diff(diff(n(x,t),x),x),x)*u(x,t)^2*d1*d2*epsilon-epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x)+diff(n(x,t),x)*u(x,t
-)^2-diff(n(x,t),x))]:
+[diff(n(x,t),x)*Gamma(x,t)*u(x,t)+n(x,t)*diff(Gamma(x,t),x)*u(x,t)+n(x,t)*Gamma(x,t)*diff(u(x,t),x)+n(x,t)*diff(Gamma(x,t),t)+diff(n(x,t),t)*
+Gamma(x,t) = 0, (diff(e(x,t),x)+diff(P(x,t),x))*Gamma(x,t)^2*u(x,t)+2*(e(x,t)+P(x,t))*Gamma(x,t)*u(x,t)*diff(Gamma(x,t),x)+(e(x,t)+P(x,t))*Gamma(x,t
+)^2*diff(u(x,t),x)+(diff(e(x,t),t)+diff(P(x,t),t))*Gamma(x,t)^2+2*(e(x,t)+P(x,t))*Gamma(x,t)*diff(Gamma(x,t),t)-diff(P(x,t),t) = AA*(diff(n(x,t),x)+
+epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x))*n(x,t)*Gamma(x,t)*u(x,t), Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*e(x,t)+Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*
+P(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*e(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*P(x,t)+diff(P(x,t),t)*u(x,t)+diff(P(x,t),x) = -Gamma(x,t)*n(x,t)*AA*(diff(n(x,t
+),x)+epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x))*(u(x,t)^2-1)]:
 
 Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
 PDEs := eval(PDEs,%):
