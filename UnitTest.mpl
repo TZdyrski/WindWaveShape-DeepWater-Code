@@ -15,6 +15,7 @@ read("LinDamped.mpl"):
 read("VanDerPol.mpl"):
 read("Duffing.mpl"):
 read("StokesWaves.mpl"):
+read("Graphene.mpl"):
 
 interface(ansi=true, errorbreak=2):
 
@@ -32,3 +33,7 @@ Duffing:-UnitTests():
 
 # Test StokesWaves
 StokesWaves:-UnitTests():
+
+# Test Graphene
+Graphene:-UnitTests();
+
