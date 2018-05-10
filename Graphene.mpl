@@ -14,7 +14,8 @@ export
 
 UnitTests := proc()
 local
-  PhysicsProcTest:
+  PhysicsProcTest,
+  MetricBugTest:
 
 description "Run unit tests.":
 
@@ -33,6 +34,35 @@ CodeTools:-Test(
   PhysicsProcTest(),
   x1,
   label="Physics inside proc Bug Fix Test"):
+
+MetricBugTest :=  proc()
+  # Should return -diff(n(X),x1)*u(X),
+  # Without bug fix, returns -diff(n(X),x1)*u(X)-2*diff(n(X),x4)
+  uses Physics:
+
+  Setup(metric=`+++-`,quiet):
+
+  # Define our system of equations
+  Coordinates(Y, quiet):
+
+  # Define tensors
+  {U[~mu] = [u(X),0,0,1],
+  A[~mu]=[0,0,0,n(X)]}:
+  Define(op(%), quiet):
+
+  F[mu,nu]=d_[mu](A[nu]) - d_[nu](A[mu]):
+  Define(%, quiet):
+
+  # Multiply tensors
+  TensorArray(F[~0,~mu].U[mu]):
+
+  return %:
+end proc:
+
+CodeTools:-Test(
+  MetricBugTest(),
+  -diff(n(X),x1)*u(X),
+  label="Physics metric Bug Fix Test"):
 
 # Test Dissipationless equations
 CodeTools:-Test(Graphene(1),
