@@ -281,11 +281,10 @@ M := -v0*(d+1)^2*P0^2/d/n0^2*(A^2*n0^4*d^2+1/2*A*P0*n0^2*d*(3*d-5)*(d+1)+P0^2*(d
 sol := -3/M*c*sech(sqrt(c)/2*X/sqrt(N))^2:
 
 # Verify solution
-eval(compat, n1 = unapply(sol,X)):
+odetest(n1(X) = sol, compat):
+CodeTools:-Test(%, 0, label="Verify Soliton Solution", quiet=true):
 
-print(`Verifying`):
-simplify(%):
-print(%):
+# Show soliton
 print(`Soliton Solution`):
 print(sol):
 
