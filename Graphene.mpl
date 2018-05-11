@@ -14,7 +14,7 @@
 #  spaceindices=lowercaselatin,quiet):
 #
 ## Define our system of equations
-#Coordinates(X,quiet):
+#Coordinates(X=cartesian,quiet):
 #
 ## Define Gamma
 ##Gamma := unapply(1/sqrt(1-u(X)^2),X):
@@ -58,9 +58,9 @@
 #PDEs := PDEs:
 #unassign('Gamma','u','n','P','e'):
 #
-## Replace temporary names and rename x4->t and x1->x
+## Replace temporary names
 #PDEs :=
-#subs({GGamma=Gamma,uu=u,nn=n,PP=P,EE=e,x4=t,x1=x},%):
+#subs({GGamma=Gamma,uu=u,nn=n,PP=P,EE=e},%):
 #
 #print(PDEs):
 #lprint(PDEs):
