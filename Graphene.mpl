@@ -13,8 +13,26 @@ export
   Graphene:
 
 UnitTests := proc()
+local
+  PhysicsProcTest:
 
 description "Run unit tests.":
+
+# Test bug fixes
+PhysicsProcTest := proc()
+  # Should return x1
+  # Without bug fix, returns X[1]
+  uses Physics:
+
+  Coordinates(X,quiet):
+
+  return X[1]:
+end proc:
+
+CodeTools:-Test(
+  PhysicsProcTest(),
+  x1,
+  label="Physics inside proc Bug Fix Test"):
 
 # Test Dissipationless equations
 CodeTools:-Test(Graphene(1),
