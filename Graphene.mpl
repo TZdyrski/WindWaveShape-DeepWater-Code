@@ -292,6 +292,12 @@ end proc:
 
 end module:
 
+local Latex := proc(eq::equation)
+  convert(eq,diff):
+  latex(%):
+  printf(`\\\\\n`):
+end proc:
+
 Graphene:-Graphene(2, 't_num'=2):
 pdes := %:
 
