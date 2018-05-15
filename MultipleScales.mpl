@@ -297,7 +297,7 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
   evalindets(convert(%,D),
     typefunc(
       typefunc(
-        {map(identical,map2(op,0,only_derivs))},
+        {map(identical,map2(op,0,convert(only_derivs,set)))},
         Or(
           identical(D),
           specindex(posint,D),
@@ -801,8 +801,8 @@ CompleteSystem := proc(
   expansion_order::integer,
   trial_functions::Or(set,list)(function=algebraic),
   orth_basis::Or(set,list)(function),
-  scales::{set,list}(name):={},
-  {scales_order::integer:=expansion_order-leading_order+1,
+  {scales::name:={},
+   scales_order::integer:=expansion_order-leading_order+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
    leading_order::integer:=0,
@@ -824,7 +824,7 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
 
   # Generate order-by-order expansion of equations
   pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(eqns,
-    expansion_order, scales, ':-scales_order'=scales_order,
+    expansion_order, ':-scales'=scales, ':-scales_order'=scales_order,
     ':-leading_order'=leading_order, ':-ind_vars'=ind_vars):
 
   sols := MultipleScales:-SolveSystem(pdes, trial_functions,
@@ -845,8 +845,8 @@ end proc:
 GenEqns := proc(
   eqns::{set,list}(equation),
   expansion_order::integer,
-  scales::{set,list}(name):={},
-  {scales_order::integer:=expansion_order-leading_order+1,
+  {scales::name:={},
+   scales_order::integer:=expansion_order-leading_order+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
    leading_order::integer:=0},
@@ -862,12 +862,17 @@ local
   IndNameExpnd,
   DepDef:
 
-description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If `scales` is provided as a set/list of names, these variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Check if scales was passed
   if scales = {} then
     # Get a list of dependent variables
     ind_scales := IndependentVars(eqns):
+    if numelems(%) = 0 then
+      error "Could not determine independent variable. Must pass `scales` denoting independent variable.":
+    elif numelems(%) > 1 then
+      error "More than one independent variable. Must pass `scales` denoting independent variable to expand.":
+    end if:
   else
     # Otherwise, just use scales
     ind_scales := scales:
@@ -898,7 +903,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
   DepDef := map(x -> lhs(x) = eval(rhs(x), IndFuncExpnd), %):
 
   # Make substitutions (leave independent variables unevaluated)
-  EvalSolutions(eqns, DepDef union IndDef, IndFunc(IndDef)):
+  EvalSolutions(eqns, [op(DepDef), op(IndDef)], IndFunc(IndDef)):
 
   # Convert independent functions to names; this makes solving the systems easier
   eval['recurse'](%, IndFuncToName(IndDef)):
@@ -955,14 +960,14 @@ description "Given a set/list of equations (function=algebraic), returns a set/l
 end proc:
 
 IndGen := proc(
-  scales::{set,list}(name),
+  scales::(name),
   scales_order::integer,
   {expansion_var::name:=epsilon},
   $)
 local
   ind_scales:
 
-description "Given a set/list of names `scales` and an integer `scales_order`, return a set/list of `scales_order` number of definitions for perturbation scales in `expansion_var`. For example, if scales={t} and scales_order=3, then return will be {t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t}.":
+description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order` number of definitions for perturbation scales in `expansion_var`. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t].":
 
   # Check if scales was passed
   if scales = {} then
@@ -975,8 +980,8 @@ description "Given a set/list of names `scales` and an integer `scales_order`, r
 
   unassign('j'):
   # Define multiple scales
-  map(x -> seq(cat(x,__,j)(x) = x*expansion_var^j,
-    j=0..scales_order-1), ind_scales):
+  map(x -> [seq(cat(x,__,j)(x) = x*expansion_var^j,
+    j=0..scales_order-1)], ind_scales):
 
   return %:
 

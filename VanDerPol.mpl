@@ -74,7 +74,7 @@ PDEs := {diff(y(t),t,t) -epsilon*nu*(1-y(t)^2)*diff(y(t),t)+ y(t) = 0}:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
-  MultipleScales:-IndGen({t}, t_num))):
+  MultipleScales:-IndGen(t, t_num))):
 
 # Create constraints
 constraints := {`C__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
@@ -142,10 +142,10 @@ end if:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
-  trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
-  ':-const'=const, 'constraints'=constraints,
-  'exclude_vars'=exclude_vars, 'ICs'=ICs,
- ':-assumptions'=assumptions):
+  trial_functions, orth_basis, ':-scales'=t,
+  ':-leading_order'=leading_order, ':-const'=const,
+  'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
+  ':-assumptions'=assumptions):
 
 return %:
 

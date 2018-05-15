@@ -91,7 +91,7 @@ PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
-  MultipleScales:-IndGen({t}, t_num))):
+  MultipleScales:-IndGen(t, t_num))):
 
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
@@ -184,10 +184,10 @@ assumptions := {A::positive}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
-  trial_functions, orth_basis, {t}, ':-leading_order'=leading_order,
-  ':-const'=const, 'constraints'=constraints,
-  'exclude_vars'=exclude_vars, 'ICs'=ICs,
- ':-assumptions'=assumptions, ':-ind_vars'=ind_vars):
+  trial_functions, orth_basis, ':-scales'=t,
+  ':-leading_order'=leading_order, ':-const'=const,
+  'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
+  ':-assumptions'=assumptions, ':-ind_vars'=ind_vars):
 
 return %:
 
