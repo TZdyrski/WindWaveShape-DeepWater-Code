@@ -1220,6 +1220,10 @@ CodeTools:-Test(
   PDEtools:-Solve({D(B)(x) = 0, A()* D(B)(x) = 0}, [{A(), B(x)}]),
   {A() = A(), B(x) = _C1},
   label="PDEtools:-Solve Empty Function Bug Fix Test"):
+CodeTools:-Test(
+  convert(D[2](eta)(t,x)+D[2](phi)(t,x,0), Diff),
+  Diff(eta(t,x),x) + Diff(phi(t,x,0),x),
+  label="Convert/Diff and Eval Bug Fix Test"):
 
 # Test SolveSystem using 1st order Duffing oscillator
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
