@@ -378,14 +378,15 @@ simplify(expand(%)):
 CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form", quiet=true):
 
 # General form of solution to KdV
-#0 = -c*D(f)(x) + N*D[1,1,1](f)(x) -M*f(x)*D(f)(x):
-#eval(%,f = (x -> -3/M*c*sech(sqrt(c)/2*x/sqrt(N))^2)):
+#KdV := 0 = A*D(f)(x) + B*f(x)*D(f)(x) - C*D[1,1,1](f)(x):
+#f(x) = -3*A/B*sech(sqrt(A/C)/2*x)^2:
+#verify(pdetest(%, KdV),0):
 
 # Generate solution
-c := -v0^2*P0^4*(d+1)^4*d*v1/n0:
-N := 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2:
-M := -v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)):
-sol := -3/M*c*sech(sqrt(c)/2*X/sqrt(N))^2:
+{A = v0^2*P0^4*(d+1)^4*d*v1/n0,
+B = v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)),
+C = -1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2}:
+sol := eval(-3*A/B*sech(sqrt(A/C)/2*X)^2, %):
 
 # Verify solution
 odetest(n1(X) = sol, compat):
