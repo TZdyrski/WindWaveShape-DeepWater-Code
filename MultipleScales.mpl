@@ -18,12 +18,14 @@ local
   DedupNamesFuncs,
   DedupRanking,
   DependentVars,
+  DerivFuncs,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
   MapRhs,
   PruneSols,
   RealEquations,
+  RetainDerivs,
   SolveEquations,
   SolveICs,
   SolveOrder,
@@ -331,6 +333,37 @@ description "Evaluates `exprs` using `solutions`; any functions in `only_derivat
 
 end proc:
 
+DerivFuncs := proc(
+  eqns::Or(set,list)(equation),
+  deriv_var::name,
+  $)
+local
+  deriv_wrt_var:
+
+description "Given a set/list of equations `eqns`, return a set/list of sets of all functions that appear in `eqns` and are differentiated (at least once) with respect to the name `deriv_var`.":
+
+  # Define depends_on_deriv_var
+  deriv_wrt_var := And(
+    typefunc(identical(diff)),
+    anyfunc(function,identical(deriv_var))
+  ):
+
+  # Expand exprs to ensure derivatives appear as monomials
+  expand(eqns):
+
+  # Convert to diff-notation
+  convert(%, diff):
+
+  # Get all derivatives wrt deriv_var
+  map(indets, %, deriv_wrt_var):
+
+  # Extract functions from derivatives
+  map(eq -> indets(`union`(eq),assignable(function)), %):
+
+  return %:
+
+end proc:
+
 ExtractCoeffs := proc (
   exprs::Or(set,list)(equation),
   orth_basis::Or(set,list)(function),
@@ -530,6 +563,55 @@ description "Given a set/list of equations, it verifies that all equations are r
   `and`(op(%)):
 
   return %:
+
+end proc:
+
+RetainDerivs := proc(
+  expr::algebraic,
+  deriv_var::name,
+  $)
+local
+  deriv_wrt_var,
+  depends_on_diff:
+
+description "Given an expression `expr`, remove all terms that do not contain a derivative wrt `deriv_var`.":
+
+  # Define depends_on_deriv_var
+#  depends_on_deriv_var := satisfies(f -> `or`(op(map(type,{op(f)},identical(deriv_var))))):
+#  depends_on_deriv_var := anyfunc(function,identical(deriv_var)):
+#  deriv_wrt_var := And(typefunc(identical(diff)), depends_on_deriv_var):
+  deriv_wrt_var := And(
+    typefunc(identical(diff)),
+    anyfunc(function,identical(deriv_var))
+  ):
+  depends_on_diff := satisfies(f -> hastype(f, deriv_wrt_var)):
+
+  # Expand exprs to ensure derivatives appear as monomials
+#  Physics:-Expand(expr):
+  expand(expr):
+
+  # Convert to diff-notation
+  convert(%, diff):
+
+  # Check if we have a sum of terms
+  if type(%,`+`) then
+    # Select terms that depend on diff wrt deriv_var
+    select(type, %, depends_on_diff):
+    if %=0 then
+      # No terms found
+      return:
+    else
+      return %:
+    end if:
+  else
+    # Only a single monomial; check entire thing
+    if type(%, depends_on_diff) then
+      return expr:
+    else
+      # Doesn't depend on diff wrt deriv_var; return nothing
+      return:
+    end if:
+  end if:
 
 end proc:
 
