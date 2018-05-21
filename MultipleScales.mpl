@@ -1209,6 +1209,16 @@ CodeTools:-Test(TrigExpand(p*cos(-tau(t)+psi),
   {tau(t)}), p*cos(tau(t))*cos(psi)+p*sin(tau(t))*sin(psi),
   label="TrigExpand Test 3"):
 
+# Test BasisCoeff
+CodeTools:-Test(BasisCoeff(A*sin(x), sin(x)), A,
+  label="BasisCoeff Test 1"):
+CodeTools:-Test(BasisCoeff(B*sin(x) + C*cos(y), cos(y)), C,
+  label="BasisCoeff Test 2"):
+CodeTools:-Test(BasisCoeff(F*sin(x), sin(x), 'limits'=Pi), F,
+  label="BasisCoeff Test 3"):
+CodeTools:-Test(BasisCoeff(G*cos(z), cos(z), z, 'limits'=Pi), G,
+  label="BasisCoeff Test 4"):
+
 # Test bug fixes
 CodeTools:-Test(
   expand(inttrans:-hilbert(sin(a)*sin(t+b), t, s)),
