@@ -675,34 +675,171 @@ SolveOrder := proc(
    ranking::list(Or(set,list)):=[],
    secular_allowed::Or(set,list)(function):={}},
   $)
+local
+  eval_pdes,
+  diff_funcs,
+  op_pdes,
+  op_list,
+  lin_pdes,
+  nonlin_pdes,
+  hom_eq,
+  inhom_eq,
+  unknowns,
+  hom_sols,
+  new_unknowns,
+  compatibility,
+  term,
+  zero_eigenvector,
+  compat_sols:
+
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression` and a set/list of trial functions `trial_functions` of the same form to solve as ansatz to assist in solving the PDEs. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Insert previous solutions
   EvalSolutions(PDEs, prev_sols, exclude_vars):
 
-  # Insert trial functions (using prev_sols to evaluate them)
-  EvalSolutions(%, [op(trial_functions), op(prev_sols)], exclude_vars):
+  # Convert to list (order will matter)
+  eval_pdes := convert(%, list):
 
-  # Extract coefficients of orth_basis
-  ExtractCoeffs(%, orth_basis, ':-exclude_vars'=exclude_vars,
-    ':-extract_type'=extract_type):
+  # Get a list of functions differentiated wrt mult_scales[1]
+  DerivFuncs(%, mult_scales[1]):
 
-  # Check if coefficient extraction worked
-  if % = {0 = 0} then
-    error cat(`Basis functions not found at order `, solving_order):
-   end if:
+  # Combine functions from each equation
+  `union`(op(%)):
 
-  # Create pde system by adding constraints and initial conditions
-  [op(%), op(EvalSolutions(constraints, [op(trial_functions), op(prev_sols)],
-    exclude_vars))]:
+  # Remove `allowed_secular` terms
+  diff_funcs := % minus secular_allowed:
 
-  # Solve system
-  SolveEquations(%, ':-const'=const, ':-ranking'=ranking, ':-ind_vars'=ind_vars):
+  # Convert to list because ordering will be important
+  diff_funcs := convert(diff_funcs, list):
+
+  # Check that we don't have more functions than equations
+  if numelems(%) > numelems(eval_pdes) then
+    error cat("Warning: underdetermined system at order ", solving_order):
+  end if:
+
+  # Convert equations to diff form
+  op_pdes, op_list := Diff2Diffop(eval_pdes):
+
+  # Separate linear operator and nonlinear operator
+  lin_pdes, nonlin_pdes := LinearAlgebra:-GenerateMatrix(op_pdes,
+    diff_funcs):
+
+  # Get list of all independent variables (so we can assume real)
+  IndependentVars(op_pdes) union map(lhs,op_list):
+
+  # Create set of assumptions by assuming each is real
+  op(map(x -> x::real, %)):
+
+  # Regenerate linear, homogenous part
+  Physics:-Dagger(lin_pdes).Vector(diff_funcs) assuming %:
+  convert(%, list):
+
+  # Set equal to zero
+  map(x -> x=0, %):
+
+  # Convert back to diff-form
+  hom_eq := Diffop2Diff(%, op_list):
+
+  # Regenerate inhomogenous part
+  inhom_eq := Diffop2Diff(convert(nonlin_pdes, list), op_list):
+
+  # Get list of unknowns
+  unknowns := indets(hom_eq, unknown):
+
+  # Solve homogenous case
+  hom_sols := SolveEquations(hom_eq, ':-const'=const,
+    ':-ranking'=[diff_funcs], ':-ind_vars'=ind_vars):
+
+  # TEMP: only keep first set of solutions
+  hom_sols := hom_sols[1]:
+
+  # Determine new undetermined coefficients
+  map(rhs,%):
+  new_unknowns := indets(%, unknown) minus unknowns:
+
+  # Generate compatibility equations
+  compatibility := {}:
+  unassign('term'):
+  for term in new_unknowns do
+    # Set all other coefficients equal to zero
+    map(x -> x=0, new_unknowns minus {term}):
+
+    # Set current coefficent to unity
+    % union {term = 1}:
+
+    # Evaluate solutions with only current coefficient non-zero
+    eval(hom_sols, %):
+
+    # Generate zero-eigenvector of solutions to homogeneous equation
+    zero_eigenvector := eval(diff_funcs, %):
+
+    # Form product <0-eigenvector | non-linear equations>
+    HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_eq),
+      mult_scales[1], true):
+
+    # Set compatibility condition equal to zero
+    # TEMP: Only take numerator since we're setting it equal to zero;
+    # technically, we're throwing away the constraint that the
+    # denominator be non-zero, but it allows us to considerably simply
+    # the algebra; besides, it should be fine since the denominator
+    # should depend on the functions we're solving for
+    numer(%) = 0:
+
+    # Add to compatibility set
+    compatibility := compatibility union {%}:
+
+  end do:
+
+  # Remove 0=0 equation
+  compatibility := compatibility minus {0=0}:
+
+  # Check if there are more scales and equations to consider
+  compat_sols := {}:
+  if numelems(mult_scales) > 1 and compatibility <> {} then
+    # Apply same algorithm to compatibilty conditions
+      compat_sols := SolveOrder(
+        compatibility, orth_basis, solving_order, mult_scales[2..],
+        ':-const'=const,
+         ':-prev_sols'=prev_sols,
+         ':-trial_functions'=trial_functions,
+         ':-exclude_vars'=exclude_vars,
+         ':-ind_vars'=ind_vars,
+         ':-constraints'=constraints,
+         ':-extract_type'=extract_type,
+         ':-ranking'=ranking,
+         ':-secular_allowed'=secular_allowed):
+  end if:
+
+  if compat_sols <> {} then
+    # Evaluate equations using compatibility solutions; each set of
+    # compatibility solutions should be evaluated separately
+
+    # Also, add compatibility conditions
+    map(x -> {op(EvalSolutions(eval_pdes,x,exclude_vars)), op(x)},
+      compat_sols):
+  else
+    # Just eval pdes so we can use them next
+    {eval_pdes}:
+  end if:
+
+  # Now we have a set of list/set of pdes (ie {[eq_sys1],[eq_sys2]...});
+  # each equation system represents the equation system after applying
+  # one of various possible compatibility equation solution sets
+
+  # Solve inhomogenous equations
+  map(SolveEquations,%, ':-const'=const, ':-ranking'=ranking,
+    ':-ind_vars'=ind_vars):
+
+  # Package all solutions to various compatibility equations together
+  map(op,%):
 
   # Make sure solution set is not empty
   if(%  = {}) then
     error cat(`No solution found at order `, solving_order):
   end if:
+
+  # Add compatibility solutions
+#  map(x -> x union compat_sols, %):
 
   # Add trial_function definitions (that appeared in PDEs) to the
   # solutions (otherwise, the solutions will only contain the components
@@ -710,8 +847,8 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   # trial_solutions had a term y__0(x) = A*sin(x) + B*cos(x), solutions
   # would only contain the solutions for A and B, but not the definition
   # of y__0(x) in terms of A and B
-  map(`union`, %, select(x -> member(lhs(x), indets(PDEs,
-    'assignable')), trial_functions)):
+#  map(`union`, %, select(x -> member(lhs(x), indets(PDEs,
+#    'assignable')), trial_functions)):
 
   return %:
 
@@ -1452,7 +1589,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   MapRhs(EvalSolutions, trial_functions, sols, exclude_vars):
 
   # Combine solved `trial_functions` and solved `excluded_vars`
-  [op(%), op(%%)]:
+  [op(%), op(%%), op(sols)]:
 
   # Return evaluated trial_functions
   return %:
