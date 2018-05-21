@@ -19,6 +19,8 @@ local
   DedupRanking,
   DependentVars,
   DerivFuncs,
+  Diff2Diffop,
+  Diffop2Diff,
   ExtractCoeffs,
   EvalSolutions,
   IndependentVars,
@@ -361,6 +363,90 @@ description "Given a set/list of equations `eqns`, return a set/list of sets of 
   map(eq -> indets(`union`(eq),assignable(function)), %):
 
   return %:
+
+end proc:
+
+Diff2Diffop := proc(
+  eqns::{set,list}(equation),
+  vars::{set,list}:={},
+  $)
+local
+  ind_vars,
+  replaced_eqns,
+  diff_vars,
+  var:
+
+description "Given a set/list of equations `eqns`, returns the equations with all derivative replaced by symbols Dname with name representing the differentiating variable. Also returns a set of equations of the form Dname=name for each differentiation variable. By default, all independent variables are used; if only some should be transformed, pass a set/list `vars` of differentiation variable names to transform.":
+
+  if vars <> {} then
+    ind_vars := vars:
+  else
+    # Get list of variables
+    ind_vars := IndependentVars(eqns):
+  end if:
+
+  # Create empty variables to store results
+  replaced_eqns := expand(convert(eqns,diff)):
+  diff_vars := {}:
+
+  # For each independent variable, replace
+  for var in ind_vars do
+
+    # Replace derivative
+    replaced_eqns := subsindets(replaced_eqns,
+      And(
+        anyop(anything,identical(var)),
+        typefunc(identical('diff'))
+      ),
+      f -> cat(`D`,var)*op(1,f));
+
+      # Add differential variable to diff_vars
+      diff_vars := diff_vars union {cat(`D`,var) = var}:
+
+  end do:
+
+  return replaced_eqns, diff_vars:
+
+end proc:
+
+Diffop2Diff := proc(
+  eqns::{set,list}({equation,algebraic}),
+  diff_vars::{set,list}(name=name),
+  $)
+local
+  replaced_eqns,
+  prev_replaced_eqns,
+  diff_repl:
+
+description "Given a set/list of equations or expressions `eqns` and a set/list of differentiation variables `diff_vars` of the form Dname=name, replaces each instance of Dname with diff( ,name).":
+
+  # Create empty variables to store results
+  replaced_eqns := expand(eqns):
+  prev_replaced_eqns := replaced_eqns:
+
+  # For each independent variable, replace
+  for diff_repl in diff_vars do
+    # Loop until applying the transform no longer changes anything (this
+    # is necessary since powers (eg Dname^3) will only trigger this
+    # condition once
+    do
+      # Replace derivative operators
+      replaced_eqns := evalindets(replaced_eqns,
+        And(
+          satisfies(f -> has(f,lhs(diff_repl))),
+          specop(`*`)
+        ),
+        f -> diff(f/lhs(diff_repl),rhs(diff_repl)));
+      # Check if the result has stopped changing
+      if prev_replaced_eqns = replaced_eqns then
+        break:
+      else
+        prev_replaced_eqns := replaced_eqns:
+      end if:
+    end do:
+  end do:
+
+  return replaced_eqns:
 
 end proc:
 
