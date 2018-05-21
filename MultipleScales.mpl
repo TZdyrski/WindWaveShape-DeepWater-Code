@@ -23,6 +23,7 @@ local
   Diffop2Diff,
   ExtractCoeffs,
   EvalSolutions,
+  HermitianInnerProduct,
   IndependentVars,
   MapRhs,
   PruneSols,
@@ -490,6 +491,68 @@ description "Given a set or list of functions `orth_basis`, extract the componen
   else
     map[3](op@BothSides, BasisCoeff, exprs, orth_basis, ':-limits'=limits):
   end if:
+
+  return %:
+
+end proc:
+
+HermitianInnerProduct := proc(
+  bra::Vector,
+  ket::Vector,
+  int_var::name,
+  normalize_bra::truefalse:=false,
+  $)
+local
+  assumptions,
+  result:
+
+description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner product by integrating over variable `int_var`.":
+
+  # Get list of all independent variables (so we can assume real)
+  `union`(IndependentVars(convert(bra,list)),
+    IndependentVars(convert(ket,list))):
+
+  # Create set of assumptions by assuming each is real
+  assumptions := op(map(x -> x::real, %)):
+
+  # Element-wise multiply each element of conjugate(ket) and bra
+  LinearAlgebra:-DotProduct(bra,ket) assuming assumptions:
+
+  # Multiply by Gaussian regulator
+  %*exp(-regulator*int_var^2):
+
+  # Convert trig to exp to help integration
+  evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
+    exp);
+  expand(%):
+
+  # Calculate inner product
+  int(%,int_var=-infinity..infinity) assuming regulator::positive:
+
+  # Check if we should normalize the bra
+  if normalize_bra then
+    result := %:
+
+    # Element-wise multiply each element of conjugate(ket) and bra
+    LinearAlgebra:-DotProduct(bra,bra) assuming assumptions:
+
+    # Multiply by Gaussian regulator
+    %*exp(-regulator*int_var^2):
+
+    # Convert trig to exp to help integration
+    evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
+      exp);
+    expand(%):
+
+    # Calculate inner product
+    int(%,int_var=-infinity..infinity) assuming regulator::positive:
+
+    # Divide result by normalization
+    result/%:
+  end if:
+
+  # Take limit of regulator
+  limit(%,regulator=0, right) assuming assumptions:
 
   return %:
 
