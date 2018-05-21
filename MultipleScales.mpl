@@ -96,7 +96,7 @@ end proc:
 
 BasisCoeff := proc(
   expr::algebraic,
-  basis_func::function,
+  basis_func::{function,constant},
   int_var::name:=NULL,
   {limits::algebraic:=infinity},
   $)
@@ -108,14 +108,18 @@ local
   regulator,
   normaliz:
 
-description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `int_var` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
+description "Compute the coefficients of a basis function (or constant) `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `int_var` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
 
   # Define new variables that we can modify
   new_basis_func := basis_func:
   new_int_var := int_var:
   new_expr := expr:
 
-  # See if we have to determine integration variable automatically
+  # Check if basis_func is a constant
+  if type(basis_func, constant) and new_int_var = NULL then
+    error "Must specify variable of integration `var_integration` if basis function is a constant.":
+  end if:
+
   if new_int_var = NULL then
     # Determine integration variable as argument of basis_func
     new_int_var := op(basis_func);
@@ -1218,6 +1222,8 @@ CodeTools:-Test(BasisCoeff(F*sin(x), sin(x), 'limits'=Pi), F,
   label="BasisCoeff Test 3"):
 CodeTools:-Test(BasisCoeff(G*cos(z), cos(z), z, 'limits'=Pi), G,
   label="BasisCoeff Test 4"):
+CodeTools:-Test(BasisCoeff(H*cos(z)+7, 1, z, 'limits'=Pi), 7,
+  label="BasisCoeff Test 5"):
 
 # Test bug fixes
 CodeTools:-Test(
