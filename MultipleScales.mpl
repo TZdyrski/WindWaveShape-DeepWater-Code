@@ -230,7 +230,8 @@ description "Remove duplicates from lower order ranking.":
   for j from 1 to numelems(rev_ranking) do
     # Remove indets from current element that appear in previous
     # elements
-    remove(member, rev_ranking[j], `union`(op([1..j-1], rev_ranking))):
+    remove(member, rev_ranking[j], `union`(op([1..j-1], map(convert,
+      rev_ranking, set)))):
 
     # Append to new_rev_ranking
     new_ranking := [op(new_ranking), %]:
