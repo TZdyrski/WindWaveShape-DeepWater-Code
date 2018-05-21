@@ -97,66 +97,67 @@ end proc:
 BasisCoeff := proc(
   expr::algebraic,
   basis_func::function,
-  var_integration::name:=NULL,
+  int_var::name:=NULL,
   {limits::algebraic:=infinity},
   $)
 local
-  int_var,
-  int_func,
-  expr_repl,
-  basis_func_repl,
+  new_basis_func,
+  new_int_var,
+  new_expr,
   integrand,
   regulator,
   normaliz:
 
-description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `var_integration` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
+description "Compute the coefficients of a basis function `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `int_var` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
 
-  # Define integration variable
-  int_func := var_integration:
+  # Define new variables that we can modify
+  new_basis_func := basis_func:
+  new_int_var := int_var:
+  new_expr := expr:
 
-  if int_func = NULL then
+  # See if we have to determine integration variable automatically
+  if new_int_var = NULL then
     # Determine integration variable as argument of basis_func
-    int_func := op(basis_func);
+    new_int_var := op(basis_func);
 
     # It's possible the argument of basis_func is of the form c*f(x)
     # with c a constant; we only want f(x)
-    indets(int_func, function):
+    indets(new_int_var, function):
 
     if % = {} then
     # It's possible the argument of basis_func is of the form c*x with
     # c a constant; we only want x
-      indets(int_func, name):
+      indets(new_int_var, name):
     end if:
 
     # Convert set to series
-    int_func := op(%):
+    new_int_var := op(%):
 
     if numelems({%}) <> 1 then
       # Could not determine variable of integration
-      error "Could not determine variable of integration; if either function depends on multiple variable, `var_integration` must be passed":
-    else
-      # Replace argument of basis_func (possibly another function) with
-      # a new variable, int_var
-      basis_func_repl := algsubs(int_func = int_var, basis_func):
-
-      # This is sort of hack-y: convert to D notation so that we don't
-      # substitute into derivatives (since substituting diff(f(x),x) to
-      # diff(int_var,x) would be identically zero.
-      convert(expr, D):
-      expr_repl := algsubs(int_func = int_var, %):
-
+      error "Could not determine variable of integration; if either function depends on multiple variable, `int_var` must be passed":
     end if:
   end if:
 
+  # Incase our integration "variable" is in fact a function (it could be
+  # dx or d(2*y) or d(f(z))), replace it with a new symbol, dummy_var
+  new_basis_func := algsubs(new_int_var = dummy_var, basis_func):
+
+  # This is sort of hack-y: convert to D notation so that we don't
+  # substitute into derivatives (since substituting diff(f(x),x) to
+  # diff(dummy_var,x) would be identically zero.
+  convert(expr, D):
+  new_expr := algsubs(new_int_var = dummy_var, %):
+
   # Calculate normalization of basis_func_repl
-  basis_func_repl*basis_func_repl*exp(-regulator*int_var^2):
-  normaliz := int(%,int_var=-limits..limits):
+  new_basis_func*new_basis_func*exp(-regulator*dummy_var^2):
+  normaliz := int(%,dummy_var=-limits..limits):
 
   # Apply Gaussian regulator
-  expr_repl*basis_func_repl*exp(-regulator*int_var^2):
+  new_expr*new_basis_func*exp(-regulator*dummy_var^2):
 
   # Calculate inner product
-  int(%,int_var=-limits..limits):
+  int(%,dummy_var=-limits..limits):
 
   # Normalize
   %/normaliz:
@@ -165,7 +166,7 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
   limit(%,regulator=0, right):
 
   # Undo replacement
-  normaliz := algsubs(int_var = int_func, %):
+  normaliz := algsubs(dummy_var = new_int_var, %):
 
   return %:
 
