@@ -149,11 +149,11 @@ description "Compute the coefficients of a basis function `basis_func` in and ex
   end if:
 
   # Calculate normalization of basis_func_repl
-  basis_func_repl*basis_func_repl*exp(-regulator*int_func^2):
+  basis_func_repl*basis_func_repl*exp(-regulator*int_var^2):
   normaliz := int(%,int_var=-limits..limits):
 
   # Apply Gaussian regulator
-  expr_repl*basis_func_repl*exp(-regulator*int_func^2):
+  expr_repl*basis_func_repl*exp(-regulator*int_var^2):
 
   # Calculate inner product
   int(%,int_var=-limits..limits):
