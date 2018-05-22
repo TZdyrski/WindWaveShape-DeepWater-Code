@@ -39,8 +39,8 @@ end proc:
 
 StokesWaves := proc(
   e_order::integer:=3, # highest order in epsilon to keep (leading order is e_order 1)
-  {leading_order::integer:=1, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order+1, # number of time scales to implement
+  {leading_order_eqs::integer:=1, # Leading order of perturbation expansion for dependent variable
+   t_num::integer:=e_order-leading_order_eqs+1, # number of time scales to implement
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
    press::truefalse:=false,  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
    eps_def::{"amplitude","fundamental","height",""}:="amplitude"}, # Choose the definition of the small parameter epsilon: if "amplitude", the epsilon is defined such that the amplitude at the crest is epsilon; if "fundamental", then epsilon is the coefficient of the first harmonic sin(x-tau); if "height" then epsilon is defined to be the height, that is the distance from crest to trough, if empty, no explicit definition is made and the various homogenous terms are left arbitrary
@@ -104,7 +104,7 @@ constraints := {`ES__1,1` = 0, `EC__1,1` <> 0,
 unassign('l', 'multiplier'):
 trial_functions := {}:
 multiplier:=0:
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   multiplier := multiplier + 1:
   if bot_depth <> -infinity then
     add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
@@ -132,7 +132,7 @@ trial_functions := trial_functions union {'eta__0'(ts,x) = 0,
 orth_basis := {}:
 multiplier:=0:
 # Generate orthogonal basis
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   multiplier := multiplier + 1:
   orth_basis := orth_basis union
     {seq(cos(l*tau(ts)),l=1..multiplier),
@@ -142,7 +142,7 @@ end do:
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   if eps_def = "amplitude" then
     # Use epsilon = ak with a the amplitude at the origin
     ICs := ICs union {cat(eta__,j)(tsZero,0) = 0}:
@@ -159,7 +159,7 @@ for j from leading_order to e_order do
 end do:
 
 # Change leading order behavior
-j := leading_order:
+j := leading_order_eqs:
 if eps_def = "amplitude" then
   # Change leading order IC for a the amplitude at the origin
   ICs := ICs minus {cat(eta__,j)(tsZero,0) = 0} union
@@ -187,7 +187,7 @@ assumptions := {A::positive}:
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, ':-scales'=t,
-  ':-leading_order'=leading_order, ':-const'=const,
+  ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
   ':-solve_eqns'=solve_eqns):

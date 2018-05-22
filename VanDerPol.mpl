@@ -43,8 +43,8 @@ end proc:
 
 VanDerPol := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
-  {leading_order::integer:=0, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order+1, # number of time scales to implement
+  {leading_order_eqs::integer:=0, # Leading order of perturbation expansion for dependent variable
+   t_num::integer:=e_order-leading_order_eqs+1, # number of time scales to implement
    MMS::truefalse:=false}, # if true (default: false), use the method of
                            # multiple scales instead of the Poincare-Lindstedt method
   $)
@@ -83,7 +83,7 @@ constraints := {`C__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
 unassign('l','multiplier'):
 trial_functions := {}:
 multiplier:=-1:
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   multiplier := multiplier + 2:
   add(cat(`C__`,j,`,`,l)*cos(l*tau(ts)),l=1..multiplier)+
   add(cat(`S__`,j,`,`,l)*sin(l*tau(ts)),l=1..multiplier):
@@ -94,7 +94,7 @@ end do:
 orth_basis := {}:
 multiplier:=-1:
 # Generate orthogonal basis
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   multiplier := multiplier + 2:
   orth_basis := orth_basis union
     {seq(cos(j*tau(ts)),j=1..multiplier),
@@ -104,12 +104,12 @@ end do:
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
-for j from leading_order to e_order do
+for j from leading_order_eqs to e_order do
   # Initial velocities (with respect to t__0)
   ICs := ICs union {D[1](cat(y__,j))(tsZero)=0}:
 end do:
 # Change leading order IC
-ICs := ICs minus {cat(y__,leading_order)(tsZero)=0}:
+ICs := ICs minus {cat(y__,leading_order_eqs)(tsZero)=0}:
 # The VanDerPol oscillator has a unique limit cycle; since
 # Poincare-Lindstedt can only find the limit cycles, we won't specify
 # the initial position, y__0(tsZero)
@@ -125,7 +125,7 @@ assumptions := {a::positive, nu::positive}:
 
 # Change from Poincare-Lindstedt to method of multiple scales (except
 # for leading order, as they are equivalent)
-if MMS and e_order-leading_order > 0 then
+if MMS and e_order-leading_order_eqs > 0 then
    # Determine all constants
   constantsToReplace := indets(trial_functions, 'assignable'(name)) minus
     const minus {ts}:
@@ -143,7 +143,7 @@ end if:
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, ':-scales'=t,
-  ':-leading_order'=leading_order, ':-const'=const,
+  ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions):
 

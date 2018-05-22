@@ -818,10 +818,10 @@ CompleteSystem := proc(
   trial_functions::Or(set,list)(function=algebraic),
   orth_basis::Or(set,list)(function),
   {scales::name:={},
-   scales_order::integer:=expansion_order-leading_order+1,
+   scales_order::integer:=expansion_order-leading_order_eqs+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
-   leading_order::integer:=0,
+   leading_order_eqs::integer:=0,
    const::Or(set,list)(name):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
    ICs::Or(set,list)(equation):={},
@@ -842,7 +842,7 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
   # Generate order-by-order expansion of equations
   pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(eqns,
     expansion_order, ':-scales'=scales, ':-scales_order'=scales_order,
-    ':-leading_order'=leading_order, ':-ind_vars'=ind_vars):
+    ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars):
 
   if type(eqns, list) and solve_eqns <> {} then
     # Only pass equations to be solved
@@ -868,10 +868,10 @@ GenEqns := proc(
   eqns::{set,list}(equation),
   expansion_order::integer,
   {scales::name:={},
-   scales_order::integer:=expansion_order-leading_order+1,
+   scales_order::integer:=expansion_order-leading_order_eqs+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
-   leading_order::integer:=0},
+   leading_order_eqs::integer:=0},
   $)
 
 local
@@ -935,7 +935,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
     ':-expansion_var'=expansion_var):
 
   # Collect terms order-by-order
-  pdes := map[5](map2, map, coeff, %, expansion_var, [seq(j,j=leading_order..expansion_order)]):
+  pdes := map[5](map2, map, coeff, %, expansion_var, [seq(j,j=leading_order_eqs..expansion_order)]):
 
   # Replace scales with it their expansions in list of all independent variables
   new_ind_vars := eval(new_ind_vars, IndNameExpnd):
@@ -1028,7 +1028,7 @@ end proc:
 RemoveHom := proc(
   eqns::Or(set,list)(equation),
   hom_terms::Or(set,list)(function),
-  leading_order::integer:=1,
+  leading_order_eqs::integer:=1,
   {independentof::Or(set,list)(name):={e}},
   $)
 local
@@ -1043,7 +1043,7 @@ description "Remove all terms in `eqns` proportional any of the functions passed
   map(rhs, %):
 
   # Remove leading order terms from eqns
-  % - TruncateExpr(%,leading_order):
+  % - TruncateExpr(%,leading_order_eqs):
 
   # Get coefficients of each homogenous term
   hom_coeffs := map[3](map,BasisCoeff,%,convert(hom_terms,set),'limits'=Pi):
