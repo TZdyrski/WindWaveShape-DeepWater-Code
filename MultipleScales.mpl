@@ -98,7 +98,9 @@ BasisCoeff := proc(
   expr::algebraic,
   basis_func::{function,constant},
   int_var::name:=NULL,
-  {limits::algebraic:=infinity},
+  {limits::algebraic:=infinity,
+   regulate::truefalse:=true
+  },
   $)
 local
   new_basis_func,
@@ -108,7 +110,7 @@ local
   regulator,
   normaliz:
 
-description "Compute the coefficients of a basis function (or constant) `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `int_var` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`.":
+description "Compute the coefficients of a basis function (or constant) `basis_func` in and expression `expr` using the inner product of the two functions. If `basis_func` depends on multiple variables, `int_var` must be the name of the variable over which to integrate. Integration limits are specified by `limits` (default: infinity) such that integration takes place from -`limits` to +`limits`. If regulate is true (default true), the integration will be regulated by a Gaussian regulator; may be slower.":
 
   # Define new variables that we can modify
   new_basis_func := basis_func:
@@ -155,10 +157,18 @@ description "Compute the coefficients of a basis function (or constant) `basis_f
 
   # Calculate normalization of basis_func_repl
   new_basis_func*new_basis_func*exp(-regulator*dummy_var^2):
+  if not regulate then
+    # Remove regulator
+    eval(%,regulator=0):
+  end if:
   normaliz := int(%,dummy_var=-limits..limits):
 
   # Apply Gaussian regulator
   new_expr*new_basis_func*exp(-regulator*dummy_var^2):
+  if not regulate then
+    # Remove regulator
+    eval(%,regulator=0):
+  end if:
 
   # Calculate inner product
   int(%,dummy_var=-limits..limits):
