@@ -190,7 +190,7 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
-  ':-solve_eqns'=solve_eqns):
+  ':-solve_eqns'=solve_eqns, ':-leading_order_terms'={[eta,1],[phi,1]}):
 
 return %:
 

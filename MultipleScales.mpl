@@ -828,7 +828,8 @@ CompleteSystem := proc(
    exclude_vars::Or(set,list)({function,name}):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
    extract_type::{"trig","innerProduct"}:="trig",
-   solve_eqns::{range,int}:={}},
+   solve_eqns::{range,int}:={},
+   leading_order_terms::Or(set,list)(list):={}},
   $)
 local
   pdes,
@@ -842,7 +843,8 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
   # Generate order-by-order expansion of equations
   pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(eqns,
     expansion_order, ':-scales'=scales, ':-scales_order'=scales_order,
-    ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars):
+    ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars,
+    ':-leading_order_terms'=leading_order_terms):
 
   if type(eqns, list) and solve_eqns <> {} then
     # Only pass equations to be solved
@@ -871,10 +873,12 @@ GenEqns := proc(
    scales_order::integer:=expansion_order-leading_order_eqs+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
-   leading_order_eqs::integer:=0},
+   leading_order_eqs::integer:=0,
+   leading_order_terms::Or(set,list)([name,nonnegint]):={}},
   $)
 
 local
+  leading_order,
   j,
   pdes,
   new_ind_vars,
@@ -882,9 +886,10 @@ local
   IndDef,
   IndFuncExpnd,
   IndNameExpnd,
-  DepDef:
+  DepDef,
+  dep_var:
 
-description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `leading_order_terms` of the form {[name,nonnegint],...} is provided, then the expansion of each variable appearing as a name in `leading_order_terms` will have an expansion starting at its corresponding nonnegint value instead of at 0.  Value `name` for functions in leading_order_terms` can be either the function name (eg f) or the function with dependence (eg f(x,t)).":
 
   # Check if scales was passed
   if scales = {} then
@@ -900,26 +905,52 @@ description "Given a set/list of differential equations `eqns`, generation a lis
     ind_scales := scales:
   end if:
 
-  unassign('j'):
-  # Define multiple scales
-  IndDef := IndGen(ind_scales, scales_order,
-    ':-expansion_var'=expansion_var):
+  # Determine starting order for independent variable
+  leading_order := 0:
+  # Check if leading_order_terms has an entry for scales
+  select(elem -> op(1,elem)=scales, leading_order_terms):
 
-  # Define replacement of each independent scale with its expansion
-  IndFuncExpnd := map(x -> x = seq(cat(x,__,j)(x),j=0..scales_order-1),
-    ind_scales):
-  IndNameExpnd := map(x -> x = seq(cat(x,__,j),j=0..scales_order-1),
-    ind_scales):
+  if numelems(%) > 1 then
+    error cat("More than one entry for ",scales," in leading_order_terms dictionary."):
+  elif numelems(%) = 1 then
+    leading_order := op([1,2],%):
+  end if:
+
+  # Define expansion for independent variable
+  IndDef := IndGen(ind_scales, scales_order+leading_order,
+    ':-expansion_var'=expansion_var,
+    ':-leading_order_terms'=leading_order):
+
+  # Define replacement for independent variable with its expansion
+  unassign('j'):
+  IndFuncExpnd := map(x -> x = seq(cat(x,__,j)(x),
+    j=leading_order..leading_order+scales_order-1), ind_scales):
+  IndNameExpnd := map(x -> x = seq(cat(x,__,j),
+    j=leading_order..leading_order+scales_order-1), ind_scales):
 
   # Generate list of all independent variables
   new_ind_vars := {op(scales), op(ind_vars)}:
 
   # Generate list of dependent variables
+  DepDef := {}:
   DependentVars(eqns, ':-ind_vars'=%):
 
-  # Generate perturbation series for dependent variables
-  DepDef := map(x -> x = add(cat(op(0,x),__,j)(op(x))*expansion_var^j,
-    j=0..expansion_order), %):
+  for dep_var in % do
+    # Determine starting order
+    leading_order := 0:
+    # Check if leading_order_terms has an entry for scales
+    select(elem ->op(1,elem)=dep_var or op(1,elem)=op(0,dep_var), leading_order_terms):
+    if numelems(%) > 1 then
+      error cat("More than one entry for ",dep_var," in leading_order_terms dictionary."):
+    elif numelems(%) = 1 then
+      leading_order := op([1,2],%):
+    end if:
+
+    DepDef := DepDef union {dep_var =
+      add(cat(op(0,dep_var),__,j)(op(dep_var))*expansion_var^j,
+      j=leading_order..expansion_order)}:
+
+  end do:
 
   # Replace independent scales with their expansions
   DepDef := map(x -> lhs(x) = eval(rhs(x), IndFuncExpnd), %):
@@ -984,12 +1015,13 @@ end proc:
 IndGen := proc(
   scales::(name),
   scales_order::integer,
-  {expansion_var::name:=epsilon},
+  {expansion_var::name:=epsilon,
+   leading_order_terms::nonnegint:=0},
   $)
 local
   ind_scales:
 
-description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order` number of definitions for perturbation scales in `expansion_var`. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t].":
+description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order` number of definitions for perturbation scales in `expansion_var`. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t]. If a non-negative integer `leading_order_terms` is given, the expansion starts at that integer; otherwise, it starts at 0.":
 
   # Check if scales was passed
   if scales = {} then
@@ -1003,7 +1035,7 @@ description "Given a name `scales` and an integer `scales_order`, return a lists
   unassign('j'):
   # Define multiple scales
   map(x -> [seq(cat(x,__,j)(x) = x*expansion_var^j,
-    j=0..scales_order-1)], ind_scales):
+    j=leading_order_terms..scales_order-1)], ind_scales):
 
   return %:
 
