@@ -13,7 +13,6 @@ description "Solves a system of nonlinear pdes using the Method of Multiple Scal
 option package:
 local
   AppendSols,
-  BasisCoeff,
   BothSides,
   DedupNamesFuncs,
   DedupRanking,
@@ -45,6 +44,7 @@ global
   `inttrans/expandc`:
 
 export
+  BasisCoeff,
   CombineSolutions,
   CompleteSystem,
   GenEqns,

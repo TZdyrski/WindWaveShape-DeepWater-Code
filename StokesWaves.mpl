@@ -44,6 +44,7 @@ StokesWaves := proc(
    bot_depth::algebraic:=-infinity, # z-coordinate, measured from z=0 at surface (+z upwards) of the bottom; can be +/-infinity
    press::truefalse:=false,  # if true, apply pressure forcing to the surface as P(tau) = e*p*eta(tau + psi__p); if false, set P(tau) = 0. Here, tau=x-c__0*t[0]-c__1*t[1]-...
    eps_def::{"amplitude","fundamental","height",""}:="amplitude"}, # Choose the definition of the small parameter epsilon: if "amplitude", the epsilon is defined such that the amplitude at the crest is epsilon; if "fundamental", then epsilon is the coefficient of the first harmonic sin(x-tau); if "height" then epsilon is defined to be the height, that is the distance from crest to trough, if empty, no explicit definition is made and the various homogenous terms are left arbitrary
+   harmonic_num::integer:=e_order-leading_order_eqs+1, # Number of harmonics to consider when solving equations and Fourier-expanding
   $)
 local
   INCOMP,
@@ -52,6 +53,11 @@ local
   DYN_BC,
   PDEs,
   solve_eqns,
+  phi_fourier,
+  eta_fourier,
+  FourierDecomp,
+  KIN_BC_Harmonics,
+  DYN_BC_Harmonics,
   ts,
   constraints,
   trial_functions,
@@ -63,7 +69,8 @@ local
   const,
   exclude_vars,
   assumptions,
-  ind_vars:
+  ind_vars,
+  leading_order_terms:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -89,7 +96,70 @@ KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
-solve_eqns := 3..4:
+
+# Generate Fourier decomposition for phi
+add(exp(j*z)*(cat(`phi__k`,j,`S`)(t)*sin(j*x) +
+  cat(`phi__k`,j,`C`)(t)*cos(j*x)),j=1..harmonic_num)+`phi__k0`(t)*x:
+
+# Remove current
+eval(%, `phi__k0`=0):
+
+phi_fourier := %:
+phi = unapply(%, t,x,z):
+FourierDecomp := {%}:
+
+# Generate Fourier decomposition for eta
+add((cat(`eta__k`,j,`S`)(t)*sin(j*x) +
+  cat(`eta__k`,j,`C`)(t)*cos(j*x)),j=1..harmonic_num)+`eta__k0`(t):
+eta_fourier := %:
+eta = unapply(%, t,x):
+FourierDecomp := FourierDecomp union {%}:
+
+# Insert into KIN_BC and DYN_BC
+eval([KIN_BC,DYN_BC], FourierDecomp):
+KIN_BC, DYN_BC := op(%):
+
+# Collect different harmonics
+KIN_BC_Harmonics := []:
+DYN_BC_Harmonics := []:
+
+# Collect constant (k=0) terms
+map(MultipleScales:-BasisCoeff, KIN_BC, 1, x, 'limits'=Pi,
+  'regulate'=false):
+KIN_BC_Harmonics := [op(KIN_BC_Harmonics), %]:
+
+map(MultipleScales:-BasisCoeff, DYN_BC, 1, x, 'limits'=Pi,
+  'regulate'=false):
+DYN_BC_Harmonics := [op(DYN_BC_Harmonics), %]:
+
+unassign('j'):
+for j from 1 to harmonic_num do
+  # Collect sine terms
+  map(MultipleScales:-BasisCoeff, KIN_BC, sin(j*x), 'limits'=Pi,
+  'regulate'=false):
+  KIN_BC_Harmonics := [op(KIN_BC_Harmonics), %]:
+
+  map(MultipleScales:-BasisCoeff, DYN_BC, sin(j*x), 'limits'=Pi,
+  'regulate'=false):
+  DYN_BC_Harmonics := [op(DYN_BC_Harmonics), %]:
+
+  # Collect cosine terms
+  map(MultipleScales:-BasisCoeff, KIN_BC, cos(j*x), 'limits'=Pi,
+  'regulate'=false):
+  KIN_BC_Harmonics := [op(KIN_BC_Harmonics), %]:
+
+  map(MultipleScales:-BasisCoeff, DYN_BC, cos(j*x), 'limits'=Pi,
+  'regulate'=false):
+  DYN_BC_Harmonics := [op(DYN_BC_Harmonics), %]:
+
+end do:
+
+KIN_BC := KIN_BC_Harmonics:
+DYN_BC := DYN_BC_Harmonics:
+
+# Re-generate set of PDEs
+PDEs := [op([1..2],PDEs), op(KIN_BC), op(DYN_BC)]:
+solve_eqns := 3..numelems(PDEs):
 
 # Generate time scales
 ts := op(MultipleScales:-IndName(
@@ -184,13 +254,35 @@ ind_vars := {x, z}:
 
 assumptions := {A::positive}:
 
+trial_functions := {phi__1(ts,x,z) = exp(-z)*(A11(ts)*cos(x) +
+B11(ts)*sin(x)), phi__2(ts,x,z) =
+exp(-z)*(A21(ts)*cos(x)+B21(ts)*sin(x))+exp(-2*z)*(A22(ts)*cos(2*x) +
+B22(ts)*sin(2*x)), eta__1(ts,x) =
+a11(ts)*cos(x)+b11(ts)*sin(x),eta__2(ts,x)=a21(ts)*cos(x)+b21(ts)*sin(x)+a22(ts)*cos(2*x)+b22(ts)*sin(2*x)}:
+
+orth_basis := {cos(x),sin(x),cos(2*x),sin(2*x)}:
+unassign('j'):
+leading_order_terms :=
+{seq([cat(`phi__k`,j,`S`),1], j=1..harmonic_num),
+  seq([cat(`phi__k`,j,`C`),1], j=1..harmonic_num),
+  seq([cat(`eta__k`,j,`S`),1], j=1..harmonic_num),
+  seq([cat(`eta__k`,j,`C`),1], j=1..harmonic_num),
+  [`phi__k0`,1],[`eta__k0`,1]}:
+
+ICs:={}:
+
+PDEs := [op([3..],PDEs)]:
+
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   trial_functions, orth_basis, ':-scales'=t,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
-  ':-solve_eqns'=solve_eqns, ':-leading_order_terms'={[eta,1],[phi,1]}):
+  ':-leading_order_terms'=leading_order_terms):
+
+[phi(t,x,z) = eval(phi_fourier, %), eta(t,x) =
+eval(eta_fourier,%)];
 
 return %:
 
