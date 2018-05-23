@@ -728,10 +728,16 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   IndependentVars(op_pdes) union map(lhs,op_list):
 
   # Create set of assumptions by assuming each is real
-  op(map(x -> x::real, %)):
+  assumptions := op(map(x -> x::real, %)):
+
+  # Generate test functions to determine null space of Dagger(lin_pdes)
+  null_space_ind_vars := IndependentVars(op_pdes):
+  unassign('j'):
+  null_space_vector := [seq(UniqueName()(op(null_space_ind_vars)),
+    j=1..LinearAlgebra:-RowDimension(lin_pdes))]:
 
   # Regenerate linear, homogenous part
-  Physics:-Dagger(lin_pdes).Vector(diff_funcs) assuming %:
+  Physics:-Dagger(lin_pdes).Vector(null_space_vector) assuming assumptions:
   convert(%, list):
 
   # Set equal to zero
@@ -748,7 +754,8 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
 
   # Solve homogenous case
   hom_sols := SolveEquations(hom_eq, ':-const'=const,
-    ':-ranking'=[diff_funcs], ':-ind_vars'=ind_vars):
+    ':-ranking'=[convert(null_space_vector,set)],
+    ':-ind_vars'=ind_vars):
 
   # TEMP: only keep first set of solutions
   hom_sols := hom_sols[1]:
@@ -771,7 +778,7 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     eval(hom_sols, %):
 
     # Generate zero-eigenvector of solutions to homogeneous equation
-    zero_eigenvector := eval(diff_funcs, %):
+    zero_eigenvector := eval(null_space_vector, %):
 
     # Form product <0-eigenvector | non-linear equations>
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_eq),
