@@ -680,9 +680,6 @@ local
   op_list,
   lin_pdes,
   nonlin_pdes,
-  hom_eq,
-  inhom_eq,
-  unknowns,
   hom_sols,
   new_unknowns,
   compatibility,
@@ -691,6 +688,7 @@ local
   compat_sols,
   lin_terms,
   nonlin_terms,
+  unknowns,
   hom_eqns,
   null_space_vectors,
   LinNonlinTerms,
@@ -807,21 +805,21 @@ NullSpaceVecs := proc(
 local
   trans_eqns,
   trans_funcs,
+  trans_sols,
   null_vectors:
 
   # Take conjugate transpose of linear operator
   trans_eqns, trans_funcs := ConjTransHomEqns(hom_eqns, funcs):
 
   # Get list of unknowns
-  unknowns := indets(trans_eqns, unknown):
+  unknowns := indets(trans_eqns, 'unknown'):
 
   # Solve homogenous case
-  hom_sols := SolveEquations(trans_eqns, ':-const'=const,
-    ':-ranking'=[trans_funcs],
-    ':-ind_vars'=ind_vars):
+  trans_sols := SolveEquations(trans_eqns, ':-const'=const,
+    ':-ranking'=[convert(trans_funcs,set)], ':-ind_vars'=ind_vars):
 
   # TEMP: only keep first set of solutions
-  hom_sols := hom_sols[1]:
+  trans_sols := trans_sols[1]:
 
   # Determine new undetermined coefficients
   map(rhs,%):
@@ -838,9 +836,9 @@ local
     % union {term = 1}:
 
     # Evaluate solutions with only current coefficient non-zero
-    map(x -> lhs(x) = eval(rhs(x), %), hom_sols):
+    map(x -> lhs(x) = eval(rhs(x), %), trans_sols):
 
-    # Generate zero-eigenvector of solutions to homogeneous equation
+    # Put the solutions in the same ordering as the trans_funcs vector
     eval(trans_funcs, %):
 
     # Add to the set of null_vectors
