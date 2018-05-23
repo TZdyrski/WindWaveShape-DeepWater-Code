@@ -1419,7 +1419,7 @@ end proc:
 
 VerifyAndCombine := proc(
   PDEs::Or(set,list)(equation),
-  solutions::Or(set,list)(function=algebraic),
+  solutions::Or(set,list)(assignable=algebraic),
   e_order::integer,
   {IndDefs::Or(set,list)(function=algebraic):={},
    DepDefs::Or(set,list)(function=algebraic):={},
