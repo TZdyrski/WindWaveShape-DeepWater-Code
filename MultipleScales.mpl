@@ -368,7 +368,9 @@ end proc:
 
 Diff2Diffop := proc(
   eqns::{set,list}({equation,algebraic}),
-  vars::{set,list}:={},
+  {vars::{set,list}:={},
+   funcs::{set,list}:={}
+   },
   $)
 local
   ind_vars,
@@ -378,13 +380,20 @@ local
   diff_vars,
   var:
 
-description "Given a set/list of equations or expressions `eqns`, returns the equations with all derivative replaced by symbols Dname with name representing the differentiating variable. Also returns a set of equations of the form Dname=name for each differentiation variable. By default, all independent variables are used; if only some should be transformed, pass a set/list `vars` of differentiation variable names to transform.":
+description "Given a set/list of equations or expressions `eqns`, returns the equations with all derivative replaced by symbols Dname with name representing the differentiating variable. Also returns a set of equations of the form Dname=name for each differentiation variable. By default, all independent variables are used; if only some should be transformed, pass a set/list `vars` of differentiation variable names to transform. If a set/list of functions `func` is passed (eg {f(x),g(t,x)}), only derivatves of those functions will be transformed.":
 
   if vars <> {} then
     ind_vars := vars:
   else
     # Get list of variables
     ind_vars := IndependentVars(eqns):
+  end if:
+
+  # Specify which functions to replace
+  if funcs <> {} then
+    repl_funcs := Or(op(map(identical,funcs))):
+  else
+    repl_funcs := function:
   end if:
 
   # Create empty variables to store results
@@ -402,7 +411,7 @@ description "Given a set/list of equations or expressions `eqns`, returns the eq
       # Replace derivative
       replaced_eqns := evalindets(replaced_eqns,
         And(
-          anyop(anything,identical(var)),
+          anyop(repl_funcs,identical(var)),
           typefunc(identical('diff'))
         ),
         f -> cat(`D`,var)*op(1,f)):
