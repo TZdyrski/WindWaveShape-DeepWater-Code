@@ -57,10 +57,8 @@ local
   PDEs,
   ts,
   constraints,
-  trial_functions,
   multiplier,
   j,
-  orth_basis,
   tsZero,
   ICs,
   l,
@@ -83,28 +81,6 @@ ts := op(MultipleScales:-IndName(
 
 # Create constraints
 constraints := {`C__0,1` <> 0, `S__0,1` = 0, D[1](tau)(ts) = 1}:
-
-# Define trial functions
-unassign('l','multiplier'):
-trial_functions := {}:
-multiplier:=-1:
-for j from leading_order_eqs to e_order do
-  multiplier := multiplier + 2:
-  add(cat(`C__`,j,`,`,l)*cos(l*tau(ts)),l=1..multiplier)+
-  add(cat(`S__`,j,`,`,l)*sin(l*tau(ts)),l=1..multiplier):
-  convert(%,expsincos):
-  trial_functions := trial_functions union {cat(y__,j)(ts) = %}:
-end do:
-
-orth_basis := {}:
-multiplier:=-1:
-# Generate orthogonal basis
-for j from leading_order_eqs to e_order do
-  multiplier := multiplier + 2:
-  orth_basis := orth_basis union
-    {seq(cos(j*tau(ts)),j=1..multiplier),
-     seq(sin(j*tau(ts)),j=1..multiplier)}:
-end do:
 
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):
@@ -131,15 +107,6 @@ assumptions := {a::positive, nu::positive}:
 # Change from Poincare-Lindstedt to method of multiple scales (except
 # for leading order, as they are equivalent)
 if MMS and e_order-leading_order_eqs > 0 then
-  # Determine all constants
-  constantsToReplace := indets(trial_functions, 'assignable'(name)) minus
-    const minus {ts}:
-  # Replace constants with slow-time-dependent functions
-  trial_functions := subsindets(trial_functions, {map(identical,
-    constantsToReplace)}, x -> x(ts[2])):
-  constraints := subsindets(constraints, {map(identical,
-    constantsToReplace)}, x -> x(ts[2])):
-
   # For method of multiple scales, we cannot apply ICs to highest order
   # solution
   ICs := remove((x,y) -> has(lhs(x),y), ICs, cat(y__,e_order)):
@@ -147,10 +114,9 @@ end if:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
-  trial_functions, orth_basis, ':-scales'=t,
-  ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
-  'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
-  ':-assumptions'=assumptions):
+  ':-scales'=t, ':-leading_order_eqs'=leading_order_eqs,
+  ':-const'=const, 'constraints'=constraints,
+  'exclude_vars'=exclude_vars, 'ICs'=ICs, ':-assumptions'=assumptions):
 
 return %:
 

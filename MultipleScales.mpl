@@ -662,12 +662,10 @@ end proc:
 
 SolveOrder := proc(
   PDEs::{set,list}(Or(`=`, `<>`)),
-  orth_basis::Or(set,list)(function),
   solving_order::integer,
   mult_scales::list(name),
   {const::Or(set,list)(name):={},
    prev_sols::Or(set,list)({name,function}=algebraic):={},
-   trial_functions::Or(set,list)({name,function}=algebraic):={},
    exclude_vars::Or(set,list)({name,function}):={},
    ind_vars::Or(set,list)({name,function}):={},
    constraints::Or(set,list)(Or(`=`,`<>`)):={},
@@ -692,7 +690,7 @@ local
   zero_eigenvector,
   compat_sols:
 
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression` and a set/list of trial functions `trial_functions` of the same form to solve as ansatz to assist in solving the PDEs. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Insert previous solutions
   EvalSolutions(PDEs, prev_sols, exclude_vars):
@@ -805,10 +803,9 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   if numelems(mult_scales) > 1 and compatibility <> {} then
     # Apply same algorithm to compatibilty conditions
       compat_sols := SolveOrder(
-        compatibility, orth_basis, solving_order, mult_scales[2..],
+        compatibility, solving_order, mult_scales[2..],
         ':-const'=const,
          ':-prev_sols'=prev_sols,
-         ':-trial_functions'=trial_functions,
          ':-exclude_vars'=exclude_vars,
          ':-ind_vars'=ind_vars,
          ':-constraints'=constraints,
@@ -847,15 +844,6 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
 
   # Add compatibility solutions
 #  map(x -> x union compat_sols, %):
-
-  # Add trial_function definitions (that appeared in PDEs) to the
-  # solutions (otherwise, the solutions will only contain the components
-  # of trial_solutions, but not the definitions themselves (ie, if
-  # trial_solutions had a term y__0(x) = A*sin(x) + B*cos(x), solutions
-  # would only contain the solutions for A and B, but not the definition
-  # of y__0(x) in terms of A and B
-#  map(`union`, %, select(x -> member(lhs(x), indets(PDEs,
-#    'assignable')), trial_functions)):
 
   return %:
 
@@ -1216,8 +1204,6 @@ end proc:
 CompleteSystem := proc(
   eqns::{set,list}(equation),
   expansion_order::integer,
-  trial_functions::Or(set,list)(function=algebraic),
-  orth_basis::Or(set,list)(function),
   {scales::name:={},
    scales_order::integer:=expansion_order-leading_order_eqs+1,
    ind_vars::Or(set,list)({name,function}):={},
@@ -1253,8 +1239,8 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
     pdes := map(x -> [op(solve_eqns, x)], pdes):
   end if:
 
-  sols := MultipleScales:-SolveSystem(pdes, trial_functions,
-    orth_basis, IndName(IndDefs), ':-const'=const, ':-constraints'=constraints,
+  sols := MultipleScales:-SolveSystem(pdes, IndName(IndDefs),
+    ':-const'=const, ':-constraints'=constraints,
     ':-exclude_vars'=exclude_vars, ':-ICs'=ICs,
     ':-assumptions'=assumptions, ':-extract_type'=extract_type,
     ':-ind_vars'=new_ind_vars, ':-secular_allowed'=secular_allowed):
@@ -1513,8 +1499,6 @@ end proc:
 
 SolveSystem := proc(
   pdes::list({set,list}(Or(`=`, `<>`))),
-  trial_functions::Or(set,list)(function=algebraic),
-  orth_basis::Or(set,list)(function),
   mult_scales::list(name),
   {const::Or(set,list)(name):={},
    ind_vars::Or(set,list)({name,function}):={},
@@ -1530,7 +1514,7 @@ local
   new_sols,
   ranking,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `trial_functions` should be a set of equations of the form `function(args) = expression`. The equation will be solved by projecting onto an orthogonal basis `orth_basis` consisting of functions present in `trial_functions`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). It is important to include the arguments of `orth_basis` in `exclude_vars` so terms can properly be matched. That is, if `orth_basis` contains functions that have depend on a function `f(x)`, then `f(x)` must be in `orth_basis`. Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Create solutions list
   sols := []:
@@ -1542,11 +1526,10 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   unassign('n'):
   for n from 1 to numelems(pdes) do
     # Solve this order
-    SolveOrder(pdes[n], orth_basis, n, mult_scales, ':-const'=const,
+    SolveOrder(pdes[n], n, mult_scales, ':-const'=const,
       ':-prev_sols'=sols, ':-exclude_vars'=exclude_vars,
       ':-constraints'=constraints, ':-extract_type'=extract_type,
       ':-ranking'=ranking, ':-ind_vars'=ind_vars,
-      ':-trial_functions'=trial_functions,
       ':-secular_allowed'=secular_allowed):
 
     # Ensure we have only one, simplified solution set
@@ -1592,13 +1575,10 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
   # Remove duplicates
   ListTools:-MakeUnique(%):
 
-  # Apply solutions to right-hand-side of `trial_functions`
-  MapRhs(EvalSolutions, trial_functions, sols, exclude_vars):
+  # Combine solutions and solved `excluded_vars`
+  [op(%), op(sols)]:
 
-  # Combine solved `trial_functions` and solved `excluded_vars`
-  [op(%), op(%%), op(sols)]:
-
-  # Return evaluated trial_functions
+  # Return solutions
   return %:
 
 end proc:
@@ -1620,8 +1600,6 @@ UnitTests := proc()
 
 local
   pdes,
-  trial_functions,
-  orth_basis,
   const,
   ind_vars,
   constraints,
@@ -1696,24 +1674,13 @@ pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 {y__0(t__0,t__1)^3*nu+y__1(t__0,t__1)+2*Diff(Diff(y__0(t__0,t__1),t__0),t__1)+Diff(Diff
 (y__1(t__0,t__1),t__0),t__0) = 0}]:
 
-trial_functions := {y__0(t__0,t__1) =
-`R__0,1`*cos(tau(t__0,t__1))+`S__0,1`*sin(tau(t__0,t__1)),
-y__1(t__0,t__1) = `R__1,1`*cos(
-tau(t__0,t__1))+`R__1,2`*cos(2*tau(t__0,t__1))+`R__1,3`*cos(3*tau(t__0,t__1))+`S__1,1`*sin(tau(t__0,t__1))+`S__1,2`*sin(2*tau(t__0,t__1))+
-`S__1,3`*sin(3*tau(t__0,t__1))}:
-
-orth_basis := {cos(2*tau(t__0,t__1)),
-cos(3*tau(t__0,t__1)), cos(tau(t__0,t__1)), sin(2*tau(t__0,t__1)),
-sin(3*tau(
-t__0,t__1)), sin(tau(t__0,t__1))}:
-
 const := {nu}:
 ind_vars := {t__0,t__1}:
 constraints := {`S__0,1` = 0, diff(tau(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
 exclude_vars := {tau( t__0,t__1)}:
 
-CodeTools:-Test(SolveSystem(pdes, trial_functions,
-  orth_basis, 'const'=const, 'constraints'=constraints,
+CodeTools:-Test(SolveSystem(pdes,
+  'const'=const, 'constraints'=constraints,
   'exclude_vars'=exclude_vars, 'ind_vars'=ind_vars),
 [y__0(t__0,t__1) = `R__0,1`*cos(tau(t__0,t__1)), y__1(t__0,t__1) =
 `R__1,1`*cos(tau(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*tau(t__0,t__1))+
@@ -1746,14 +1713,6 @@ D[1](eta__1)(t__0,x)-eval
 limit(Diff(phi__1(t__0,x,z),z)
 ,z = -infinity) = 0}]:
 
-trial_functions := {eta__1(t__0,x) = `F__1,1`()*sin(tau(t__0,x))+
-  `G__1,1`()*cos(tau(t__0,x)), phi__1(t__0,x,z) =
-  exp(z)*`A__1,1`()*sin(
-  tau(t__0,x))+exp(z)*`B__1,1`()*cos(tau(t__0,x))}:
-
-orth_basis := {cos(tau(t__0,x))
-, sin(tau(t__0,x))}:
-
 const := {h, psi__p, p}:
 ind_vars := {t__0, x, z}:
 
@@ -1762,8 +1721,8 @@ exclude_vars := {tau(t__0,x)}:
 constraints := {`G__1,1`() = 0, diff(tau(t__0,x),t__0) = -1,
   diff(tau( t__0,x),x) = 1, `F__1,1`() <> 0, tau(t__0,x) <> 0}:
 
-CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
-  'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints,
+CodeTools:-Test(SolveSystem(pdes, 'const'=const,
+  'exclude_vars'=exclude_vars, 'constraints'=constraints,
   'ind_vars'=ind_vars),
   [eta__1(t__0,x) = -`B__1,1`()*sin(tau(t__0,x)),
     phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(tau(t__0,x)),
@@ -1787,19 +1746,6 @@ t__1)+eta__2(t__0,t__1,x)+eval(Diff(phi__1(t__0,t__1,x,t1),t__0,t1),{t1
 = 0})*eta__1(t__0,t__1,x) = 0, limit(Diff(phi__2(t__0,t__1,x,z),z),z = -
 infinity) = 0}]:
 
-trial_functions := {eta__1(t__0,t__1,x) =
-`F__1,1`(t__1)*sin(tau(t__0,t__1,x))+`G__1,1`(t__1)*cos(tau(t__0,t__1,x)),
-eta__2(t__0,t__1,x) = `F__2,1`
-(t__1)*sin(tau(t__0,t__1,x))+`F__2,2`(t__1)*sin(2*tau(t__0,t__1,x))+`G__2,1`(t__1)*cos(tau(t__0,t__1,x))+`G__2,2`(t__1)*cos(2*tau(t__0,t__1,x
-)), phi__1(t__0,t__1,x,z) =
-exp(z)*`A__1,1`(t__1)*sin(tau(t__0,t__1,x))+exp(z)*`B__1,1`(t__1)*cos(tau(t__0,t__1,x)),
-phi__2(t__0,t__1,x,z) = exp(
-z)*`A__2,1`(t__1)*sin(tau(t__0,t__1,x))+exp(2*z)*`A__2,2`(t__1)*sin(2*tau(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(tau(t__0,t__1,x))+exp(2*z)*
-`B__2,2`(t__1)*cos(2*tau(t__0,t__1,x))}:
-
-orth_basis := {cos(2*tau(t__0,t__1,x)), cos(tau(t__0,t__1,x)),
-  sin(2*tau(t__0,t__1,x)), sin(tau(t__0,t__1,x))}:
-
 const := {h, psi__p, p}:
 ind_vars := {t__0, t__1, x, z}:
 
@@ -1809,7 +1755,7 @@ constraints := {`G__1,1`(t__1) = 0, diff(tau(t__0, t__1,x),t__0) = -1,
 diff(tau(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, tau(t__0,t__1,x)
 <> 0}:
 
-CodeTools:-Test(SolveSystem(pdes,trial_functions, orth_basis,
+CodeTools:-Test(SolveSystem(pdes,
   'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints,
   'ind_vars'=ind_vars),
   [eta__1(t__0,t__1,x) = -_C1*sin(tau(t__0,t__1,x)),

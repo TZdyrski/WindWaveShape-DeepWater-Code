@@ -60,10 +60,8 @@ local
   DYN_BC_Harmonics,
   ts,
   constraints,
-  trial_functions,
   multiplier,
   j,
-  orth_basis,
   tsZero,
   ICs,
   const,
@@ -170,45 +168,6 @@ unassign('i'):
 constraints := {`ES__1,1` = 0, `EC__1,1` <> 0,
   diff(tau(ts),t__0) = -1}:
 
-# Define trial functions
-unassign('l', 'multiplier'):
-trial_functions := {}:
-multiplier:=0:
-for j from leading_order_eqs to e_order do
-  multiplier := multiplier + 1:
-  if bot_depth <> -infinity then
-    add(cosh(l*(z-bot_depth))*cat(`A__`,j,`,`,l)*
-      sin(l*(x+tau(ts))), l=1..multiplier) +
-    add(cosh(l*(z-bot_depth))*cat(`B__`,j,`,`,l)*
-      cos(l*(x+tau(ts))), l=1..multiplier):
-  else
-    add(exp(l*z)*cat(`PS__`,j,`,`,l)*sin(l*(x+tau(ts))),
-      l=1..multiplier)+
-    add(exp(l*z)*cat(`PC__`,j,`,`,l)*cos(l*(x+tau(ts))),
-      l=1..multiplier):
-  end if:
-  convert(%,expsincos):
-  trial_functions := trial_functions union {cat(phi__,j)(ts,x,z) = %}:
-
-  add(cat(`ES__`,j,`,`,l)*sin(l*(x+tau(ts))), l=1..multiplier)+
-    add(cat(`EC__`,j,`,`,l)*cos(l*(x+tau(ts))), l=1..multiplier):
-  convert(%,expsincos):
-  trial_functions := trial_functions union {cat(eta__,j)(ts,x) = %}:
-end do:
-# Add steady-state conditions
-trial_functions := trial_functions union {'eta__0'(ts,x) = 0,
-  'phi__0'(ts,x,z) = 0}:
-
-orth_basis := {}:
-multiplier:=0:
-# Generate orthogonal basis
-for j from leading_order_eqs to e_order do
-  multiplier := multiplier + 1:
-  orth_basis := orth_basis union
-    {seq(cos(l*tau(ts)),l=1..multiplier),
-     seq(sin(l*tau(ts)),l=1..multiplier)}:
-end do:
-
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):
 ICs := {}:
@@ -254,13 +213,6 @@ ind_vars := {x, z}:
 
 assumptions := {A::positive}:
 
-trial_functions := {phi__1(ts,x,z) = exp(-z)*(A11(ts)*cos(x) +
-B11(ts)*sin(x)), phi__2(ts,x,z) =
-exp(-z)*(A21(ts)*cos(x)+B21(ts)*sin(x))+exp(-2*z)*(A22(ts)*cos(2*x) +
-B22(ts)*sin(2*x)), eta__1(ts,x) =
-a11(ts)*cos(x)+b11(ts)*sin(x),eta__2(ts,x)=a21(ts)*cos(x)+b21(ts)*sin(x)+a22(ts)*cos(2*x)+b22(ts)*sin(2*x)}:
-
-orth_basis := {cos(x),sin(x),cos(2*x),sin(2*x)}:
 unassign('j'):
 leading_order_terms :=
 {seq([cat(`phi__k`,j,`S`),1], j=1..harmonic_num),
@@ -275,7 +227,7 @@ PDEs := [op([3..],PDEs)]:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
-  trial_functions, orth_basis, ':-scales'=t,
+  ':-scales'=t,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
