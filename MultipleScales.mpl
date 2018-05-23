@@ -372,7 +372,9 @@ Diff2Diffop := proc(
   $)
 local
   ind_vars,
+  repl_funcs,
   replaced_eqns,
+  prev_replaced_eqns,
   diff_vars,
   var:
 
@@ -387,21 +389,34 @@ description "Given a set/list of equations or expressions `eqns`, returns the eq
 
   # Create empty variables to store results
   replaced_eqns := expand(convert(eqns,diff)):
+  prev_replaced_eqns := replaced_eqns:
+
   diff_vars := {}:
 
   # For each independent variable, replace
   for var in ind_vars do
 
-    # Replace derivative
-    replaced_eqns := subsindets(replaced_eqns,
-      And(
-        anyop(anything,identical(var)),
-        typefunc(identical('diff'))
-      ),
-      f -> cat(`D`,var)*op(1,f));
+    # Loop until applying the transform no longer changes anything (this
+    # is necessary to handle multiple derivatives
+    do
+      # Replace derivative
+      replaced_eqns := evalindets(replaced_eqns,
+        And(
+          anyop(anything,identical(var)),
+          typefunc(identical('diff'))
+        ),
+        f -> cat(`D`,var)*op(1,f)):
 
-      # Add differential variable to diff_vars
-      diff_vars := diff_vars union {cat(`D`,var) = var}:
+      # Check if the result has stopped changing
+      if prev_replaced_eqns = replaced_eqns then
+        break:
+      else
+        prev_replaced_eqns := replaced_eqns:
+      end if:
+    end do:
+
+    # Add differential variable to diff_vars
+    diff_vars := diff_vars union {cat(`D`,var) = var}:
 
   end do:
 
