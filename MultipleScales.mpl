@@ -500,13 +500,12 @@ HermitianInnerProduct := proc(
   bra::Vector,
   ket::Vector,
   int_var::name,
-  normalize_bra::truefalse:=false,
+  {limits::algebraic:=infinity},
   $)
 local
-  assumptions,
-  result:
+  assumptions:
 
-description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner product by integrating over variable `int_var`.":
+description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner product by integrating over variable `int_var`. If algebraic `limits` is provided, then the integral has limits of -limits..limits.":
 
   # Get list of all independent variables (so we can assume real)
   `union`(IndependentVars(convert(bra,list)),
@@ -518,41 +517,16 @@ description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner 
   # Element-wise multiply each element of conjugate(ket) and bra
   LinearAlgebra:-DotProduct(bra,ket) assuming assumptions:
 
-  # Multiply by Gaussian regulator
-  %*exp(-regulator*int_var^2):
-
   # Convert trig to exp to help integration
   evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
     exp);
   expand(%):
 
   # Calculate inner product
-  int(%,int_var=-infinity..infinity) assuming regulator::positive:
+  int(%,int_var=-lim..lim):
 
-  # Check if we should normalize the bra
-  if normalize_bra then
-    result := %:
-
-    # Element-wise multiply each element of conjugate(ket) and bra
-    LinearAlgebra:-DotProduct(bra,bra) assuming assumptions:
-
-    # Multiply by Gaussian regulator
-    %*exp(-regulator*int_var^2):
-
-    # Convert trig to exp to help integration
-    evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
-      exp);
-    expand(%):
-
-    # Calculate inner product
-    int(%,int_var=-infinity..infinity) assuming regulator::positive:
-
-    # Divide result by normalization
-    result/%:
-  end if:
-
-  # Take limit of regulator
-  limit(%,regulator=0, right) assuming assumptions:
+  # Take integration limits to `limits` and divide by `limits`
+  limit(%/lim,lim=limits) assuming assumptions:
 
   return %:
 
@@ -963,7 +937,7 @@ end proc:
 
     # Form product <0-eigenvector | non-linear equations>
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(nonlin_terms),
-      mult_scales[1], true):
+      mult_scales[1], limits=Pi):
 
     # Set compatibility condition equal to zero
     # TEMP: Only take numerator since we're setting it equal to zero;
