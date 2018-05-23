@@ -727,7 +727,9 @@ LinNonlinTerms := proc(
 local
   linear_in_funcs,
   lin_terms,
-  nonlin_terms:
+  nonlin_terms,
+  op_eqns,
+  common_factor:
 
 description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms linear in `funcs` followed by a set/list of the nonlinear terms.":
 
@@ -743,7 +745,43 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   map(f -> [selectremove(linear_in_funcs, f)], %):
   lin_terms, nonlin_terms := map2(op,1,%), map2(op,2,%):
 
-  return %:
+  # Factor out common terms
+  # Note: it is very imporant to remove common factors; otherwise, the
+  # compatibility conditions will be incorrect.
+  #
+  # For instance diff(f(t),t,t) + f(t) = A*cos(t) generates A=0 as a
+  # compatibiity condition. However, if cos(t) were moved to the other
+  # side, sec(t)*(diff(f),t,t) + f(t)) = A would still generate [cos(t)]
+  # and [sin(t)] as the null vectors, but the rhs doesn't depend on sin
+  # or cos, so there would be no compatibility condition.
+  op_eqns, op_list := Diff2Diffop(lin_terms):
+  expand(op_eqns):
+  factor(%);
+
+  # Check if each term could be factored
+  if not `and`(op(map(type, %, `*`))) then
+    # Some terms couldn't be factored; return
+    return lin_terms, nonlin_terms:
+  end if:
+
+  # Everything could be factored; determine common terms between
+  # elements
+  map2(select,x -> not hastype(x,
+    Or(
+      op(map(identical,funcs)),
+      op(map(identical, map(lhs,op_list)))
+    )), %);
+
+  common_factor := gcd(op(%));
+
+  # Divide out common factor
+  lin_terms /~ common_factor;
+  lin_terms := radnormal(%);
+
+  nonlin_terms /~ common_factor;
+  nonlin_terms := radnormal(%);
+
+  return lin_terms, nonlin_terms:
 
 end proc:
 
