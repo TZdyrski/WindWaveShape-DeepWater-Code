@@ -773,7 +773,6 @@ local
   null_space_vector,
   hom_eq,
   identical_diffop,
-  power_diffop,
   contains_diffop,
   contains_null_vector:
 
@@ -784,8 +783,6 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
 
   # Generate type containing diffops
   identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
-  power_diffop := Or(identical_diffop, And(specop(`^`),
-    anyop(identical_diffop,posint))):
   contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
 
   # Convert to a matrix equation
