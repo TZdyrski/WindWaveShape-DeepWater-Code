@@ -688,7 +688,14 @@ local
   compatibility,
   term,
   zero_eigenvector,
-  compat_sols:
+  compat_sols,
+  lin_terms,
+  nonlin_terms,
+  hom_eqns,
+  null_space_vectors,
+  LinNonlinTerms,
+  ConjTransHomEqns,
+  NullSpaceVecs:
 
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
@@ -715,12 +722,58 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     error cat("Warning: underdetermined system at order ", solving_order):
   end if:
 
+LinNonlinTerms := proc(
+  eqns::Or(set,list)(equation),
+  funcs::Or(set,list)(function),
+  $)
+local
+  lin_ops,
+  nonlin_ops:
+
+description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms linear in `funcs` followed by a set/list of the nonlinear terms.":
+
   # Convert equations to diff form
-  op_pdes, op_list := Diff2Diffop(eval_pdes):
+  op_pdes, op_list := Diff2Diffop(eqns):
+
+  # Separate linear operator and nonlinear operator
+  lin_ops, nonlin_ops := LinearAlgebra:-GenerateMatrix(op_pdes,
+    funcs):
+
+  # Regenerate homogenous part
+  lin_pdes := lin_ops.Vector(funcs):
+
+  # Convert back to diff
+  lin_pdes := Diffop2Diff(convert(%, list), op_list):
+
+  # Regenerate inhomogenous part
+  nonlin_pdes := Diffop2Diff(convert(nonlin_ops, list), op_list):
+
+  return lin_pdes, nonlin_pdes:
+
+end proc:
+
+ConjTransHomEqns := proc(
+  hom_eqns::list(algebraic = 0),
+  funcs::Or(set,list)(function),
+  $)
+local
+  op_eqns,
+  op_list,
+  linear_op,
+  nonlinear_op,
+  assumptions,
+  null_space_ind_vars,
+  null_space_vector,
+  hom_eq:
+
+description "Must pass a list of homogenous equations (algebraic = 0) that are linear in all the functions in the set/list funcs. Returns a list of functions where the linear operator has been replaced by its conjugate transpose and applied to a new set of functions; the second returned parameter is the list of these new functions.":
+
+  # Convert equations to diff form
+  op_pdes, op_list := Diff2Diffop(hom_eqns):
 
   # Separate linear operator and nonlinear operator
   lin_pdes, nonlin_pdes := LinearAlgebra:-GenerateMatrix(op_pdes,
-    diff_funcs):
+    funcs):
 
   # Get list of all independent variables (so we can assume real)
   IndependentVars(op_pdes) union map(lhs,op_list):
@@ -744,15 +797,30 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   # Convert back to diff-form
   hom_eq := Diffop2Diff(%, op_list):
 
-  # Regenerate inhomogenous part
-  inhom_eq := Diffop2Diff(convert(nonlin_pdes, list), op_list):
+  return %, null_space_vector:
+
+end proc:
+
+NullSpaceVecs := proc(
+  hom_eqns::Or(set,list)(algebraic = 0),
+  funcs::Or(set,list)(function),
+  {const::Or(set,list)(name):={},
+   ind_vars::Or(set,list)({name,function}):={}},
+  $)
+local
+  trans_eqns,
+  trans_funcs,
+  null_vectors:
+
+  # Take conjugate transpose of linear operator
+  trans_eqns, trans_funcs := ConjTransHomEqns(hom_eqns, funcs):
 
   # Get list of unknowns
-  unknowns := indets(hom_eq, unknown):
+  unknowns := indets(trans_eqns, unknown):
 
   # Solve homogenous case
-  hom_sols := SolveEquations(hom_eq, ':-const'=const,
-    ':-ranking'=[convert(null_space_vector,set)],
+  hom_sols := SolveEquations(trans_eqns, ':-const'=const,
+    ':-ranking'=[trans_funcs],
     ':-ind_vars'=ind_vars):
 
   # TEMP: only keep first set of solutions
@@ -762,8 +830,8 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
   map(rhs,%):
   new_unknowns := indets(%, unknown) minus unknowns:
 
-  # Generate compatibility equations
-  compatibility := {}:
+  # Generate null vectors
+  null_vectors := {}:
   unassign('term'):
   for term in new_unknowns do
     # Set all other coefficients equal to zero
@@ -773,13 +841,37 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     % union {term = 1}:
 
     # Evaluate solutions with only current coefficient non-zero
-    eval(hom_sols, %):
+    map(x -> lhs(x) = eval(rhs(x), %), hom_sols):
 
     # Generate zero-eigenvector of solutions to homogeneous equation
-    zero_eigenvector := eval(null_space_vector, %):
+    eval(trans_funcs, %):
+
+    # Add to the set of null_vectors
+    null_vectors := null_vectors union {%}:
+
+  end do:
+
+  return null_vectors:
+
+end proc:
+
+  # Split into homogenous and inhomgenous parts
+  lin_terms, nonlin_terms := LinNonlinTerms(eval_pdes, diff_funcs):
+
+  # Generate equations from linear terms
+  convert(lin_terms, list):
+  hom_eqns := map(x -> x=0, %):
+
+  # Generate list of null vectors
+  null_space_vectors := NullSpaceVecs(hom_eqns, diff_funcs,
+    ':-const'=const, ':-ind_vars'=ind_vars):
+
+  # Create compatibility conditions
+  compatibility := {}:
+  for zero_eigenvector in null_space_vectors do
 
     # Form product <0-eigenvector | non-linear equations>
-    HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_eq),
+    HermitianInnerProduct(Vector(zero_eigenvector),Vector(nonlin_terms),
       mult_scales[1], true):
 
     # Set compatibility condition equal to zero
