@@ -727,28 +727,25 @@ LinNonlinTerms := proc(
   funcs::Or(set,list)(function),
   $)
 local
-  lin_ops,
-  nonlin_ops:
+  linear_in_funcs,
+  lin_terms,
+  nonlin_terms:
 
 description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms linear in `funcs` followed by a set/list of the nonlinear terms.":
 
-  # Convert equations to diff form
-  op_pdes, op_list := Diff2Diffop(eqns):
+  # Define type for terms linear in funcs after converting all diffs to
+  # diff operators
+  linear_in_funcs :=f -> type(
+      Diff2Diffop({f},':-funcs'=funcs)[1,1], linear(funcs)):
 
-  # Separate linear operator and nonlinear operator
-  lin_ops, nonlin_ops := LinearAlgebra:-GenerateMatrix(op_pdes,
-    funcs):
+  # Move all terms to the same side
+  map(x->lhs(x)-rhs(x), eqns):
 
-  # Regenerate homogenous part
-  lin_pdes := lin_ops.Vector(funcs):
+  # Separate terms linear in funcs
+  map(f -> [selectremove(linear_in_funcs, f)], %):
+  lin_terms, nonlin_terms := map2(op,1,%), map2(op,2,%):
 
-  # Convert back to diff
-  lin_pdes := Diffop2Diff(convert(%, list), op_list):
-
-  # Regenerate inhomogenous part
-  nonlin_pdes := Diffop2Diff(convert(nonlin_ops, list), op_list):
-
-  return lin_pdes, nonlin_pdes:
+  return %:
 
 end proc:
 
