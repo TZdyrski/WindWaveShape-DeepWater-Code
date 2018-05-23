@@ -759,38 +759,96 @@ local
   assumptions,
   null_space_ind_vars,
   null_space_vector,
-  hom_eq:
+  hom_eq,
+  identical_diffop,
+  power_diffop,
+  contains_diffop,
+  contains_null_vector:
 
 description "Must pass a list of homogenous equations (algebraic = 0) that are linear in all the functions in the set/list funcs. Returns a list of functions where the linear operator has been replaced by its conjugate transpose and applied to a new set of functions; the second returned parameter is the list of these new functions.":
 
   # Convert equations to diff form
-  op_pdes, op_list := Diff2Diffop(hom_eqns):
+  op_eqns, op_list := Diff2Diffop(hom_eqns, ':-funcs'=funcs):
 
-  # Separate linear operator and nonlinear operator
-  lin_pdes, nonlin_pdes := LinearAlgebra:-GenerateMatrix(op_pdes,
-    funcs):
+  # Generate type containing diffops
+  identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
+  power_diffop := Or(identical_diffop, And(specop(`^`),
+    anyop(identical_diffop,posint))):
+  contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
+
+  # Convert to a matrix equation
+  linear_op, nonlinear_op := LinearAlgebra:-GenerateMatrix(op_eqns, funcs):
+
+  if not LinearAlgebra:-Equal(nonlinear_op,
+    Vector(LinearAlgebra:-Dimension(nonlinear_op),fill=0)) then
+
+    error "hom_eqns must be homogeneous differential equations linear in funcs":
+  end if:
+
+  # Note: here we must use a bit of trickery: by replacing the
+  # derivatives with diffop symbols, we falsely allow derivatives to
+  # commute with functions. This can be a problem when converting back.
+  # For eg, exp(t)*diff(f(t),t) converts to Dt*exp(t)*f(t) and converts
+  # back to diff(exp(t)*f(t),t), which is clearly wrong.
+  #
+  # To prevent this, we rely on two tricks. Since we are assuming
+  # hom_eqns is linear in funcs, each term will contain exactly one
+  # function from funcs. The first trick is to only convert
+  # diff-to-diffop for the functions in funcs.
+  # Therefore, all diffops appearing in any monomial term must apply to
+  # the sole function from funcs in said term.
+  #
+  # The second trick will be to freeze all the non-diffop terms in
+  # linear_op (eg exp(t)*Dt will go to freeze/R0*Dt). This way,
+  # when we convert back to diff-notation, all these frozen terms will
+  # commute through the derivatives, just like how we started.
+  #
+  # In summary, here is an example of the algorithm
+  # exp(t)*diff(f(t),t) # Start
+  # exp(t)*Dt*f(t) # Convert to diffop
+  # [Dt*exp(t)] [f(t)] # Generate matrix
+  # [Dt*freeze/R0] [f(t)] # Freeze
+  # Dt*freeze/R0*f(t) # Recombine
+  # diff(freeze/R0*f(t),t) # Convert to diff
+  # freeze/R0*diff(f(t),t) # Expand
+  # exp(t)*diff(f(t),t) # Thaw
 
   # Get list of all independent variables (so we can assume real)
-  IndependentVars(op_pdes) union map(lhs,op_list):
+  IndependentVars(hom_eqns) union map(lhs,op_list):
 
   # Create set of assumptions by assuming each is real
   assumptions := op(map(x -> x::real, %)):
 
   # Generate test functions to determine null space of Dagger(lin_pdes)
-  null_space_ind_vars := IndependentVars(op_pdes):
+  null_space_ind_vars := IndependentVars(hom_eqns):
   unassign('j'):
   null_space_vector := [seq(UniqueName()(op(null_space_ind_vars)),
-    j=1..LinearAlgebra:-RowDimension(lin_pdes))]:
+    j=1..LinearAlgebra:-RowDimension(linear_op))]:
+
+  # Create type
+  contains_null_vector := Or(op(map(identical,null_space_vector))):
 
   # Regenerate linear, homogenous part
-  Physics:-Dagger(lin_pdes).Vector(null_space_vector) assuming assumptions:
+  Physics:-Dagger(linear_op).Vector(null_space_vector) assuming
+    assumptions:
   convert(%, list):
 
-  # Set equal to zero
-  map(x -> x=0, %):
+  # Freeze all non-diffop terms
+  expand(%):
+  map2(map, evalindets, %, And(Not(contains_diffop), function,
+    Not(contains_null_vector)), x->freeze(x)):
 
   # Convert back to diff-form
   hom_eq := Diffop2Diff(%, op_list):
+
+  # Expand
+  map(expand, %):
+
+  # Thaw
+  map(thaw,%):
+
+  # Set equal to zero
+  map(x -> x=0, %):
 
   return %, null_space_vector:
 
