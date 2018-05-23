@@ -367,7 +367,7 @@ description "Given a set/list of equations `eqns`, return a set/list of sets of 
 end proc:
 
 Diff2Diffop := proc(
-  eqns::{set,list}(equation),
+  eqns::{set,list}({equation,algebraic}),
   vars::{set,list}:={},
   $)
 local
@@ -376,7 +376,7 @@ local
   diff_vars,
   var:
 
-description "Given a set/list of equations `eqns`, returns the equations with all derivative replaced by symbols Dname with name representing the differentiating variable. Also returns a set of equations of the form Dname=name for each differentiation variable. By default, all independent variables are used; if only some should be transformed, pass a set/list `vars` of differentiation variable names to transform.":
+description "Given a set/list of equations or expressions `eqns`, returns the equations with all derivative replaced by symbols Dname with name representing the differentiating variable. Also returns a set of equations of the form Dname=name for each differentiation variable. By default, all independent variables are used; if only some should be transformed, pass a set/list `vars` of differentiation variable names to transform.":
 
   if vars <> {} then
     ind_vars := vars:
