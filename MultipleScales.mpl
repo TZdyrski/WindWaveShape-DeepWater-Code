@@ -391,7 +391,7 @@ description "Given a set/list of equations or expressions `eqns`, returns the eq
   end if:
 
   # Specify which functions to replace
-  if funcs <> {} then
+  if numelems(funcs) > 0 then
     repl_funcs := Or(op(map(identical,funcs))):
   else
     repl_funcs := function:
