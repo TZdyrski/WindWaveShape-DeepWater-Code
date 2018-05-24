@@ -703,6 +703,7 @@ LinNonlinTerms := proc(
   funcs::Or(set,list)(function),
   $)
 local
+  unique_const,
   linear_in_funcs,
   lin_terms,
   nonlin_terms,
@@ -711,17 +712,30 @@ local
 
 description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms linear in `funcs` followed by a set/list of the nonlinear terms.":
 
-  # Define type for terms linear in funcs after converting all diffs to
-  # diff operators
+  # Hack-y: generate a random constant to add to each equation so we can
+  # guarantee every equation is a sum and not a monomial; add two
+  # constants together in case the equation was 0=0, we need to to still
+  # get a sum
+  UniqueName():
+  unique_const := % + UniqueName():
+
+  # Define proc that returns true for terms linear in funcs after
+  # converting all diffs to diff operators; also return true for
+  # independent variables
   linear_in_funcs :=f -> type(
       Diff2Diffop({f},':-funcs'=funcs)[1,1], linear(funcs)):
 
   # Move all terms to the same side
   map(x->lhs(x)-rhs(x), eqns):
 
+  # Make sure we have a sum of terms
+  expand(%):
+  map(`+`, %, unique_const):
+
   # Separate terms linear in funcs
   map(f -> [selectremove(linear_in_funcs, f)], %):
   lin_terms, nonlin_terms := map2(op,1,%), map2(op,2,%):
+  nonlin_terms := map(`-`, nonlin_terms, unique_const):
 
   # Factor out common terms
   # Note: it is very imporant to remove common factors; otherwise, the
