@@ -528,6 +528,10 @@ description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner 
   # Take integration limits to `limits` and divide by `limits`
   limit(%/lim,lim=limits) assuming assumptions:
 
+  if has(%, int) then
+    error "Integral in HermitianInnerProduct couldn't fully evaluate":
+  end if:
+
   return %:
 
 end proc:
@@ -885,6 +889,10 @@ local
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
     ':-ranking'=[convert(trans_funcs,set)], ':-ind_vars'=ind_vars):
 
+  if has(%, int) then
+    error "Integral in NullSpaceVecs couldn't fully evaluate":
+  end if:
+
   # TEMP: only keep first set of solutions
   trans_sols := trans_sols[1]:
 
@@ -987,6 +995,10 @@ end proc:
   # Solve inhomogenous equations
   map(SolveEquations,%, ':-const'=const, ':-ranking'=ranking,
     ':-ind_vars'=ind_vars):
+
+  if has(%, int) then
+    error "Integral for solving inhomogenous equations couldn't fully evaluate":
+  end if:
 
   # Package all solutions to various compatibility equations together
   map(op,%):
@@ -1121,6 +1133,10 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
 
   # Solve initial conditions
   SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars):
+
+  if has(%, int) then
+    error "Integral for solving ICs couldn't fully evaluate":
+  end if:
 
   # Make sure solution set is not empty
   if(%  = {}) then
