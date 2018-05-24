@@ -780,6 +780,7 @@ ConjTransHomEqns := proc(
 local
   op_eqns,
   op_list,
+  diffop_names,
   linear_op,
   nonlinear_op,
   null_space_ind_vars,
@@ -792,10 +793,13 @@ local
 description "Must pass a list of homogenous equations (algebraic = 0) that are linear in all the functions in the set/list funcs. Returns a list of functions where the linear operator has been replaced by its conjugate transpose and applied to a new set of functions; the second returned parameter is the list of these new functions.":
 
   # Convert equations to diff form
-  op_eqns, op_list := Diff2Diffop(hom_eqns, ':-funcs'=funcs):
+  op_eqns, op_list := Diff2Diffop(hom_eqns):
+
+  # Get list of diffops
+  diffop_names := map(lhs,op_list):
 
   # Generate type containing diffops
-  identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
+  identical_diffop := Or(op((map(identical, diffop_names)))):
   contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
 
   # Convert to a matrix equation
@@ -844,9 +848,12 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   # Create type
   contains_null_vector := Or(op(map(identical,null_space_vector))):
 
-  # Assume all quantites are real
+  # Assume all quantites (except derivatives) are real
   indets(linear_op,assignable) union indets(null_space_vector,assignable):
+  % minus diffop_names:
   map(x -> x::real, %):
+  # Assume derivatives are anti-Hermitian
+  % union map(x -> x::imaginary, diffop_names):
 
   # Regenerate linear, homogenous part assuming real
   Physics:-Dagger(linear_op).Vector(null_space_vector) assuming op(%):
