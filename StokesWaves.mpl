@@ -109,6 +109,10 @@ FourierDecomp := {%}:
 # Generate Fourier decomposition for eta
 add((cat(`eta__k`,j,`S`)(t)*sin(j*x) +
   cat(`eta__k`,j,`C`)(t)*cos(j*x)),j=1..harmonic_num)+`eta__k0`(t):
+
+# TEMP: Remove setup/setdown
+eval(%, `eta__k0`=0):
+
 eta_fourier := %:
 eta = unapply(%, t,x):
 FourierDecomp := FourierDecomp union {%}:
