@@ -892,6 +892,12 @@ local
   trans_sols,
   null_vectors:
 
+  # Check that our homogenous equation system isn't just  an array of
+  # 0=0.
+  if convert(hom_eqns,set) = {0=0} then
+    return {}:
+  end if:
+
   # Take conjugate transpose of linear operator
   trans_eqns, trans_funcs := ConjTransHomEqns(hom_eqns, funcs):
 
