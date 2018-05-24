@@ -902,8 +902,12 @@ local
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
     ':-ranking'=[convert(trans_funcs,set)], ':-ind_vars'=ind_vars):
 
-  if has(%, int) then
-    error "Integral in NullSpaceVecs couldn't fully evaluate":
+  # Only keep solutions that are fully solved
+  remove(has, %, int):
+
+  # Make sure solution set is not empty
+  if numelems(%) = 0 then
+    error "Couldn't completely solve for null vectors in NullSpaceVecs":
   end if:
 
   # TEMP: only keep first set of solutions
@@ -1009,17 +1013,16 @@ end proc:
   map(SolveEquations,%, ':-const'=const, ':-ranking'=ranking,
     ':-ind_vars'=ind_vars):
 
-  if has(%, int) then
-    error "Integral for solving inhomogenous equations couldn't fully evaluate":
+  # Only keep solutions that are fully solved
+  remove(has, %, int):
+
+  # Make sure solution set is not empty
+  if numelems(%) = 0 then
+    error cat(`No solution found at order `, solving_order):
   end if:
 
   # Package all solutions to various compatibility equations together
   map(op,%):
-
-  # Make sure solution set is not empty
-  if(%  = {}) then
-    error cat(`No solution found at order `, solving_order):
-  end if:
 
   # Add compatibility solutions
 #  map(x -> x union compat_sols, %):
@@ -1147,13 +1150,12 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
   # Solve initial conditions
   SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars):
 
-  if has(%, int) then
-    error "Integral for solving ICs couldn't fully evaluate":
-  end if:
+  # Only keep solutions that are fully solved
+  remove(has, %, int):
 
   # Make sure solution set is not empty
-  if(%  = {}) then
-    error cat(`No solution found to initial conditions`):
+  if numelems(%) = 0 then
+    error "No solution found to initial conditions":
   end if:
 
   return %:
