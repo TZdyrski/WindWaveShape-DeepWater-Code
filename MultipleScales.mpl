@@ -844,9 +844,12 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   # Create type
   contains_null_vector := Or(op(map(identical,null_space_vector))):
 
+  # Assume all quantites are real
+  indets(linear_op,assignable) union indets(null_space_vector,assignable):
+  map(x -> x::real, %):
+
   # Regenerate linear, homogenous part assuming real
-  Physics:-Dagger(linear_op).Vector(null_space_vector) assuming
-    real:
+  Physics:-Dagger(linear_op).Vector(null_space_vector) assuming op(%):
   convert(%, list):
 
   # Freeze all non-diffop terms
