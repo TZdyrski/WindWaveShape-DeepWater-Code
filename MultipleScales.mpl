@@ -873,6 +873,13 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
 
   # Thaw
   map(thaw,%):
+  do
+    # Loop because it's possible frozen terms contain other frozen terms
+    map(thaw,%):
+    if % = %% then
+      break:
+    end if:
+  end do:
 
   # Set equal to zero
   map(x -> x=0, %):
