@@ -502,8 +502,6 @@ HermitianInnerProduct := proc(
   int_var::name,
   {limits::algebraic:=infinity},
   $)
-local
-  assumptions:
 
 description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner product by integrating over variable `int_var`. If algebraic `limits` is provided, then the integral has limits of -limits..limits.":
 
@@ -511,11 +509,9 @@ description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner 
   `union`(IndependentVars(convert(bra,list)),
     IndependentVars(convert(ket,list))):
 
-  # Create set of assumptions by assuming each is real
-  assumptions := op(map(x -> x::real, %)):
-
   # Element-wise multiply each element of conjugate(ket) and bra
-  LinearAlgebra:-DotProduct(bra,ket) assuming assumptions:
+  # assuming real
+  LinearAlgebra:-DotProduct(bra,ket) assuming real:
 
   # Convert trig to exp to help integration
   evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
@@ -526,7 +522,7 @@ description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner 
   int(%,int_var=-lim..lim):
 
   # Take integration limits to `limits` and divide by `limits`
-  limit(%/lim,lim=limits) assuming assumptions:
+  limit(%/lim,lim=limits) assuming real:
 
   if has(%, int) then
     error "Integral in HermitianInnerProduct couldn't fully evaluate":
@@ -786,7 +782,6 @@ local
   op_list,
   linear_op,
   nonlinear_op,
-  assumptions,
   null_space_ind_vars,
   null_space_vector,
   hom_eq,
@@ -840,12 +835,6 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   # freeze/R0*diff(f(t),t) # Expand
   # exp(t)*diff(f(t),t) # Thaw
 
-  # Get list of all independent variables (so we can assume real)
-  IndependentVars(hom_eqns) union map(lhs,op_list):
-
-  # Create set of assumptions by assuming each is real
-  assumptions := op(map(x -> x::real, %)):
-
   # Generate test functions to determine null space of Dagger(lin_pdes)
   null_space_ind_vars := IndependentVars(hom_eqns):
   unassign('j'):
@@ -855,9 +844,9 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   # Create type
   contains_null_vector := Or(op(map(identical,null_space_vector))):
 
-  # Regenerate linear, homogenous part
+  # Regenerate linear, homogenous part assuming real
   Physics:-Dagger(linear_op).Vector(null_space_vector) assuming
-    assumptions:
+    real:
   convert(%, list):
 
   # Freeze all non-diffop terms
