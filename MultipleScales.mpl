@@ -979,7 +979,7 @@ end proc:
 
     # Form product <0-eigenvector | non-linear equations>
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(nonlin_terms),
-      mult_scales[1], limits=Pi):
+      mult_scales[1], limits=infinity):
 
     # Set compatibility condition equal to zero
     # TEMP: Only take numerator since we're setting it equal to zero;
