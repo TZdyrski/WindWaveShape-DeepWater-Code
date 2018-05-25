@@ -760,7 +760,14 @@ description "Given a set/list of differential equations `eqns` and a set/list of
       op(map(identical, map(lhs,op_list)))
     )), %);
 
-  common_factor := gcd(op(%));
+  # Loop since gcd only takes two terms at a time
+  do
+    if numelems(%) <= 1 then
+      break:
+    end if:
+    [gcd(%[1],%[2]), op([3..],%)]:
+  end do:
+  common_factor := op(%):
 
   # Divide out common factor
   lin_terms /~ common_factor;
