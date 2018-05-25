@@ -239,10 +239,10 @@ assumptions := {A::positive}:
 
 unassign('j'):
 leading_order_terms :=
-{seq([cat(`phi__k`,j,`S`),1], j=1..harmonic_num),
-  seq([cat(`phi__k`,j,`C`),1], j=1..harmonic_num),
-  seq([cat(`eta__k`,j,`S`),1], j=1..harmonic_num),
-  seq([cat(`eta__k`,j,`C`),1], j=1..harmonic_num),
+{ seq([cat(`phi__k`,j,`S`),j], j=1..harmonic_num),
+  seq([cat(`phi__k`,j,`C`),j], j=1..harmonic_num),
+  seq([cat(`eta__k`,j,`S`),j], j=1..harmonic_num),
+  seq([cat(`eta__k`,j,`C`),j], j=1..harmonic_num),
   [`phi__k0`,1],[`eta__k0`,1]}:
 
 ICs:={}:
@@ -268,4 +268,4 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
-StokesWaves:-StokesWaves(2);
+StokesWaves:-StokesWaves(3);
