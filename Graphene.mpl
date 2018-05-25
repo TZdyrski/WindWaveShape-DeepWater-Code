@@ -323,25 +323,29 @@ eval(%, {
   e__2 = ((x,t0,t1) -> P__2(x,t0,t1)*d)
 }):
 
+# Travelling wave solutions
+eval(%, {
+  P__1 = ((x,t0,t1) -> P1(x-v0*t0-v1*t1)),
+  P__2 = ((x,t0,t1) -> P2(x-v0*t0-v1*t1)),
+  u__2 = ((x,t0,t1) -> u2(x-v0*t0-v1*t1)),
+  n__2 = ((x,t0,t1) -> n2(x-v0*t0-v1*t1))
+}):
+
+# Velocity solution
+eval(%, {
+  v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
+}):
+
 ## Second-order
 
 # Move to lhs
-map2(map,x -> lhs(x) - rhs(x), %):
+map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 # Only consider third-order equation
 %[2]:
 
 # Remove higher order terms
--AA*n0*d*diff(%[1],x) - d*diff(%[3],t__0) + diff(%[2],x)=0:
-
-# Travelling wave solutions
-eval(%, {
-  P__1 = ((x,t0,t1) -> P1(x-v0*t0-v1*t1)),
-  P__2 = ((x,t0,t1) -> P2(x-v0*t0-v1*t1)),
-  u__2 = ((x,t0,t1) -> u2(x-v0*t0-v1*t1))
-}):
-
-# Velocity solution
+-AA*n0*d*%[1] + v0*d*%[3] + %[2]:
 eval(%, {
   v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
 }):
@@ -360,7 +364,6 @@ result := simplify(%):
 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X) +
   v0^2*P0^4*(d+1)^4*d*v1*D(n1)(X)/n0 +
   v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X)*D(n1)(X):
-diff(%, X):
 expand(%):
 simplify(%):
 compat := %:
