@@ -350,11 +350,13 @@ eval(%, {
   v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
 }):
 
+# Change from pressure to density
+eval(%, P1 = (x->(d+1)/d/n0*P0*n1(x))):
+
 # Simplify
 expand(%):
 simplify(%):
 %/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1)):
-eval(%, P1 = (x->(d+1)/d/n0*P0*n1(x))):
 result := subs((-sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1))*t__0+(-t__1*v1 +
   x)*sqrt(d))/sqrt(d)=X,%):
 expand(lhs(%)):
