@@ -511,8 +511,14 @@ eval(%, {
   v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
 }):
 
-# Change from pressure to density
+# Convert pressure to density
 eval(%, P1 = (x->(d+1)/d/n0*P0*n1(x))):
+
+# Thermodynamic relations
+eval(%, {
+  mu1 = (x -> n1(x)*Pi/4/ln(2)),
+  T1 = (x -> n1(x)*Pi*P0*(d+1)/9/d/n0/Zeta(3))
+}):
 
 # Simplify
 expand(%):
@@ -527,7 +533,7 @@ result := simplify(%):
 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X) +
   v0^2*P0^4*(d+1)^4*d*v1*D(n1)(X)/n0 +
   v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X)*D(n1)(X)
-  +AA*d*n0*sigma_Q/ee*diff(mu1(X)/T0-mu0*T1(X)/T0^2+AA*n1(X)/ee,X,X)*P0^3*(d+1)^3/2
+  +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X)*P0^3*(d+1)^3/2
   +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X)*(d-1)*d*P0^3*(d+1)^3/2:
 expand(%):
 simplify(%):
