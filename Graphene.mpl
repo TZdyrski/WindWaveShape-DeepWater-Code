@@ -316,21 +316,19 @@ eval(%, {
   u__1 = ((x,t0,t1) -> v0/(e0+P0)*e__1(x,t0,t1))
 }):
 
-# Travelling wave solutions
-eval(%, {
-  P__1 = ((x,t0,t1) -> P1(x-v0*t0-v1*t1)),
-  e__1 = ((x,t0,t1) -> e1(x-v0*t0-v1*t1)),
-  P__2 = ((x,t0,t1) -> P2(x-v0*t0-v1*t1)),
-  e__2 = ((x,t0,t1) -> e2(x-v0*t0-v1*t1)),
-  u__2 = ((x,t0,t1) -> u2(x-v0*t0-v1*t1)),
-  n__2 = ((x,t0,t1) -> n2(x-v0*t0-v1*t1))
-}):
-
 # Dirac solution
 eval(%, {
   e0 = P0*d,
-  e1 = ((phi) -> P1(phi)*d),
-  e2 = ((phi) -> P2(phi)*d)
+  e__1 = ((x,t0,t1) -> P__1(x,t0,t1)*d),
+  e__2 = ((x,t0,t1) -> P__2(x,t0,t1)*d)
+}):
+
+# Travelling wave solutions
+eval(%, {
+  P__1 = ((x,t0,t1) -> P1(x-v0*t0-v1*t1)),
+  P__2 = ((x,t0,t1) -> P2(x-v0*t0-v1*t1)),
+  u__2 = ((x,t0,t1) -> u2(x-v0*t0-v1*t1)),
+  n__2 = ((x,t0,t1) -> n2(x-v0*t0-v1*t1))
 }):
 
 # Velocity solution
