@@ -928,9 +928,11 @@ local
   # Make sure solution set is not empty
   if numelems(%) = 0 then
     error "Couldn't completely solve for null vectors in NullSpaceVecs":
+  elif numelems(%) > 1 then
+    # We have multiple solutions
+    print("Multiple possible null-spaces found; choosing the first one"):
   end if:
 
-  # TEMP: only keep first set of solutions
   trans_sols := trans_sols[1]:
 
   # Determine new undetermined coefficients
