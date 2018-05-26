@@ -189,8 +189,7 @@ ts := op(MultipleScales:-IndName(
 
 # Create constraints (c__0 will have solutions {-1,1})
 unassign('i'):
-constraints := {`ES__1,1` = 0, `EC__1,1` <> 0,
-  diff(tau(ts),t__0) = -1}:
+constraints := {`eta__k1S__1`(ts) <> 0}:
 
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):
@@ -253,7 +252,7 @@ PDEs := [op([3..],PDEs)]:
 MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-scales'=t,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
-  'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
+  ':-constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
   ':-leading_order_terms'=leading_order_terms):
 

@@ -642,7 +642,9 @@ SolveOrder := proc(
    prev_sols::Or(set,list)({name,function}=algebraic):={},
    exclude_vars::Or(set,list)({name,function}):={},
    ind_vars::Or(set,list)({name,function}):={},
-   constraints::Or(set,list)(Or(`=`,`<>`)):={},
+   constraints::Or(set,list)({`=`({name,function},constant),`<>`({name,function},constant),
+     `<`({name,function},constant),`>`({name,function},constant),
+     `<=`({name,function},constant),`>=`({name,function},constant)}):={},
    extract_type::{"trig","innerProduct"}:="trig",
    ranking::list(Or(set,list)):=[],
    secular_allowed::Or(set,list)(function):={}},
@@ -660,6 +662,7 @@ local
   term,
   zero_eigenvector,
   compat_sols,
+  solving_system,
   lin_terms,
   nonlin_terms,
   unknowns,
@@ -669,7 +672,7 @@ local
   ConjTransHomEqns,
   NullSpaceVecs:
 
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional constraints that should be imposed on the system.  `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Insert previous solutions
   EvalSolutions(PDEs, prev_sols, exclude_vars):
@@ -1014,17 +1017,20 @@ end proc:
          ':-ranking'=ranking,
          ':-secular_allowed'=secular_allowed):
   end if:
+  # Add constraints equations to system of pdes
+  solving_system := {op(eval_pdes), op(EvalSolutions(constraints, prev_sols,
+    exclude_vars))}:
 
   if compat_sols <> {} then
     # Evaluate equations using compatibility solutions; each set of
     # compatibility solutions should be evaluated separately
 
     # Also, add compatibility conditions
-    map(x -> {op(EvalSolutions(eval_pdes,x,exclude_vars)), op(x)},
+    map(x -> {op(EvalSolutions(solving_system,x,exclude_vars)), op(x)},
       compat_sols):
   else
-    # Just eval pdes so we can use them next
-    {eval_pdes}:
+    # Just solving_system so we can use them next
+    {solving_system}:
   end if:
 
   # Now we have a set of list/set of pdes (ie {[eq_sys1],[eq_sys2]...});
@@ -1417,7 +1423,9 @@ CompleteSystem := proc(
    expansion_var::name:=epsilon,
    leading_order_eqs::integer:=0,
    const::Or(set,list)(name):={},
-   constraints::Or(set,list)(Or(`=`,`<>`)):={},
+   constraints::Or(set,list)({`=`({name,function},constant),`<>`({name,function},constant),
+     `<`({name,function},constant),`>`({name,function},constant),
+     `<=`({name,function},constant),`>=`({name,function},constant)}):={},
    ICs::Or(set,list)(equation):={},
    exclude_vars::Or(set,list)({function,name}):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
@@ -1710,7 +1718,9 @@ SolveSystem := proc(
   {const::Or(set,list)(name):={},
    ind_vars::Or(set,list)({name,function}):={},
    exclude_vars::Or(set,list)({function,name}):={},
-   constraints::Or(set,list)(Or(`=`,`<>`)):={},
+   constraints::Or(set,list)({`=`({name,function},constant),`<>`({name,function},constant),
+     `<`({name,function},constant),`>`({name,function},constant),
+     `<=`({name,function},constant),`>=`({name,function},constant)}):={},
    ICs::Or(set,list)(equation):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
    extract_type::{"trig","innerProduct"}:="trig",
@@ -1721,7 +1731,7 @@ local
   new_sols,
   ranking,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional constraints that should be imposed on the system. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Create solutions list
   sols := []:
