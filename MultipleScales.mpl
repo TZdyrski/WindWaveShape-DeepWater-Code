@@ -663,12 +663,12 @@ local
   zero_eigenvector,
   compat_sols,
   solving_system,
-  lin_terms,
-  nonlin_terms,
+  hom_terms,
+  inhom_terms,
   unknowns,
   hom_eqns,
   null_space_vectors,
-  LinNonlinTerms,
+  HomInhomTerms,
   ConjTransHomEqns,
   NullSpaceVecs:
 
@@ -697,19 +697,19 @@ description "Solve a set\list of partial differential equations `PDEs` using a s
     error cat("Warning: underdetermined system at order ", solving_order):
   end if:
 
-LinNonlinTerms := proc(
+HomInhomTerms := proc(
   eqns::Or(set,list)(equation),
   funcs::Or(set,list)(function),
   $)
 local
   unique_const,
-  linear_in_funcs,
-  lin_terms,
-  nonlin_terms,
+  contains_funcs,
+  hom_terms,
+  inhom_terms,
   op_eqns,
   common_factor:
 
-description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms linear in `funcs` followed by a set/list of the nonlinear terms.":
+description "Given a set/list of differential equations `eqns` and a set/list of functions `funcs`, return a set/list of the terms depending on `funcs` followed by a set/list of the terms that don't.":
 
   # Hack-y: generate a random constant to add to each equation so we can
   # guarantee every equation is a sum and not a monomial; add two
@@ -721,8 +721,8 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   # Define proc that returns true for terms linear in funcs after
   # converting all diffs to diff operators; also return true for
   # independent variables
-  linear_in_funcs :=f -> type(
-      Diff2Diffop({f},':-funcs'=funcs)[1,1], linear(funcs)):
+  contains_funcs :=f -> hastype(
+      f, Or(op(map(identical, funcs)))):
 
   # Move all terms to the same side
   map(x->lhs(x)-rhs(x), eqns):
@@ -731,10 +731,13 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   expand(%):
   map(`+`, %, unique_const):
 
+  # Convert to diff
+  convert(%, diff):
+
   # Separate terms linear in funcs
-  map(f -> [selectremove(linear_in_funcs, f)], %):
-  lin_terms, nonlin_terms := map2(op,1,%), map2(op,2,%):
-  nonlin_terms := map(`-`, nonlin_terms, unique_const):
+  map(f -> [selectremove(contains_funcs, f)], %):
+  hom_terms, inhom_terms := map2(op,1,%), map2(op,2,%):
+  inhom_terms := map(`-`, inhom_terms, unique_const):
 
   # Factor out common terms
   # Note: it is very imporant to remove common factors; otherwise, the
@@ -745,14 +748,14 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   # side, sec(t)*(diff(f),t,t) + f(t)) = A would still generate [cos(t)]
   # and [sin(t)] as the null vectors, but the rhs doesn't depend on sin
   # or cos, so there would be no compatibility condition.
-  op_eqns, op_list := Diff2Diffop(lin_terms):
+  op_eqns, op_list := Diff2Diffop(hom_terms):
   expand(op_eqns):
   factor(%);
 
   # Check if each term could be factored
   if not `and`(op(map(type, %, `*`))) then
     # Some terms couldn't be factored; return
-    return lin_terms, nonlin_terms:
+    return hom_terms, inhom_terms:
   end if:
 
   # Everything could be factored; determine common terms between
@@ -773,13 +776,13 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   common_factor := op(%):
 
   # Divide out common factor
-  lin_terms /~ common_factor;
-  lin_terms := radnormal(%);
+  hom_terms /~ common_factor;
+  hom_terms := radnormal(%);
 
-  nonlin_terms /~ common_factor;
-  nonlin_terms := radnormal(%);
+  inhom_terms /~ common_factor;
+  inhom_terms := radnormal(%);
 
-  return lin_terms, nonlin_terms:
+  return hom_terms, inhom_terms:
 
 end proc:
 
@@ -817,8 +820,7 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
 
   if not LinearAlgebra:-Equal(nonlinear_op,
     Vector(LinearAlgebra:-Dimension(nonlinear_op),fill=0)) then
-
-    error "hom_eqns must be homogeneous differential equations linear in funcs":
+    error cat("Nonlinearity in order-",solving_order,", ",mult_scales[1],"-derivative equation: ", op_eqns):
   end if:
 
   # Note: here we must use a bit of trickery: by replacing the
@@ -968,10 +970,10 @@ local
 end proc:
 
   # Split into homogenous and inhomgenous parts
-  lin_terms, nonlin_terms := LinNonlinTerms(eval_pdes, diff_funcs):
+  hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
 
   # Generate equations from linear terms
-  convert(lin_terms, list):
+  convert(hom_terms, list):
   hom_eqns := map(x -> x=0, %):
 
   # Generate list of null vectors
@@ -983,7 +985,7 @@ end proc:
   for zero_eigenvector in null_space_vectors do
 
     # Form product <0-eigenvector | non-linear equations>
-    HermitianInnerProduct(Vector(zero_eigenvector),Vector(nonlin_terms),
+    HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_terms),
       mult_scales[1], limits=infinity):
 
     # Set compatibility condition equal to zero
