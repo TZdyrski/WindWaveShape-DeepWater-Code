@@ -945,6 +945,11 @@ local
   map(rhs,%):
   new_unknowns := indets(%, unknown) minus unknowns:
 
+  # Also add `free` parameters of the form  X=X that can take any value
+  select(x -> evalb(lhs(x) = rhs(x)), trans_sols):
+  map(rhs, %):
+  new_unknowns := new_unknowns union %:
+
   # Generate null vectors
   null_vectors := {}:
   unassign('term'):
