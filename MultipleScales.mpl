@@ -251,12 +251,14 @@ description "Remove duplicates from lower order ranking.":
     remove(member, rev_ranking[j], `union`(op([1..j-1], map(convert,
       rev_ranking, set)))):
 
-    # Append to new_rev_ranking
-    new_ranking := [op(new_ranking), %]:
+    if % <> {} and % <> [] then
+      # Append to new_rev_ranking
+      new_ranking := [op(new_ranking), %]:
+    end if:
   end do:
 
   # Undo ranking reversal
-  ListTools:-Reverse(%):
+  ListTools:-Reverse(new_ranking):
 
   return %:
 
