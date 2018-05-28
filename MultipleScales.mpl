@@ -1205,8 +1205,8 @@ if numelems(%) = 2 # Do we have two equations?
 
   # Replace variables with new variables
   eval(pde_equations,
-    {op(0,orig_vars[1]) = unapply(A(params)*cos(phi(params)),params),
-     op(0,orig_vars[2]) = unapply(A(params)*sin(phi(params)),params)}):
+    {op(0,orig_vars[1]) = unapply(_A(params)*cos(_phi(params)),params),
+     op(0,orig_vars[2]) = unapply(_A(params)*sin(_phi(params)),params)}):
 
   # Add equations together
   %[1] + I*%[2]:
@@ -1221,21 +1221,21 @@ if numelems(%) = 2 # Do we have two equations?
 
 unassign('X'):
   # Replace exp with X
-  eval(%, {exp(I*phi(params))=X}):
+  eval(%, {exp(I*_phi(params))=X}):
   # Divide out lowest common power of exp
   %/X^(ldegree(%,X));
   radsimp(%):
   # Undo replacement
-  eval(%, {X=exp(I*phi(params))}):
+  eval(%, {X=exp(I*_phi(params))}):
 
   # Separate real and imaginary parts
   [evalc(Re(%))=0,evalc(Im(%))=0]:
 
-  {PDEtools:-Solve(%, {A(params),phi(params)}, 'ivars'=ind_vars)}:
+  {PDEtools:-Solve(%, {_A(params),_phi(params)}, 'ivars'=ind_vars)}:
 
   # Undo replacement
-  sols := map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x),
-    orig_vars[2] = eval(A(params)*sin(phi(params)),x)},%):
+  sols := map(x -> {orig_vars[1] = eval(_A(params)*cos(_phi(params)),x),
+    orig_vars[2] = eval(_A(params)*sin(_phi(params)),x)},%):
 
 CheckConstraints := proc(
   sols::Or(set,list)({name,function}=algebraic),
