@@ -107,6 +107,8 @@ if MMS and e_order-leading_order_eqs > 0 then
   ICs := remove((x,y) -> has(lhs(x),y), ICs, cat(y__,e_order)):
 end if:
 
+ICs := {}:
+
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-scales'=t,
