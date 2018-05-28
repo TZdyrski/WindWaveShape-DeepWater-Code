@@ -1041,9 +1041,7 @@ end if:
   if compat_sols <> {} then
     # Evaluate equations using compatibility solutions; each set of
     # compatibility solutions should be evaluated separately
-
-    # Also, add compatibility conditions
-    map(x -> {op(EvalSolutions(solving_system,x,exclude_vars)), op(x)},
+    map(x -> {op(EvalSolutions(solving_system,x,exclude_vars))},
       compat_sols):
   else
     # Just solving_system so we can use them next
@@ -1055,7 +1053,7 @@ end if:
   # one of various possible compatibility equation solution sets
 
   # Solve inhomogenous equations
-  map(SolveEquations,%, ':-const'=const, ':-ranking'=ranking,
+  map(SolveEquations,%, ':-const'=const, ':-ranking'=[diff_funcs],
     ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
@@ -1162,8 +1160,8 @@ local
   X:
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
-  # Create list of variables for which to solve
-  SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
+  # Get list of variables to solve for
+  map(op,ranking):
 
 # Check if this would be better solved in polar coordinates
 if numelems(eqn_sys) = 2 # Do we have two equations?
@@ -1210,17 +1208,15 @@ unassign('X'):
   map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x), orig_vars[2] =
     eval(A(params)*sin(phi(params)),x)},%):
 
+elif ranking = [] then
+  # Create list of variables for which to solve
+  SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
+
+  # Solve for all unknown variables
+  {PDEtools:-Solve(eqn_sys, %, ':-ivars'=ind_vars)}:
 else
-  # Solve like normal
-
-  # Prepend solutions to ranking
-  [%, op(ranking)]:
-
-  # Remove duplicate rankings
-  new_ranking := DedupRanking(%):
-
-  # Solve system
-  {PDEtools:-Solve(eqn_sys, new_ranking, 'ivars'=ind_vars)}:
+  # Solve for `ranking` variables
+  {PDEtools:-Solve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
 
 end if:
 
