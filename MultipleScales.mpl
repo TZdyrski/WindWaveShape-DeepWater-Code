@@ -1156,11 +1156,62 @@ SolveEquations := proc(
    ind_vars::Or(set,list)({name,function}):={}},
   $)
 local
-  new_ranking:
+  new_ranking,
+  orig_vars,
+  params,
+  X:
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
+
+# Check if this would be better solved in polar coordinates
+if numelems(eqn_sys) = 2 # Do we have two equations?
+  and numelems(%) = 2 # Do we have two variables to solve for?
+  and [op(%[1])] = [op(%[2])] # Do they have the same functional dependence?
+  and convert(LinearAlgebra:-GenerateMatrix(
+    Diff2Diffop(eqn_sys)[1], %)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+
+  # We have two, nonlinear equations; convert to polar form
+  orig_vars := %:
+  params := op(orig_vars[1]):
+
+  # Replace variables with new variables
+  eval(eqn_sys,
+    {op(0,orig_vars[1]) = unapply(A(params)*cos(phi(params)),params),
+     op(0,orig_vars[2]) = unapply(A(params)*sin(phi(params)),params)}):
+
+  # Add equations together
+  %[1] + I*%[2]:
+
+  # Convert to complex exponentials
+  convert(%,exp):
+  convert(%,diff):
+  lhs(%) - rhs(%):
+
+  # Expand so that exp(-I*phi) becomes exp(I*phi)^{-1}
+  expand(%):
+
+unassign('X'):
+  # Replace exp with X
+  eval(%, {exp(I*phi(params))=X}):
+  # Divide out lowest common power of exp
+  %/X^(ldegree(%,X));
+  radsimp(%):
+  # Undo replacement
+  eval(%, {X=exp(I*phi(params))}):
+
+  # Separate real and imaginary parts
+  [evalc(Re(%))=0,evalc(Im(%))=0]:
+
+  {PDEtools:-Solve(%, {A(params),phi(params)}, 'ivars'=ind_vars)}:
+
+  # Undo replacement
+  map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x), orig_vars[2] =
+    eval(A(params)*sin(phi(params)),x)},%):
+
+else
+  # Solve like normal
 
   # Prepend solutions to ranking
   [%, op(ranking)]:
@@ -1170,6 +1221,8 @@ description "Solve a set of equation/inequations by determining the depenendent 
 
   # Solve system
   {PDEtools:-Solve(eqn_sys, new_ranking, 'ivars'=ind_vars)}:
+
+end if:
 
   # Make sure it's fully evaluated
   value(%):

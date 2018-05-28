@@ -94,4 +94,4 @@ end proc:
 
 end module:
 
-LinDamped:-LinDamped(2, 'MMS'=true);
+LinDamped:-LinDamped(1, 'MMS'=true);
