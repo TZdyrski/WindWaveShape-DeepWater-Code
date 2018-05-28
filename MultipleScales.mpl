@@ -15,6 +15,7 @@ local
   AppendSols,
   BothSides,
   DedupNamesFuncs,
+  DedupRanking,
   DependentVars,
   DerivFuncs,
   Diff2Diffop,
@@ -226,6 +227,38 @@ description "Given a set/list of functions, remove duplicates; optionally, remov
 
   # Convert back to original type
   convert(%, whattype(funcs)):
+
+end proc:
+
+DedupRanking := proc(
+  ranking::list(Or(set,list)),
+  $)
+local
+  rev_ranking,
+  new_ranking,
+  j:
+description "Remove duplicates from lower order ranking.":
+
+  # Reverse ranking
+  rev_ranking := ListTools:-Reverse(ranking):
+
+  new_ranking := []:
+  unassign('j'):
+  # Remove duplicates from lower order in the rev_ranking
+  for j from 1 to numelems(rev_ranking) do
+    # Remove indets from current element that appear in previous
+    # elements
+    remove(member, rev_ranking[j], `union`(op([1..j-1], map(convert,
+      rev_ranking, set)))):
+
+    # Append to new_rev_ranking
+    new_ranking := [op(new_ranking), %]:
+  end do:
+
+  # Undo ranking reversal
+  ListTools:-Reverse(%):
+
+  return %:
 
 end proc:
 
