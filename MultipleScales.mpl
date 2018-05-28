@@ -635,7 +635,8 @@ local
   null_space_vectors,
   HomInhomTerms,
   ConjTransHomEqns,
-  NullSpaceVecs:
+  NullSpaceVecs,
+  GenAndSolveSys:
 
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
@@ -999,26 +1000,48 @@ else
 end if:
 
   # Add constraints equations to system of pdes
-  solving_system := {op(eval_pdes), op(EvalSolutions(constraints, prev_sols,
-    exclude_vars))}:
+  solving_system := {op(eval_pdes), op(EvalSolutions(constraints,
+    prev_sols, exclude_vars))}:
 
   if compat_sols <> {} then
-    # Evaluate equations using compatibility solutions; each set of
-    # compatibility solutions should be evaluated separately
-    map(x -> {op(EvalSolutions(solving_system,x,exclude_vars))},
-      compat_sols):
+
+    # Define proc to make steps clearer: Note, this proc cannot be moved
+    # outside of this if/then statement since it relies on externally
+    # defined variables solving_system, exclude_vars, const, ind_vars,
+    # and diff_funcs
+    GenAndSolveSys := proc(
+      sol::set({name,function}=algebraic),
+      $)
+    local
+      solving_vars:
+
+      # Add solutions of compatibility equations to `solving_vars`
+      solving_vars :=convert(diff_funcs,set) union map(lhs,sol):
+
+      # Evaluate equations using compatibility solutions; each set of
+      # compatibility solutions should be evaluated separately
+      EvalSolutions(solving_system,sol,exclude_vars):
+
+      # Also add compatibility solutions so that these solutions will be
+      # included in the output (and so that pdsolve won't generate
+      # function names, like _F2(t), that clash with previously generated
+      # ones)
+      {op(%), op(sol)}:
+
+      SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars,
+          ':-solving_vars'= solving_vars):
+
+      return %:
+    end proc:
+
+    # Solve the set of pdes corresponding to each possible
+    # compatibility-equation solution set
+    map(GenAndSolveSys, compat_sols):
   else
-    # Just solving_system so we can use them next
-    {solving_system}:
+    # Just solve `solving_system`
+    {SolveEquations(solving_system, ':-const'=const,
+      ':-solving_vars'=diff_funcs, ':-ind_vars'=ind_vars)}:
   end if:
-
-  # Now we have a set of list/set of pdes (ie {[eq_sys1],[eq_sys2]...});
-  # each equation system represents the equation system after applying
-  # one of various possible compatibility equation solution sets
-
-  # Solve inhomogenous equations
-  map(SolveEquations,%, ':-const'=const, ':-solving_vars'=diff_funcs,
-    ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
   remove(has, %, int):
