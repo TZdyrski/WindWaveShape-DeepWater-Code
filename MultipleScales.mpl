@@ -15,7 +15,6 @@ local
   AppendSols,
   BothSides,
   DedupNamesFuncs,
-  DedupRanking,
   DependentVars,
   DerivFuncs,
   Diff2Diffop,
@@ -37,8 +36,7 @@ local
   TrigExpand,
   UniqueName,
   counter,
-  UnapplyFuncs,
-  UpdateRanking:
+  UnapplyFuncs:
 
 global
   `inttrans/expandc`:
@@ -229,38 +227,6 @@ description "Given a set/list of functions, remove duplicates; optionally, remov
 
   # Convert back to original type
   convert(%, whattype(funcs)):
-
-end proc:
-
-DedupRanking := proc(
-  ranking::list(Or(set,list)),
-  $)
-local
-  rev_ranking,
-  new_ranking,
-  j:
-description "Remove duplicates from lower order ranking.":
-
-  # Reverse ranking
-  rev_ranking := ListTools:-Reverse(ranking):
-
-  new_ranking := []:
-  unassign('j'):
-  # Remove duplicates from lower order in the rev_ranking
-  for j from 1 to numelems(rev_ranking) do
-    # Remove indets from current element that appear in previous
-    # elements
-    remove(member, rev_ranking[j], `union`(op([1..j-1], map(convert,
-      rev_ranking, set)))):
-
-    # Append to new_rev_ranking
-    new_ranking := [op(new_ranking), %]:
-  end do:
-
-  # Undo ranking reversal
-  ListTools:-Reverse(%):
-
-  return %:
 
 end proc:
 
@@ -646,7 +612,6 @@ SolveOrder := proc(
      `<`({name,function},constant),`>`({name,function},constant),
      `<=`({name,function},constant),`>=`({name,function},constant)}):={},
    extract_type::{"trig","innerProduct"}:="trig",
-   ranking::list(Or(set,list)):=[],
    secular_allowed::Or(set,list)(function):={}},
   $)
 local
@@ -672,7 +637,7 @@ local
   ConjTransHomEqns,
   NullSpaceVecs:
 
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Insert previous solutions
   EvalSolutions(PDEs, prev_sols, exclude_vars):
@@ -926,7 +891,7 @@ local
 
   # Solve homogenous case
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
-    ':-ranking'=[convert(trans_funcs,set)], ':-ind_vars'=ind_vars):
+    ':-solving_vars'=convert(trans_funcs,set), ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
   remove(has, %, int):
@@ -1026,7 +991,6 @@ if convert(inhom_terms,set) <> {0} then
          ':-ind_vars'=ind_vars,
          ':-constraints'=constraints,
          ':-extract_type'=extract_type,
-         ':-ranking'=ranking,
          ':-secular_allowed'=secular_allowed):
   end if:
 else
@@ -1053,7 +1017,7 @@ end if:
   # one of various possible compatibility equation solution sets
 
   # Solve inhomogenous equations
-  map(SolveEquations,%, ':-const'=const, ':-ranking'=[diff_funcs],
+  map(SolveEquations,%, ':-const'=const, ':-solving_vars'=diff_funcs,
     ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
@@ -1150,28 +1114,27 @@ end proc:
 SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   {const::Or(set,list)(name):={},
-   ranking::list(Or(set,list)):=[],
+   solving_vars::Or(set,list):={},
    ind_vars::Or(set,list)({name,function}):={}},
   $)
 local
-  new_ranking,
+  new_solving_vars,
   orig_vars,
   params,
   X:
-description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that give the ranking of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
-
-  # Get list of variables to solve for
-  map(op,ranking):
+description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `solving_vars` is a set\list that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
 # Check if this would be better solved in polar coordinates
 if numelems(eqn_sys) = 2 # Do we have two equations?
-  and numelems(%) = 2 # Do we have two variables to solve for?
-  and [op(%[1])] = [op(%[2])] # Do they have the same functional dependence?
+  and numelems(solving_vars) = 2 # Do we have two variables to solve for?
+  and [op(solving_vars[1])] = [op(solving_vars[2])] # Do they have the same functional dependence?
   and convert(LinearAlgebra:-GenerateMatrix(
-    Diff2Diffop(eqn_sys)[1], %)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+    Diff2Diffop(eqn_sys)[1], solving_vars)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
 
   # We have two, nonlinear equations; convert to polar form
-  orig_vars := %:
+
+  # Convert to a set since order will matter
+  orig_vars := convert(solving_vars,list):
   params := op(orig_vars[1]):
 
   # Replace variables with new variables
@@ -1208,15 +1171,15 @@ unassign('X'):
   map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x), orig_vars[2] =
     eval(A(params)*sin(phi(params)),x)},%):
 
-elif ranking = [] then
+elif solving_vars = {} then
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
 
   # Solve for all unknown variables
   {PDEtools:-Solve(eqn_sys, %, ':-ivars'=ind_vars)}:
 else
-  # Solve for `ranking` variables
-  {PDEtools:-Solve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
+  # Solve for `solving_vars` variables
+  {PDEtools:-Solve(eqn_sys, solving_vars, ':-ivars'=ind_vars)}:
 
 end if:
 
@@ -1425,38 +1388,6 @@ description "Return a uniquely generated name of the form _D{$num} where $num is
 
   counter := counter+1:
   return cat(_D,counter):
-end proc:
-
-UpdateRanking := proc(
-  ranking::list(Or(set,list)),
-  sols::Or(set,list)({name,function}=algebraic),
-  {const::Or(set,list)(name):={},
-   ind_vars::Or(set,list)({name,function}):={}},
-  $)
-local
-  old_ranking,
-  j,
-  name:
-description "Given a ranking as a list of sets/lists and a set/list of solutions (name=algebraic), update the ranking be replacing elements that appear on the LHS of sols with a sequence of indets (excluding those in `const`) of the RHS. If `ind_vars` is supplied, only functions of these variables will be considered.":
-
-  old_ranking := ranking:
-  unassign('j'):
-  for j in sols do
-    # Determin name of sol
-    name := lhs(j):
-
-    # Determine indets of sol
-    indets(rhs(j), 'assignable') minus const minus ind_vars:
-
-    # Replace rankings with sols
-    old_ranking := subs(name = op(%), old_ranking):
-  end do:
-
-  # Remove duplicates from ranking
-  DedupRanking(%):
-
-  return %:
-
 end proc:
 
 CombineSolutions := proc(
@@ -1795,15 +1726,11 @@ SolveSystem := proc(
 local
   sols,
   new_sols,
-  ranking,
   n:
 description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Create solutions list
   sols := []:
-
-  # Create ranking of solving variables
-  ranking := []:
 
   # Solve equations order-by-order
   unassign('n'):
@@ -1812,8 +1739,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     SolveOrder(pdes[n], n, mult_scales, ':-const'=const,
       ':-prev_sols'=sols, ':-exclude_vars'=exclude_vars,
       ':-constraints'=constraints, ':-extract_type'=extract_type,
-      ':-ranking'=ranking, ':-ind_vars'=ind_vars,
-      ':-secular_allowed'=secular_allowed):
+      ':-ind_vars'=ind_vars, ':-secular_allowed'=secular_allowed):
 
     # Ensure we have only one, simplified solution set
     new_sols := PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
@@ -1821,18 +1747,6 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     # Add solutions to set and evaluate (right-hand side of) previous
     # solutions using new ones
     sols := AppendSols(sols, %):
-
-    # Create list of variables for which to solve
-    SolvingVars(new_sols, const, ':-ind_vars'=ind_vars):
-
-    # Prepend solutions to ranking
-    [%, op(ranking)]:
-
-    # Update ranking
-    UpdateRanking(%, new_sols, ':-const'=const, ':-ind_vars'=ind_vars):
-
-    # Remove duplicate rankings
-    ranking := DedupRanking(%):
   end do:
 
   if ICs <> {} then
