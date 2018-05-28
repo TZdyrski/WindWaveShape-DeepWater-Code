@@ -80,7 +80,7 @@ ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen(t, t_num))):
 
 # Create constraints
-constraints := {}:
+constraints := {y__0(ts) <> 0}:
 
 # Generate initial conditions
 tsZero := seq(0,j=0..t_num-1):

@@ -1144,15 +1144,26 @@ local
   new_solving_vars,
   orig_vars,
   params,
-  X:
+  pde_equations,
+  constraints,
+  X,
+  sols,
+  CheckConstraints:
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `solving_vars` is a set\list that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
+  # Separate equations from constraints
+  select(type, eqn_sys, equation):
+
 # Check if this would be better solved in polar coordinates
-if numelems(eqn_sys) = 2 # Do we have two equations?
+if numelems(%) = 2 # Do we have two equations?
   and numelems(solving_vars) = 2 # Do we have two variables to solve for?
   and [op(solving_vars[1])] = [op(solving_vars[2])] # Do they have the same functional dependence?
   and convert(LinearAlgebra:-GenerateMatrix(
-    Diff2Diffop(eqn_sys)[1], solving_vars)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+    Diff2Diffop(%)[1], solving_vars)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+
+  # Split equations and constraints
+  pde_equations, constraints := selectremove(type, eqn_sys,
+    equation):
 
   # We have two, nonlinear equations; convert to polar form
 
@@ -1161,7 +1172,7 @@ if numelems(eqn_sys) = 2 # Do we have two equations?
   params := op(orig_vars[1]):
 
   # Replace variables with new variables
-  eval(eqn_sys,
+  eval(pde_equations,
     {op(0,orig_vars[1]) = unapply(A(params)*cos(phi(params)),params),
      op(0,orig_vars[2]) = unapply(A(params)*sin(phi(params)),params)}):
 
@@ -1191,8 +1202,31 @@ unassign('X'):
   {PDEtools:-Solve(%, {A(params),phi(params)}, 'ivars'=ind_vars)}:
 
   # Undo replacement
-  map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x), orig_vars[2] =
-    eval(A(params)*sin(phi(params)),x)},%):
+  sols := map(x -> {orig_vars[1] = eval(A(params)*cos(phi(params)),x),
+    orig_vars[2] = eval(A(params)*sin(phi(params)),x)},%):
+
+CheckConstraints := proc(
+  sols::Or(set,list)({name,function}=algebraic),
+  constrains::Or(set,list)({equation,inequation}),
+  $)
+description "Given a set/list of solutions, check if they can satisfy a given set/list of constraints. If they can, return the solutions; otherwise, return NULL.":
+
+  # Apply to constraints
+  eval(constraints, sols):
+
+  # See if constraints could be satisfied
+  `and`(op(map(coulditbe, %))):
+
+  # If true, return sols; else, return NULL
+  if % then
+    return sols:
+  else
+    return:
+  end if:
+end proc:
+
+  # Only keep those constraints that could be satisifed
+  sols := map(CheckConstraints, sols):
 
 elif solving_vars = {} then
   # Create list of variables for which to solve
