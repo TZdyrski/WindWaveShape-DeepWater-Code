@@ -820,7 +820,8 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
 
   if not LinearAlgebra:-Equal(nonlinear_op,
     Vector(LinearAlgebra:-Dimension(nonlinear_op),fill=0)) then
-    error cat("Nonlinearity in order-",solving_order,", ",mult_scales[1],"-derivative equation: ", op_eqns):
+      error(cat("Nonlinearity in order-",solving_order,", ", mult_scales[1],
+      "-derivative equation: ", op_eqns, "\nThis is not yet implemented.")):
   end if:
 
   # Note: here we must use a bit of trickery: by replacing the
@@ -972,6 +973,10 @@ end proc:
   # Split into homogenous and inhomgenous parts
   hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
 
+# See if there are any inhomogenous terms
+if convert(inhom_terms,set) <> {0} then
+  # There ar inhomogenous terms; generate compatibility conditions
+
   # Generate equations from linear terms
   convert(hom_terms, list):
   hom_eqns := map(x -> x=0, %):
@@ -1019,6 +1024,11 @@ end proc:
          ':-ranking'=ranking,
          ':-secular_allowed'=secular_allowed):
   end if:
+else
+  # There aren't any compatibility conditions
+  compat_sols := {}:
+end if:
+
   # Add constraints equations to system of pdes
   solving_system := {op(eval_pdes), op(EvalSolutions(constraints, prev_sols,
     exclude_vars))}:
