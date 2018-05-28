@@ -665,6 +665,7 @@ local
   unknowns,
   hom_eqns,
   null_space_vectors,
+  known_names,
   HomInhomTerms,
   ConjTransHomEqns,
   NullSpaceVecs,
@@ -1035,8 +1036,10 @@ end if:
   solving_system := {op(eval_pdes), op(EvalSolutions(constraints,
     prev_sols, exclude_vars))}:
 
-  if compat_sols <> {} then
+  # Create a list of known names so we don't have name collisions
+  known_names := indets(prev_sols, assignable) minus ind_vars:
 
+  if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
     # outside of this if/then statement since it relies on externally
     # defined variables solving_system, exclude_vars, const, ind_vars,
@@ -1061,7 +1064,7 @@ end if:
       {op(%), op(sol)}:
 
       SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars,
-          ':-solving_vars'= solving_vars):
+          ':-solving_vars'= solving_vars, ':-known_names'=known_names):
 
       return %:
     end proc:
@@ -1072,7 +1075,8 @@ end if:
   else
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
-      ':-solving_vars'=diff_funcs, ':-ind_vars'=ind_vars)}:
+      ':-solving_vars'=diff_funcs, ':-ind_vars'=ind_vars,
+      ':-known_names'=known_names)}:
   end if:
 
   # Only keep solutions that are fully solved
@@ -1170,7 +1174,8 @@ SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   {const::Or(set,list)(name):={},
    solving_vars::Or(set,list):={},
-   ind_vars::Or(set,list)({name,function}):={}},
+   ind_vars::Or(set,list)({name,function}):={},
+   known_names::Or(set,list)({name,function}):={}},
   $)
 local
   new_solving_vars,
@@ -1178,6 +1183,7 @@ local
   params,
   pde_equations,
   constraints,
+  solving_system,
   X,
   sols,
   CheckConstraints:
@@ -1229,9 +1235,14 @@ unassign('X'):
   eval(%, {X=exp(I*_phi(params))}):
 
   # Separate real and imaginary parts
-  [evalc(Re(%))=0,evalc(Im(%))=0]:
+  solving_system := [evalc(Re(%))=0,evalc(Im(%))=0]:
 
-  {PDEtools:-Solve(%, {_A(params),_phi(params)}, 'ivars'=ind_vars)}:
+  # Create list of variables for which to solve
+  {_A(params),_phi(params)} union convert(solving_vars,set) union
+    convert(known_names,set):
+
+  # Solve system
+  {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
 
   # Undo replacement
   sols := map(x -> {orig_vars[1] = eval(_A(params)*cos(_phi(params)),x),
@@ -1264,11 +1275,23 @@ elif solving_vars = {} then
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
 
+  # Add known functions to `solving_vars`
+  [%, known_names]:
+
+  # Remove duplicates from ranking
+  DedupRanking(%):
+
   # Solve for all unknown variables
   {PDEtools:-Solve(eqn_sys, %, ':-ivars'=ind_vars)}:
 else
-  # Solve for `solving_vars` variables
-  {PDEtools:-Solve(eqn_sys, solving_vars, ':-ivars'=ind_vars)}:
+  # Add known functions to `solving_vars`
+  [solving_vars, known_names]:
+
+  # Remove duplicates from ranking
+  DedupRanking(%):
+
+  # Solve equations
+  {PDEtools:-Solve(eqn_sys, % , ':-ivars'=ind_vars)}:
 
 end if:
 
