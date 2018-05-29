@@ -911,7 +911,14 @@ local
   trans_eqns,
   trans_funcs,
   trans_sols,
-  null_vectors:
+  null_vectors,
+  op_eqns,
+  op_list,
+  dname,
+  diffop,
+  max_degree,
+  ranking,
+  j:
 
   # Check that our homogenous equation system isn't just an array of
   # 0=0.
@@ -922,12 +929,56 @@ local
   # Take conjugate transpose of linear operator
   trans_eqns, trans_funcs := ConjTransHomEqns(hom_eqns, funcs):
 
+  # Rank solving_vars so that terms with more derivatives are solve
+  # first; we want solutions like _D1(t) = diff(_D2(t),t), not _D2(t) =
+  # int(_D1(t),t)
+  op_eqns, op_list := Diff2Diffop(trans_eqns, ':-funcs'=trans_funcs):
+
+  # We will count all derivatives equally, so replace them all with a
+  # temporary name
+  dname := UniqueName():
+  for diffop in map(lhs, op_list) do
+    op_eqns := eval(op_eqns, diffop = dname):
+  end do:
+
+  # Move all terms to one side
+  op_eqns := map(x -> lhs(x) - rhs(x), op_eqns):
+
+  # Determine highest power of dname
+  map(degree, op_eqns, dname):
+  max_degree := max(%):
+
+  unassign('j'):
+  ranking := []:
+
+  # Put higher degrees earlier in the ranking (ie later in the list)
+  for j from max_degree by -1 to 0 do
+    # Collect all terms of order-j in dname
+    map(coeff, op_eqns, dname, j):
+
+    # Convert to set
+    convert(%, set):
+
+    # We only care about terms, not constant coefficients; remove them
+    indets(%, assignable) minus convert(const,set) minus
+      convert(ind_vars,set):
+
+    # Add to ranking
+    ranking := [%, op(ranking)]:
+  end do:
+
+  # Dedup ranking (in reverse since we want the *higher* ranking
+  # duplicates removed
+  ListTools:-Reverse(ranking):
+  DedupRanking(%):
+  ranking := ListTools:-Reverse(%):
+
   # Get list of unknowns
   unknowns := indets(trans_eqns, 'unknown'):
 
   # Solve homogenous case
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
-    ':-solving_vars'=convert(trans_funcs,set), ':-ind_vars'=ind_vars):
+    ':-solving_vars'=ranking, ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
   remove(has, %, int):
