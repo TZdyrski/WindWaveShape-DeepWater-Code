@@ -1078,16 +1078,13 @@ end if:
   # Only keep solutions that are fully solved
   remove(has, %, int):
 
+  # Package all solutions to various compatibility equations together
+  map(op,%):
+
   # Make sure solution set is not empty
   if numelems(%) = 0 then
     error cat(`No solution found at order `, solving_order):
   end if:
-
-  # Package all solutions to various compatibility equations together
-  map(op,%):
-
-  # Add compatibility solutions
-#  map(x -> x union compat_sols, %):
 
   return %:
 
