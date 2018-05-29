@@ -974,7 +974,7 @@ local
   ranking := ListTools:-Reverse(%):
 
   # Get list of unknowns
-  unknowns := indets(trans_eqns, 'unknown'):
+  unknowns := indets(trans_eqns, 'assignable'):
 
   # Solve homogenous case
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
@@ -995,7 +995,7 @@ local
 
   # Determine new undetermined coefficients
   map(rhs,%):
-  new_unknowns := indets(%, unknown) minus unknowns:
+  new_unknowns := indets(%, 'assignable') minus unknowns:
 
   # Also add `free` parameters of the form  X=X that can take any value
   select(x -> evalb(lhs(x) = rhs(x)), trans_sols):
