@@ -914,6 +914,7 @@ local
   null_vectors,
   op_eqns,
   op_list,
+  op_sols,
   dname,
   diffop,
   max_degree,
@@ -993,9 +994,14 @@ local
 
   trans_sols := trans_sols[1]:
 
+  # Convert derivatives to diffops
+  expand(trans_sols):
+  op_sols, op_list := Diff2Diffop(trans_sols):
+
   # Determine new undetermined coefficients
-  map(rhs,%):
-  new_unknowns := indets(%, 'assignable') minus unknowns:
+  map(rhs,op_sols):
+  new_unknowns := indets(%, 'assignable') minus unknowns minus
+    map(lhs,op_list):
 
   # Also add `free` parameters of the form  X=X that can take any value
   select(x -> evalb(lhs(x) = rhs(x)), trans_sols):
@@ -1013,7 +1019,7 @@ local
     % union {term = 1}:
 
     # Evaluate solutions with only current coefficient non-zero
-    map(x -> lhs(x) = eval(rhs(x), %), trans_sols):
+    map(x -> lhs(x) = eval(rhs(x), %), op_sols):
 
     # Put the solutions in the same ordering as the trans_funcs vector
     eval(trans_funcs, %):
@@ -1023,7 +1029,7 @@ local
 
   end do:
 
-  return null_vectors:
+  return null_vectors, op_list:
 
 end proc:
 
@@ -1039,7 +1045,7 @@ if convert(inhom_terms,set) <> {0} then
   hom_eqns := map(x -> x=0, %):
 
   # Generate list of null vectors
-  null_space_vectors := NullSpaceVecs(hom_eqns, diff_funcs,
+  null_space_vectors, op_list := NullSpaceVecs(hom_eqns, diff_funcs,
     ':-const'=const, ':-ind_vars'=ind_vars):
 
   # Create compatibility conditions
