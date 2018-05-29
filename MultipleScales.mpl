@@ -1029,8 +1029,8 @@ else
 end if:
 
   # Add constraints equations to system of pdes
-  solving_system := {op(eval_pdes), op(EvalSolutions(constraints,
-    prev_sols, exclude_vars))}:
+  solving_system := [op(eval_pdes), op(EvalSolutions(constraints,
+    prev_sols, exclude_vars))]:
 
   # Create a list of known names so we don't have name collisions
   known_names := indets(prev_sols, assignable) minus ind_vars:
