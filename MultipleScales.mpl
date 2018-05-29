@@ -500,18 +500,60 @@ HermitianInnerProduct := proc(
   bra::Vector,
   ket::Vector,
   int_var::name,
-  {limits::algebraic:=infinity},
+  {limits::algebraic:=infinity,
+   op_list::Or(set,list)(name=name):={}},
   $)
+local
+  identical_diffop,
+  contains_diffop,
+  assumptions,
+  new_bra:
 
-description "Given a two Vectors `bra` and `ket`, calculate the hermitian inner product by integrating over variable `int_var`. If algebraic `limits` is provided, then the integral has limits of -limits..limits.":
+description "Given a two Vectors `bra` (possibly containing differential operators) and `ket` (not containing differential operators), calculate the hermitian inner product by integrating over variable `int_var`. If algebraic `limits` is provided, then the integral has limits of -limits..limits. If a set/list `op_list` of differentiation variables `diff_vars` of the form Dname=name, replaces each instance of Dname with diff( ,name).":
 
-  # Get list of all independent variables (so we can assume real)
+  # Generate type containing diffops
+  identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
+  contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
+
+  # Get list of all independent variables (so we can assume real) except
+  # derivatives
   `union`(IndependentVars(convert(bra,list)),
     IndependentVars(convert(ket,list))):
+  % minus convert(map(lhs,op_list),set):
+
+  # Assume real
+  map(x -> x::real, %):
+
+  # Assume derivatives are anti-Hermitian
+  assumptions := % union map(x -> x::imaginary, map(lhs,op_list)):
+
+  # Take conjugate of bra to convert vector to 1-form
+  new_bra := conjugate(bra) assuming op(assumptions):
+
+  # Freeze all non-diffop terms
+  expand(new_bra):
+  new_bra := map2(map, evalindets, %, And(Not(contains_diffop),
+    function), x->freeze(x)):
 
   # Element-wise multiply each element of conjugate(ket) and bra
-  # assuming real
-  LinearAlgebra:-DotProduct(bra,ket) assuming real:
+  # without taking the conjugate (we already did that)
+  LinearAlgebra:-DotProduct(new_bra,ket, conjugate=false):
+
+  # Convert back to diff-form
+  Diffop2Diff({%}, op_list)[1]:
+
+  # Expand
+  expand(%):
+
+  # Thaw
+  thaw(%):
+  do
+    # Loop because it's possible frozen terms contain other frozen terms
+    thaw(%):
+    if % = %% then
+      break:
+    end if:
+  end do:
 
   # Convert trig to exp to help integration
   evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
@@ -1054,7 +1096,7 @@ if convert(inhom_terms,set) <> {0} then
 
     # Form product <0-eigenvector | non-linear equations>
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_terms),
-      mult_scales[1], limits=infinity):
+      mult_scales[1], ':-limits'=infinity, ':-op_list'=op_list):
 
     # Set compatibility condition equal to zero
     # TEMP: Only take numerator since we're setting it equal to zero;
