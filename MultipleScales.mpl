@@ -978,7 +978,7 @@ local
 
   # Solve homogenous case
   trans_sols := SolveEquations(trans_eqns, ':-const'=const,
-    ':-solving_vars'=ranking, ':-ind_vars'=ind_vars):
+    ':-ranking'=ranking, ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
   remove(has, %, int):
@@ -1117,7 +1117,7 @@ end if:
       {op(%), op(sol)}:
 
       SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars,
-          ':-solving_vars'= solving_vars, ':-known_names'=known_names):
+          ':-ranking'=[solving_vars], ':-known_names'=known_names):
 
       return %:
     end proc:
@@ -1128,7 +1128,7 @@ end if:
   else
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
-      ':-solving_vars'=diff_funcs, ':-ind_vars'=ind_vars,
+      ':-ranking'=[diff_funcs], ':-ind_vars'=ind_vars,
       ':-known_names'=known_names)}:
   end if:
 
@@ -1229,7 +1229,7 @@ end proc:
 SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   {const::Or(set,list)(name):={},
-   solving_vars::Or(set,list):={},
+   ranking::list(Or(set,list)({name,function})):=[],
    ind_vars::Or(set,list)({name,function}):={},
    known_names::Or(set,list)({name,function}):={}},
   $)
@@ -1243,17 +1243,17 @@ local
   X,
   sols,
   CheckConstraints:
-description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `solving_vars` is a set\list that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   # Separate equations from constraints
   select(type, eqn_sys, equation):
 
 # Check if this would be better solved in polar coordinates
 if numelems(%) = 2 # Do we have two equations?
-  and numelems(solving_vars) = 2 # Do we have two variables to solve for?
-  and [op(solving_vars[1])] = [op(solving_vars[2])] # Do they have the same functional dependence?
+  and numelems(op(ranking)) = 2 # Do we have two variables to solve for?
+  and [op(ranking[1,1])] = [op(ranking[1,2])] # Do they have the same functional dependence?
   and convert(LinearAlgebra:-GenerateMatrix(
-    Diff2Diffop(%)[1], solving_vars)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+    Diff2Diffop(%)[1], op(ranking))[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
 
   # Split equations and constraints
   pde_equations, constraints := selectremove(type, eqn_sys,
@@ -1262,7 +1262,7 @@ if numelems(%) = 2 # Do we have two equations?
   # We have two, nonlinear equations; convert to polar form
 
   # Convert to a set since order will matter
-  orig_vars := convert(solving_vars,list):
+  orig_vars := convert(op(ranking),list):
   params := op(orig_vars[1]):
 
   # Replace variables with new variables
@@ -1294,7 +1294,7 @@ unassign('X'):
   solving_system := [evalc(Re(%))=0,evalc(Im(%))=0]:
 
   # Create list of variables for which to solve
-  {_A(params),_phi(params)} union convert(solving_vars,set) union
+  {_A(params),_phi(params)} union convert(orig_vars,set) union
     convert(known_names,set):
 
   # Solve system
@@ -1327,11 +1327,11 @@ end proc:
   # Only keep those constraints that could be satisifed
   sols := map(CheckConstraints, sols):
 
-elif solving_vars = {} then
+elif ranking = [] then
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
 
-  # Add known functions to `solving_vars`
+  # Add known functions to ranking
   [%, known_names]:
 
   # Remove duplicates from ranking
@@ -1340,8 +1340,8 @@ elif solving_vars = {} then
   # Solve for all unknown variables
   {PDEtools:-Solve(eqn_sys, %, ':-ivars'=ind_vars)}:
 else
-  # Add known functions to `solving_vars`
-  [solving_vars, known_names]:
+  # Add known functions to ranking
+  [op(ranking), known_names]:
 
   # Remove duplicates from ranking
   DedupRanking(%):
