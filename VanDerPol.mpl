@@ -122,4 +122,5 @@ end proc:
 
 end module:
 
-VanDerPol:-VanDerPol(1);
+VanDerPol:-VanDerPol(1):
+combine(%, trig);

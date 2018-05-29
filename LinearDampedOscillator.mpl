@@ -94,4 +94,5 @@ end proc:
 
 end module:
 
-LinDamped:-LinDamped(1, 'MMS'=true);
+LinDamped:-LinDamped(2):
+combine(%, trig);
