@@ -239,28 +239,22 @@ local
   j:
 description "Remove duplicates from lower order ranking.":
 
-  # Reverse ranking
-  rev_ranking := ListTools:-Reverse(ranking):
-
   new_ranking := []:
   unassign('j'):
-  # Remove duplicates from lower order in the rev_ranking
-  for j from 1 to numelems(rev_ranking) do
+  # Remove duplicates from lower order in the ranking
+  for j from 1 to numelems(ranking) do
     # Remove indets from current element that appear in previous
     # elements
-    remove(member, rev_ranking[j], `union`(op([1..j-1], map(convert,
-      rev_ranking, set)))):
+    remove(member, ranking[j], `union`(op([1..j-1], map(convert,
+      ranking, set)))):
 
     if % <> {} and % <> [] then
-      # Append to new_rev_ranking
+      # Append to new_ranking
       new_ranking := [op(new_ranking), %]:
     end if:
   end do:
 
-  # Undo ranking reversal
-  ListTools:-Reverse(new_ranking):
-
-  return %:
+  return new_ranking:
 
 end proc:
 
