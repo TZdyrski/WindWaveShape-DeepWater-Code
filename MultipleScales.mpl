@@ -963,6 +963,8 @@ local
   ranking,
   j:
 
+description "Given a set/list of homogenous differential equations and a set/list of functions, returns a set of lists representing a basis for the null space of the conjugate of the differntial equation's operator. Sets/lists of names (`const`) and names/functions (`ind_vars`) are passed to SolveEquations when calculating the null space.":
+
   # Check that our homogenous equation system isn't just an array of
   # 0=0.
   if convert(hom_eqns,set) = {0=0} then
