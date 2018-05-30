@@ -560,6 +560,10 @@ description "Given a two Vectors `bra` (possibly containing differential operato
     exp);
   expand(%):
 
+  # Replace and Dirac with Dirac*lim so that they don't vanish when
+  # taking int / lim
+  eval(%, Dirac= (proc()  lim*Dirac(args) end proc));
+
   # Calculate inner product
   int(%,int_var=-lim..lim):
 
@@ -710,6 +714,7 @@ local
   hom_eqns,
   null_space_vectors,
   known_names,
+  new_ind_vars,
   HomInhomTerms,
   ConjTransHomEqns,
   NullSpaceVecs,
@@ -946,6 +951,7 @@ end proc:
 NullSpaceVecs := proc(
   hom_eqns::Or(set,list)(algebraic = 0),
   funcs::Or(set,list)(function),
+  diff_var::name,
   {const::Or(set,list)(name):={},
    ind_vars::Or(set,list)({name,function}):={}},
   $)
@@ -961,9 +967,10 @@ local
   diffop,
   max_degree,
   ranking,
-  j:
+  j,
+  replacements:
 
-description "Given a set/list of homogenous differential equations and a set/list of functions, returns a set of lists representing a basis for the null space of the conjugate of the differntial equation's operator. Sets/lists of names (`const`) and names/functions (`ind_vars`) are passed to SolveEquations when calculating the null space.":
+description "Given a set/list of homogenous differential equations and a set/list of functions, returns a set of lists representing a basis for the null space of the conjugate of the differntial equation's operator.  A name `diffvar` should be passed to indicate the variable wrt to which derivatives are being considered. Sets/lists of names (`const`) and names/functions (`ind_vars`) are passed to SolveEquations when calculating the null space. If any null vectors depend on diff_var, they will be replaced by a Dirac delta function Dirac(diff_var - diff_var__dummy).":
 
   # Check that our homogenous equation system isn't just an array of
   # 0=0.
@@ -1038,19 +1045,22 @@ description "Given a set/list of homogenous differential equations and a set/lis
 
   trans_sols := trans_sols[1]:
 
-  # Convert derivatives to diffops
-  expand(trans_sols):
-  op_sols, op_list := Diff2Diffop(trans_sols):
-
   # Determine new undetermined coefficients
-  map(rhs,op_sols):
-  new_unknowns := indets(%, 'assignable') minus unknowns minus
-    map(lhs,op_list):
+  map(rhs,trans_sols):
+  new_unknowns := indets(%, 'assignable'):
+
+  # Remove previously known quanitites
+  new_unknowns :=  new_unknowns minus unknowns minus map(lhs,op_list):
 
   # Also add `free` parameters of the form  X=X that can take any value
   select(x -> evalb(lhs(x) = rhs(x)), trans_sols):
   map(rhs, %):
   new_unknowns := new_unknowns union %:
+
+  # Also add functions that trans_eqns didn't depend on (so they're
+  # allowed to be anything)
+  new_unknowns := new_unknowns union indets(trans_funcs, 'assignable')
+    minus convert(ind_vars,set):
 
   # Generate null vectors
   null_vectors := {}:
@@ -1059,14 +1069,24 @@ description "Given a set/list of homogenous differential equations and a set/lis
     # Set all other coefficients equal to zero
     map(x -> x=0, new_unknowns minus {term}):
 
-    # Set current coefficent to unity
-    % union {term = 1}:
+    if depends(term, diff_var) then
+      # Set current coefficient to Dirac delta function
+      replacements := % union {term = Dirac(diff_var -
+        cat(diff_var,`__dummy`))}:
+    else
+      # Set current coefficent to unity
+      replacements := % union {term = 1}:
+    end if:
 
     # Evaluate solutions with only current coefficient non-zero
-    map(x -> lhs(x) = eval(rhs(x), %), op_sols):
+    map(x -> lhs(x) = eval(rhs(x), replacements), trans_sols):
 
     # Put the solutions in the same ordering as the trans_funcs vector
     eval(trans_funcs, %):
+
+    # In case some functions weren't included in tran_equations (and
+    # hence are free), also replace tran_funcs with replacements
+    eval(%, replacements):
 
     # Add to the set of null_vectors
     null_vectors := null_vectors union {%}:
@@ -1080,6 +1100,9 @@ end proc:
   # Split into homogenous and inhomgenous parts
   hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
 
+  # Define a new set of ind_vars
+  new_ind_vars := ind_vars:
+
 # See if there are any inhomogenous terms
 if convert(inhom_terms,set) <> {0} then
   # There ar inhomogenous terms; generate compatibility conditions
@@ -1090,7 +1113,11 @@ if convert(inhom_terms,set) <> {0} then
 
   # Generate list of null vectors
   null_space_vectors, op_list := NullSpaceVecs(hom_eqns, diff_funcs,
-    ':-const'=const, ':-ind_vars'=ind_vars):
+    mult_scales[1], ':-const'=const, ':-ind_vars'=new_ind_vars):
+
+  # Add dummy variable (possibly created by NullSpaceVecs) to set of
+  # ind_vars
+  new_ind_vars := {op(ind_vars), cat(mult_scales[1],`__dummy`)}:
 
   # Create compatibility conditions
   compatibility := {}:
@@ -1125,7 +1152,7 @@ if convert(inhom_terms,set) <> {0} then
         ':-const'=const,
          ':-prev_sols'=prev_sols,
          ':-exclude_vars'=exclude_vars,
-         ':-ind_vars'=ind_vars,
+         ':-ind_vars'=new_ind_vars,
          ':-constraints'=constraints,
          ':-extract_type'=extract_type,
          ':-secular_allowed'=secular_allowed):
@@ -1140,7 +1167,7 @@ end if:
     prev_sols, exclude_vars))]:
 
   # Create a list of known names so we don't have name collisions
-  known_names := indets(prev_sols, assignable) minus ind_vars:
+  known_names := indets(prev_sols, assignable) minus new_ind_vars:
 
   if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
@@ -1166,7 +1193,7 @@ end if:
       # ones)
       {op(%), op(sol)}:
 
-      SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars,
+      SolveEquations(%, ':-const'=const, ':-ind_vars'=new_ind_vars,
           ':-ranking'=[solving_vars], ':-known_names'=known_names):
 
       return %:
@@ -1178,7 +1205,7 @@ end if:
   else
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
-      ':-ranking'=[diff_funcs], ':-ind_vars'=ind_vars,
+      ':-ranking'=[diff_funcs], ':-ind_vars'=new_ind_vars,
       ':-known_names'=known_names)}:
   end if:
 
