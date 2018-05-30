@@ -1485,7 +1485,7 @@ elif ranking = [] then
   DedupRanking(%):
 
   # Solve for all unknown variables
-  {PDEtools:-Solve(eqn_sys, %, ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, %, ':-ivars'=ind_vars)}:
 else
 
   # Add known functions to ranking
@@ -1495,7 +1495,7 @@ else
   DedupRanking(%):
 
   # Solve equations
-  {PDEtools:-Solve(eqn_sys, % , ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, % , ':-ivars'=ind_vars)}:
 end if:
 
   # Make sure it's fully evaluated
