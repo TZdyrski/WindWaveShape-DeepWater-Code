@@ -28,6 +28,7 @@ local
   PruneSols,
   RealEquations,
   RetainDerivs,
+  SolveEquation,
   SolveEquations,
   SolveICs,
   SolveOrder,
@@ -1171,7 +1172,8 @@ end if:
     prev_sols, exclude_vars))]:
 
   # Create a list of known names so we don't have name collisions
-  known_names := indets(prev_sols, assignable) minus new_ind_vars:
+  known_names := indets(prev_sols, assignable) union
+    indets(compat_sols, assignable) minus new_ind_vars:
 
   if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
@@ -1191,14 +1193,12 @@ end if:
       # compatibility solutions should be evaluated separately
       EvalSolutions(solving_system,sol,exclude_vars):
 
-      # Also add compatibility solutions so that these solutions will be
-      # included in the output (and so that pdsolve won't generate
-      # function names, like _F2(t), that clash with previously generated
-      # ones)
-      {op(%), op(sol)}:
-
+      # Solve
       SolveEquations(%, ':-const'=const, ':-ind_vars'=new_ind_vars,
           ':-ranking'=[solving_vars], ':-known_names'=known_names):
+
+      # Add compatibility solutions
+      map(`union`, %, sol):
 
       return %:
     end proc:
@@ -1315,6 +1315,65 @@ SolveEquations := proc(
    known_names::Or(set,list)({name,function}):={}},
   $)
 local
+  split_sys,
+  eqns,
+  results,
+  new_known_names:
+description "Split system and apply SolveEquation to each system.":
+
+  # Split system
+  convert(eqn_sys,set) minus {0=0}:
+  split_sys := {PDEtools:-splitsys(%, indets(eqn_sys, function))}:
+
+  # Remove equations of the form f(x) = f(x)
+  split_sys := remove(type, split_sys, And(set(equation), satisfies(x -> numelems(x) = 1), satisfies(x ->
+    lhs(op(x)) = rhs(op(x))))):
+
+  # After each solution, add solutions to known_names to prevent name
+  # collisions
+  results := {{}}:
+  if numelems(known_names) <> 0 then
+    new_known_names := convert(known_names,set):
+  else
+    new_known_names := {}:
+  end if:
+
+  # Add names in current system (that don't already appear in `ranking`)
+  # to know_names
+  indets(eqn_sys, 'assignable') minus indets(ranking, 'assignable')
+    minus const minus ind_vars:
+  new_known_names := new_known_names union %:
+
+  unassign('eqns'):
+  for eqns in split_sys do
+    SolveEquation(eqns, args[2..], ':-known_names'=new_known_names):
+
+    # Remove solutions of the form f(x) = f(x)
+    map2(remove, type, %, satisfies(f -> lhs(f) = rhs(f))):
+
+    # Append to previous results
+    results := map(x -> op(map(`union`, results, x)), %):
+
+    # Add new variables to list of known names to prevent name
+    # collisions
+    new_known_names := {op(new_known_names), op(indets(%,
+      'assignable'))} minus convert(ind_vars,set):
+
+  end do:
+
+  return results:
+
+end proc:
+
+SolveEquation := proc(
+  eqn_sys::Or(set,list)({`=`,`<>`}),
+  {const::Or(set,list)(name):={},
+   ranking::list(Or(set,list)({name,function})):=[],
+   ind_vars::Or(set,list)({name,function}):={},
+   known_names::Or(set,list)({name,function}):={}},
+  $)
+
+local
   new_solving_vars,
   orig_vars,
   params,
@@ -1331,6 +1390,7 @@ description "Solve a set of equation/inequations by determining the depenendent 
 
 # Check if this would be better solved in polar coordinates
 if numelems(%) = 2 # Do we have two equations?
+  and numelems(ranking) = 1 # Do we only wave one ranking set?
   and numelems(op(ranking)) = 2 # Do we have two variables to solve for?
   and [op(ranking[1,1])] = [op(ranking[1,2])] # Do they have the same functional dependence?
   and convert(LinearAlgebra:-GenerateMatrix(
@@ -1377,6 +1437,12 @@ unassign('X'):
   # Create list of variables for which to solve
   {_A(params),_phi(params)} union convert(orig_vars,set) union
     convert(known_names,set):
+
+  # Add known functions to ranking
+  [%, known_names]:
+
+  # Remove duplicates from ranking
+  DedupRanking(%):
 
   # Solve system
   {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
