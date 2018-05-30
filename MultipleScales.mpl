@@ -968,7 +968,8 @@ local
   max_degree,
   ranking,
   j,
-  replacements:
+  replacements,
+  lim:
 
 description "Given a set/list of homogenous differential equations and a set/list of functions, returns a set of lists representing a basis for the null space of the conjugate of the differntial equation's operator.  A name `diffvar` should be passed to indicate the variable wrt to which derivatives are being considered. Sets/lists of names (`const`) and names/functions (`ind_vars`) are passed to SolveEquations when calculating the null space. If any null vectors depend on diff_var, they will be replaced by a Dirac delta function Dirac(diff_var - diff_var__dummy).":
 
@@ -1067,7 +1068,7 @@ description "Given a set/list of homogenous differential equations and a set/lis
   unassign('term'):
   for term in new_unknowns do
     # Set all other coefficients equal to zero
-    map(x -> x=0, new_unknowns minus {term}):
+    map(x -> x=lim, new_unknowns minus {term}):
 
     if depends(term, diff_var) then
       # Set current coefficient to Dirac delta function
@@ -1087,6 +1088,9 @@ description "Given a set/list of homogenous differential equations and a set/lis
     # In case some functions weren't included in tran_equations (and
     # hence are free), also replace tran_funcs with replacements
     eval(%, replacements):
+
+    # Take lim to 0
+    map(limit, %, lim=0,right):
 
     # Add to the set of null_vectors
     null_vectors := null_vectors union {%}:
