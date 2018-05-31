@@ -1374,6 +1374,9 @@ SolveEquation := proc(
   $)
 
 local
+  new_eqn_sys,
+  new_ranking,
+  expr,
   new_solving_vars,
   orig_vars,
   params,
@@ -1383,27 +1386,65 @@ local
   X,
   sols,
   CheckConstraints:
+
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
+
+  new_eqn_sys := {}:
 
   # Separate equations from constraints
   select(type, eqn_sys, equation):
 
+  # Convert equations to expressions
+  map(x -> lhs(x) - rhs(x), %):
+
+  # Simplify
+  expand(%):
+
+  # Remove 0 so we don't divide by 0
+  % minus {0}:
+
+for expr in % do
+
+  # Divide each expression in new_eqn_sys by this expression
+  map(x -> x/expr, new_eqn_sys):
+
+  # Simplify
+  radnormal(%):
+
+  # Check if type is a constant
+  map(type, %, constant):
+
+  # Check that ANY are constants
+  `or`(op(%)):
+
+  # If not (ie `expr` isn't a constant multiple of any other) add to
+  # new_eqn_sys
+  if not % then
+    new_eqn_sys := new_eqn_sys union {expr}:
+  end if:
+end do:
+
+  # Determine solving variables
+  SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
+
+  # Intersect with ranking
+  new_ranking := % intersect indets(ranking):
+
 # Check if this would be better solved in polar coordinates
-if numelems(%) = 2 # Do we have two equations?
-  and numelems(ranking) = 1 # Do we only wave one ranking set?
-  and numelems(op(ranking)) = 2 # Do we have two variables to solve for?
-  and [op(ranking[1,1])] = [op(ranking[1,2])] # Do they have the same functional dependence?
+if numelems(new_eqn_sys) = 2 # Do we have two equations?
+  and numelems(new_ranking) = 2 # Do we only wave one new_ranking set?
+  and [op(new_ranking[1])] = [op(new_ranking[2])] # Do they have the same functional dependence?
   and convert(LinearAlgebra:-GenerateMatrix(
-    Diff2Diffop(%)[1], op(ranking))[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
+    Diff2Diffop(new_eqn_sys)[1], new_ranking)[2],list) <> [0,0] then # Are the equations nonlinear in these variables?
 
   # Split equations and constraints
-  pde_equations, constraints := selectremove(type, eqn_sys,
-    equation):
+  constraints := selectremove(type, eqn_sys, equation)[2]:
+  pde_equations := map(x -> x = 0, new_eqn_sys):
 
   # We have two, nonlinear equations; convert to polar form
 
   # Convert to a set since order will matter
-  orig_vars := convert(op(ranking),list):
+  orig_vars := convert(new_ranking,list):
   params := op(orig_vars[1]):
 
   # Replace variables with new variables
