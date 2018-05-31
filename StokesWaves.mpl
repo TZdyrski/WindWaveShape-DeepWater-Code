@@ -85,7 +85,10 @@ DYN_BC := P(t,x) + eta(t,x) + diff(phi(t,x,z),t) +
   1/2*(diff(phi(t,x,z),x)^2 + diff(phi(t,x,z),z)^2):
 
 # Define form of pressure forcing
-if not press then
+if press then
+  P = unapply(epsilon*p*eta(t,x+psi__p),t,x):
+  DYN_BC := eval(DYN_BC, %):
+else
   DYN_BC := eval(DYN_BC, P=0):
 end if:
 
