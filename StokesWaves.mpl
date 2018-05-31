@@ -253,8 +253,6 @@ leading_order_terms :=
 
 ICs:={}:
 
-PDEs := [op([3..],PDEs)]:
-
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-scales'=t,

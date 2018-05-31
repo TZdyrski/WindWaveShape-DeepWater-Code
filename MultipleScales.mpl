@@ -1209,7 +1209,7 @@ end if:
   else
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
-      ':-ranking'=[diff_funcs], ':-ind_vars'=new_ind_vars,
+      ':-ranking'=[convert(diff_funcs,set)], ':-ind_vars'=new_ind_vars,
       ':-known_names'=known_names)}:
   end if:
 
