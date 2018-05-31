@@ -267,4 +267,6 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
-StokesWaves:-StokesWaves(3);
+StokesWaves:-StokesWaves(3):
+eval(eta(t,x), %):
+collect(%, epsilon, x -> simplify(combine(x,trig)));
