@@ -668,7 +668,7 @@ description "Ensure solution set is single-valued and simplified. If `prev_sol` 
     end if:
 
     # Then, choose the first one
-    sols := {sols[1]}:
+    sols := {sols[3]}:
   end if:
 
   # Remove from set
@@ -1539,11 +1539,15 @@ else
   {pdsolve(eqn_sys, % , ':-ivars'=ind_vars)}:
 end if:
 
-  # Make sure it's fully evaluated
-  value(%):
-
   # Convert RootOf to radical
   convert(%, radical):
+  convert(%, expsincos):
+
+#  remove(has, %, I):
+  remove(has, %, int):
+  remove(has, %, RootOf):
+
+  value(%):
 
   return %:
 
