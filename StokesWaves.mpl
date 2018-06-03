@@ -187,6 +187,11 @@ PDEs := [op([3..],PDEs)]:
 # Make mean-current time-invariant
 PDEs := [op(PDEs), diff(phi__k0(t),t) = 0]:
 
+# Remove mean-current
+PDEs := [op(PDEs), phi__k0(t) = 0]:
+
+#PDEs := eval(PDEs, p=0):
+
 # Make mean-height time-invariant
 #PDEs := [op(PDEs), diff(eta__k0(t),t) = 0]:
 
