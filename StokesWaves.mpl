@@ -190,6 +190,13 @@ PDEs := [op(PDEs), diff(phi__k0(t),t) = 0]:
 # Make mean-height time-invariant
 #PDEs := [op(PDEs), diff(eta__k0(t),t) = 0]:
 
+# Remove pressure
+if not press then
+  PDEs := eval(PDEs, p=0):
+  eta_fourier := eval(eta_fourier, p=0):
+  phi_fourier := eval(phi_fourier, p=0):
+end if:
+
 # Generate time scales
 ts := op(MultipleScales:-IndName(
   MultipleScales:-IndGen(t, t_num))):
