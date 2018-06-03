@@ -88,7 +88,7 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-scales'=t,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   'constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
-  ':-assumptions'=assumptions):
+  ':-assumptions'=assumptions, ':-restrict_scales'=true):
 
 return %:
 

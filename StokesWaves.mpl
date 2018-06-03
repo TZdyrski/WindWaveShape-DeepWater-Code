@@ -7,8 +7,6 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2018
 
-restart():
-
 StokesWaves := module()
 
 export
@@ -273,7 +271,7 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-leading_order_eqs'=leading_order_eqs, ':-const'=const,
   ':-constraints'=constraints, 'exclude_vars'=exclude_vars, 'ICs'=ICs,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
-  ':-leading_order_terms'=leading_order_terms):
+  ':-leading_order_terms'=leading_order_terms, ':-restrict_scales'=true):
 
 [phi(t,x,z) = eval(phi_fourier, %), eta(t,x) =
 eval(eta_fourier,%)];
@@ -286,6 +284,6 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
-StokesWaves:-StokesWaves(2, press=true):
+StokesWaves:-StokesWaves(3, press=false):
 eval(eta(t,x), %):
 collect(%, epsilon, x->simplify(combine(x,trig)));

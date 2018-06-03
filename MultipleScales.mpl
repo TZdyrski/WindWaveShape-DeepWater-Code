@@ -14,6 +14,7 @@ option package:
 local
   AppendSols,
   BothSides,
+  ComplementarySols,
   DedupNamesFuncs,
   DedupRanking,
   DependentVars,
@@ -199,6 +200,51 @@ description "Map `Procedure` to both sides of set\list `eqns`; pass any additioa
   map2(map, Procedure, eqns, _rest):
 
   return %:
+
+end proc:
+
+ComplementarySols := proc(
+  sols::{set,list}({name,function}=algebraic),
+  existing_indets::{set,list}({name,function}),
+  complementary_scales::Or({},{set,list}([{name,function},list(name)])),
+  $)
+local
+  comp_name,
+  comp_sol,
+  new_indet,
+  new_sols:
+
+description "Given a set/list of solutions `sols` of the form {name,function}=algebraic, find any new indets not present in the set/list `existing_indets`. Then, for each name/function in `complementary_scales`, check if any of the new indets are present in that term's solution. If so, replace the indet with a new function with restricted operators as supplied by the second element of the complementary_scales list.":
+
+  new_sols:= sols:
+
+  # for each complementary name
+  unassign('comp_name'):
+  for comp_sol in complementary_scales do
+
+    # Get solution for comp_name
+    eval(op(1,comp_sol), new_sols):
+
+    # Get new indets
+    indets(%, 'assignable') minus convert(existing_indets,set):
+
+    for new_indet in % do
+      # Define new operands
+      select(member,[op(new_indet)], op(2,comp_sol)):
+
+      # If no operands, make constant
+      if numelems(%) = 0 then
+        new_sols := eval(new_sols, op(0,new_indet) =
+          unapply(UniqueName(),op(new_indet))):
+      else
+        new_sols := eval(new_sols, op(0,new_indet) =
+          unapply(UniqueName()(op(%)),op(new_indet))):
+      end if:
+    end do:
+
+  end do:
+
+  return new_sols:
 
 end proc:
 
@@ -693,7 +739,8 @@ SolveOrder := proc(
      `<`({name,function},constant),`>`({name,function},constant),
      `<=`({name,function},constant),`>=`({name,function},constant)}):={},
    extract_type::{"trig","innerProduct"}:="trig",
-   secular_allowed::Or(set,list)(function):={}},
+   secular_allowed::Or(set,list)(function):={},
+   complementary_scales::{set,list}([{name,function},list(name)]):={}},
   $)
 local
   eval_pdes,
@@ -709,6 +756,7 @@ local
   zero_eigenvector,
   compat_sols,
   solving_system,
+  existing_indets,
   hom_terms,
   inhom_terms,
   unknowns,
@@ -720,7 +768,7 @@ local
   NullSpaceVecs,
   GenAndSolveSys:
 
-description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated).  Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
   # Insert previous solutions
   EvalSolutions(PDEs, prev_sols, exclude_vars):
@@ -1159,7 +1207,8 @@ if convert(inhom_terms,set) <> {0} then
          ':-ind_vars'=new_ind_vars,
          ':-constraints'=constraints,
          ':-extract_type'=extract_type,
-         ':-secular_allowed'=secular_allowed):
+         ':-secular_allowed'=secular_allowed,
+         ':-complementary_scales'=complementary_scales):
   end if:
 else
   # There aren't any compatibility conditions
@@ -1169,6 +1218,9 @@ end if:
   # Add constraints equations to system of pdes
   solving_system := [op(eval_pdes), op(EvalSolutions(constraints,
     prev_sols, exclude_vars))]:
+
+  # Determine existing indets
+  existing_indets := indets(solving_system, 'assignable'):
 
   if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
@@ -1218,6 +1270,9 @@ end if:
   if numelems(%) = 0 then
     error cat(`No solution found at order `, solving_order):
   end if:
+
+  # Restrict complementary solutions
+  map(ComplementarySols, %, existing_indets, complementary_scales):
 
   return %:
 
@@ -1768,22 +1823,25 @@ CompleteSystem := proc(
    extract_type::{"trig","innerProduct"}:="trig",
    solve_eqns::{range,int}:={},
    leading_order_terms::Or(set,list)(list):={},
-   secular_allowed::Or(set,list)(function):={}},
+   secular_allowed::Or(set,list)(function):={},
+   restrict_scales::truefalse:=false},
   $)
 local
   pdes,
   IndDefs,
   DepDefs,
-  sols:
-local
+  sols,
+  complementary_scales,
   new_ind_vars:
 description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Relevant parameters are documented in those functions.  The only new option is solve_eqs: if eqns is a list and solve_eqns is an integer or range of integers, then only those indexed equations in eqns will be solved (all will be verified though). This is useful if some of the equations can be solved exactly and are used to constrain trail_functions.":
 
   # Generate order-by-order expansion of equations
-  pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(eqns,
-    expansion_order, ':-scales'=scales, ':-scales_order'=scales_order,
+  pdes, IndDefs, DepDefs, new_ind_vars, complementary_scales :=
+    MultipleScales:-GenEqns(eqns, expansion_order, ':-scales'=scales,
+    ':-scales_order'=scales_order,
     ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars,
-    ':-leading_order_terms'=leading_order_terms):
+    ':-leading_order_terms'=leading_order_terms,
+    ':-restrict_scales'=restrict_scales):
 
   if type(eqns, list) and solve_eqns <> {} then
     # Only pass equations to be solved
@@ -1794,7 +1852,8 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
     ':-const'=const, ':-constraints'=constraints,
     ':-exclude_vars'=exclude_vars, ':-ICs'=ICs,
     ':-assumptions'=assumptions, ':-extract_type'=extract_type,
-    ':-ind_vars'=new_ind_vars, ':-secular_allowed'=secular_allowed):
+    ':-ind_vars'=new_ind_vars, ':-secular_allowed'=secular_allowed,
+    ':-complementary_scales'=complementary_scales):
 
   # Combine solutions and verify equations
   MultipleScales:-VerifyAndCombine(eqns, sols, expansion_order,
@@ -1813,7 +1872,8 @@ GenEqns := proc(
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
    leading_order_eqs::integer:=0,
-   leading_order_terms::Or(set,list)([name,nonnegint]):={}},
+   leading_order_terms::Or(set,list)([name,nonnegint]):={},
+   restrict_scales::truefalse:=false},
   $)
 
 local
@@ -1821,14 +1881,18 @@ local
   j,
   pdes,
   new_ind_vars,
+  replaced_ind_vars,
   ind_scales,
+  ind_leading_order,
+  ind_trailing_order,
   IndDef,
   IndFuncExpnd,
   IndNameExpnd,
   DepDef,
-  dep_var:
+  dep_var,
+  complementary_scales:
 
-description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `leading_order_terms` of the form {[name,nonnegint],...} is provided, then the expansion of each variable appearing as a name in `leading_order_terms` will have an expansion starting at its corresponding nonnegint value instead of at 0.  Value `name` for functions in leading_order_terms` can be either the function name (eg f) or the function with dependence (eg f(x,t)).":
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `leading_order_terms` of the form {[name,nonnegint],...} is provided, then the expansion of each variable appearing as a name in `leading_order_terms` will have an expansion starting at its corresponding nonnegint value instead of at 0.  Value `name` for functions in leading_order_terms` can be either the function name (eg f) or the function with dependence (eg f(x,t)). If `restrict_scales` is true (default: false) then complementary (homogeneous) solutions for higher-order dependent variables will have depend on fewer indpenedent variable scales. For example, with expansion_order=2, a dependent variable y(t) would be expanded as y__0(t__0,t__1,t__2) + y__1(t__0,t__1) + y__2(t__0). This prevents higher-order terms from having undetermined homogeneous solutions.":
 
   # Check if scales was passed
   if scales = {} then
@@ -1845,33 +1909,36 @@ description "Given a set/list of differential equations `eqns`, generation a lis
   end if:
 
   # Determine starting order for independent variable
-  leading_order := 0:
+  ind_leading_order := 0:
   # Check if leading_order_terms has an entry for scales
   select(elem -> op(1,elem)=scales, leading_order_terms):
 
   if numelems(%) > 1 then
     error cat("More than one entry for ",scales," in leading_order_terms dictionary."):
   elif numelems(%) = 1 then
-    leading_order := op([1,2],%):
+    ind_leading_order := op([1,2],%):
   end if:
 
   # Define expansion for independent variable
-  IndDef := IndGen(ind_scales, scales_order+leading_order,
+  IndDef := IndGen(ind_scales, scales_order+ind_leading_order,
     ':-expansion_var'=expansion_var,
-    ':-leading_order_terms'=leading_order):
+    ':-leading_order_terms'=ind_leading_order):
 
   # Define replacement for independent variable with its expansion
   unassign('j'):
+  ind_trailing_order := ind_leading_order+scales_order-1:
   IndFuncExpnd := map(x -> x = seq(cat(x,__,j)(x),
-    j=leading_order..leading_order+scales_order-1), ind_scales):
+    j=ind_leading_order..ind_trailing_order ), ind_scales):
   IndNameExpnd := map(x -> x = seq(cat(x,__,j),
-    j=leading_order..leading_order+scales_order-1), ind_scales):
+    j=ind_leading_order..ind_trailing_order), ind_scales):
 
   # Generate list of all independent variables
   new_ind_vars := {op(scales), op(ind_vars)}:
 
   # Generate list of dependent variables
   DepDef := {}:
+  complementary_scales := {}:
+
   DependentVars(eqns, ':-ind_vars'=%):
 
   for dep_var in % do
@@ -1885,14 +1952,29 @@ description "Given a set/list of differential equations `eqns`, generation a lis
       leading_order := op([1,2],%):
     end if:
 
+    # Replace independent scales with their # expansions
+    replaced_ind_vars := op(eval(dep_var,IndFuncExpnd)):
+    # Add dep_var to set
     DepDef := DepDef union {dep_var =
-      add(cat(op(0,dep_var),__,j)(op(dep_var))*expansion_var^j,
-      j=leading_order..expansion_order)}:
+      add(cat(op(0,dep_var),__,j)(replaced_ind_vars)
+      *expansion_var^j, j=leading_order..expansion_order)}:
+
+    if restrict_scales then
+      # Restrict operands of dep_var
+      {seq([cat(op(0,dep_var),__,j)(replaced_ind_vars), [op(eval(dep_var,
+	lhs(IndFuncExpnd) =
+	(op([ind_leading_order+1..min(ind_trailing_order+1,
+        expansion_order-j+1)], [rhs(IndFuncExpnd)]))))]
+        ], j=leading_order..expansion_order)}:
+
+      complementary_scales := complementary_scales union %:
+    end if:
 
   end do:
 
-  # Replace independent scales with their expansions
-  DepDef := map(x -> lhs(x) = eval(rhs(x), IndFuncExpnd), %):
+  # Convert independent functions to names; this makes solving the systems easier
+  complementary_scales := eval['recurse'](complementary_scales,
+    IndFuncToName(IndDef)):
 
   # Make substitutions (leave independent variables unevaluated)
   EvalSolutions(eqns, [op(DepDef), op(IndDef)], IndFunc(IndDef)):
@@ -1910,7 +1992,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
   # Replace scales with it their expansions in list of all independent variables
   new_ind_vars := eval(new_ind_vars, IndNameExpnd):
 
-  return pdes, IndDef, DepDef, new_ind_vars:
+  return pdes, IndDef, DepDef, new_ind_vars, complementary_scales:
 
 end proc:
 
@@ -2008,13 +2090,14 @@ SolveSystem := proc(
    ICs::Or(set,list)(equation):={},
    assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={},
    extract_type::{"trig","innerProduct"}:="trig",
-   secular_allowed::Or(set,list)(function):={}},
+   secular_allowed::Or(set,list)(function):={},
+   complementary_scales::{set,list}([{name,function},list(name)]):={}},
   $)
 local
   sols,
   new_sols,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
   # Create solutions list
   sols := []:
@@ -2026,7 +2109,8 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     SolveOrder(pdes[n], n, mult_scales, ':-const'=const,
       ':-prev_sols'=sols, ':-exclude_vars'=exclude_vars,
       ':-constraints'=constraints, ':-extract_type'=extract_type,
-      ':-ind_vars'=ind_vars, ':-secular_allowed'=secular_allowed):
+      ':-ind_vars'=ind_vars, ':-secular_allowed'=secular_allowed,
+      ':-complementary_scales'=complementary_scales):
 
     # Ensure we have only one, simplified solution set
     new_sols := PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
