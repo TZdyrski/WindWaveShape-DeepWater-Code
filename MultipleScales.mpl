@@ -668,7 +668,7 @@ description "Ensure solution set is single-valued and simplified. If `prev_sol` 
     end if:
 
     # Then, choose the first one
-    sols := {sols[3]}:
+    sols := {sols[1]}:
   end if:
 
   # Remove from set
@@ -1376,6 +1376,7 @@ SolveEquation := proc(
 local
   new_eqn_sys,
   new_ranking,
+  existing_names,
   expr,
   new_solving_vars,
   orig_vars,
@@ -1390,6 +1391,10 @@ local
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
   new_eqn_sys := {}:
+
+  # Determine all functions/names
+  existing_names := indets({op(eqn_sys), op(ranking), op(const),
+    op(ind_vars), op(known_names)}, 'assignable'):
 
   # Separate equations from constraints
   select(type, eqn_sys, equation):
@@ -1476,14 +1481,8 @@ unassign('X'):
   solving_system := [evalc(Re(%))=0,evalc(Im(%))=0]:
 
   # Create list of variables for which to solve
-  {_A(params),_phi(params)} union convert(orig_vars,set) union
-    convert(known_names,set):
+  {_A(params),_phi(params)}:
 
-  # Add known functions to ranking
-  [%, known_names]:
-
-  # Remove duplicates from ranking
-  DedupRanking(%):
 
   # Solve system
   {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
@@ -1516,27 +1515,21 @@ end proc:
   sols := map(CheckConstraints, sols):
 
 elif ranking = [] then
+
+  unassign('new_ranking'):
   # Create list of variables for which to solve
   SolvingVars(eqn_sys, const, ':-ind_vars'=ind_vars):
 
-  # Add known functions to ranking
-  [%, known_names]:
+  new_ranking := [%]:
 
-  # Remove duplicates from ranking
-  DedupRanking(%):
 
   # Solve for all unknown variables
-  {pdsolve(eqn_sys, %, ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, new_ranking, ':-ivars'=ind_vars)}:
 else
 
-  # Add known functions to ranking
-  [op(ranking), known_names]:
-
-  # Remove duplicates from ranking
-  DedupRanking(%):
 
   # Solve equations
-  {pdsolve(eqn_sys, % , ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
 end if:
 
   # Convert RootOf to radical
@@ -1547,9 +1540,19 @@ end if:
   remove(has, %, int):
   remove(has, %, RootOf):
 
-  value(%):
+  sols := value(%):
 
-  return %:
+  # Determine new variables
+  unassign('expr'):
+  indets(sols, 'assignable') minus existing_names:
+
+  evalindets(%, function, x -> op(0,x)):
+
+  for expr in % do
+    sols := eval(sols, expr = UniqueName()):
+  end do:
+
+  return sols:
 
 end proc:
 
