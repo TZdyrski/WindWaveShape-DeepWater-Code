@@ -1173,7 +1173,7 @@ end if:
 
   # Create a list of known names so we don't have name collisions
   known_names := indets(prev_sols, assignable) union
-    indets(compat_sols, assignable) minus new_ind_vars minus const:
+    indets(compat_sols, assignable) minus new_ind_vars:
 
   if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
