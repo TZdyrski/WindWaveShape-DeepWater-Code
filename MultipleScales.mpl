@@ -648,15 +648,15 @@ description "Ensure solution set is single-valued and simplified. If `prev_sol` 
   # Check if more than one solution was passed
   if numelems(sols) > 1 then
     # Remove any sets containing imaginary solutions
-    sols := remove(has,sols,I):
+#    sols := remove(has,sols,I):
 
     # If we still have more than one option, ensure previous solutions
     # are also real-valued
     if numelems(sols) > 1 then
       # Select only solutions that are real when names/functions are
       # real
-      sols := select((x,y,z) -> RealEquations(y,x,z), sols, prev_sol,
-        ':-assumptions'=assumptions):
+#      sols := select((x,y,z) -> RealEquations(y,x,z), sols, prev_sol,
+#        ':-assumptions'=assumptions):
     end if:
 
     if numelems(sols) = 0 then
