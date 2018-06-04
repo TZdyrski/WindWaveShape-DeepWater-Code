@@ -1496,12 +1496,12 @@ elif ranking = [] then
 
 
   # Solve for all unknown variables
-  {PDEtools:-Solve(eqn_sys, new_ranking, ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, new_ranking, ':-ivars'=ind_vars)}:
 else
 
 
   # Solve equations
-  {PDEtools:-Solve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
 end if:
 
   # Convert RootOf to radical
