@@ -7,6 +7,8 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 12 January 2018
 
+restart():
+
 StokesWaves := module()
 
 export

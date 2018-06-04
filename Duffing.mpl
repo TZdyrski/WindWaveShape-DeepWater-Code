@@ -6,6 +6,8 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 19 March 2018
 
+restart():
+
 Duffing := module()
 
 export

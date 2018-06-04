@@ -6,6 +6,8 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 10 April 2018
 
+restart():
+
 LinDamped := module()
 
 export

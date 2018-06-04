@@ -6,6 +6,8 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 20 March 2018
 
+restart():
+
 VanDerPol := module()
 
 export
