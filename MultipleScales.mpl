@@ -714,7 +714,6 @@ local
   unknowns,
   hom_eqns,
   null_space_vectors,
-  known_names,
   new_ind_vars,
   HomInhomTerms,
   ConjTransHomEqns,
@@ -1171,10 +1170,6 @@ end if:
   solving_system := [op(eval_pdes), op(EvalSolutions(constraints,
     prev_sols, exclude_vars))]:
 
-  # Create a list of known names so we don't have name collisions
-  known_names := indets(prev_sols, assignable) union
-    indets(compat_sols, assignable) minus new_ind_vars:
-
   if compat_sols <> {} then
     # Define proc to make steps clearer: Note, this proc cannot be moved
     # outside of this if/then statement since it relies on externally
@@ -1195,7 +1190,7 @@ end if:
 
       # Solve
       SolveEquations(%, ':-const'=const, ':-ind_vars'=new_ind_vars,
-          ':-ranking'=[solving_vars], ':-known_names'=known_names):
+          ':-ranking'=[solving_vars]):
 
       # Add compatibility solutions
       map(`union`, %, sol):
@@ -1209,8 +1204,8 @@ end if:
   else
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
-      ':-ranking'=[convert(diff_funcs,set)], ':-ind_vars'=new_ind_vars,
-      ':-known_names'=known_names)}:
+      ':-ranking'=[convert(diff_funcs,set)],
+      ':-ind_vars'=new_ind_vars)}:
   end if:
 
   # Only keep solutions that are fully solved
@@ -1311,14 +1306,12 @@ SolveEquations := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   {const::Or(set,list)(name):={},
    ranking::list(Or(set,list)({name,function})):=[],
-   ind_vars::Or(set,list)({name,function}):={},
-   known_names::Or(set,list)({name,function}):={}},
+   ind_vars::Or(set,list)({name,function}):={}},
   $)
 local
   split_sys,
   eqns,
-  results,
-  new_known_names:
+  results:
 description "Split system and apply SolveEquation to each system.":
 
   # Split system
@@ -1329,35 +1322,16 @@ description "Split system and apply SolveEquation to each system.":
   split_sys := remove(type, split_sys, And(set(equation), satisfies(x -> numelems(x) = 1), satisfies(x ->
     lhs(op(x)) = rhs(op(x))))):
 
-  # After each solution, add solutions to known_names to prevent name
-  # collisions
   results := {{}}:
-  if numelems(known_names) <> 0 then
-    new_known_names := convert(known_names,set):
-  else
-    new_known_names := {}:
-  end if:
-
-  # Add names in current system (that don't already appear in `ranking`)
-  # to know_names
-  indets(eqn_sys, 'assignable') minus indets(ranking, 'assignable')
-    minus const minus ind_vars:
-  new_known_names := new_known_names union %:
-
   unassign('eqns'):
   for eqns in split_sys do
-    SolveEquation(eqns, args[2..], ':-known_names'=new_known_names):
+    SolveEquation(eqns, args[2..]):
 
     # Remove solutions of the form f(x) = f(x)
     map2(remove, type, %, satisfies(f -> lhs(f) = rhs(f))):
 
     # Append to previous results
     results := map(x -> op(map(`union`, results, x)), %):
-
-    # Add new variables to list of known names to prevent name
-    # collisions
-    new_known_names := {op(new_known_names), op(indets(%,
-      'assignable'))} minus convert(ind_vars,set):
 
   end do:
 
@@ -1369,8 +1343,7 @@ SolveEquation := proc(
   eqn_sys::Or(set,list)({`=`,`<>`}),
   {const::Or(set,list)(name):={},
    ranking::list(Or(set,list)({name,function})):=[],
-   ind_vars::Or(set,list)({name,function}):={},
-   known_names::Or(set,list)({name,function}):={}},
+   ind_vars::Or(set,list)({name,function}):={}},
   $)
 
 local
@@ -1394,7 +1367,7 @@ description "Solve a set of equation/inequations by determining the depenendent 
 
   # Determine all functions/names
   existing_names := indets({op(eqn_sys), op(ranking), op(const),
-    op(ind_vars), op(known_names)}, 'assignable'):
+    op(ind_vars)}, 'assignable'):
 
   # Separate equations from constraints
   select(type, eqn_sys, equation):
@@ -1482,7 +1455,6 @@ unassign('X'):
 
   # Create list of variables for which to solve
   {_A(params),_phi(params)}:
-
 
   # Solve system
   {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
