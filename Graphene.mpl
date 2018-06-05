@@ -140,6 +140,7 @@ Graphene := proc(
   $)
 local
   PDEs,
+  cleaner_PDES,
   ts,
   constraints,
   trial_functions,
@@ -174,6 +175,22 @@ epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x))*n(x,t)*Gamma(x,t)*u(x,t), Gamma(x,
 P(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*e(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*P(x,t)+diff(P(x,t),t)*u(x,t)+diff(P(x,t),x) = -Gamma(x,t)*n(x,t)*AA*(diff(n(x,t
 ),x)+epsilon*d1*d2*diff(diff(diff(n(x,t),x),x),x))*(u(x,t)^2-1)]:
 
+cleaner_PDES := [
+diff(n(x,t)*Gamma(x,t),t)+diff(n(x,t)*u(x,t)*Gamma(x,t),x) = 0,
+diff(Gamma(x,t)^2*(e(x,t)+P(x,t)),t)+diff(Gamma(x,t)^2*u(x,t)*(e(x,t)+P(x,t)),x)-diff(P(x,t),t)=Gamma(x,t)*(-ee*n(x,t))*u(x,t)*E(x,t),
+Gamma(x,t)^2*(e(x,t)+P(x,t))*(diff(u(x,t),t)+u(x,t)*diff(u(x,t),x))+(u(x,t)*diff(P(x,t),t)+diff(P(x,t),x))=Gamma(x,t)*(-ee*n(x,t))*(E(x,t)-u(x,t)^2*E(x,t))]:
+
+cleaner_PDES := eval(%,
+{E=((x,t)->AA/(-ee)*(diff(n(x,t),x)+d1*d2*epsilon*diff(n(x,t),x,x,x)))}):
+
+# Remove dissipation
+eval(PDEs, {sigma_Q = 0, eta=0, zeta=0}):
+
+expand(% - cleaner_PDES):
+
+CodeTools:-Test(%, [0,0,0], label="Verify form of PDEs", quiet=true):
+
+# Insert definition of chempot_on_temp
 Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
 PDEs := eval(PDEs,%):
 
