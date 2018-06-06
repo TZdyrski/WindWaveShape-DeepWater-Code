@@ -469,12 +469,12 @@ eval(%, {
 
 # Travelling wave solutions
 eval(%, {
-  P__1 = ((x,t0,t1) -> P1(x-v0*t0-v1*t1)),
-  P__2 = ((x,t0,t1) -> P2(x-v0*t0-v1*t1)),
-  chempot__1 = ((x,t0,t1) -> mu1(x-v0*t0-v1*t1)),
-  temp__1 = ((x,t0,t1) -> T1(x-v0*t0-v1*t1)),
-  u__2 = ((x,t0,t1) -> u2(x-v0*t0-v1*t1)),
-  n__2 = ((x,t0,t1) -> n2(x-v0*t0-v1*t1))
+  P__1 = ((x,t0,t1) -> P1(x-v0*t0,t1)),
+  P__2 = ((x,t0,t1) -> P2(x-v0*t0,t1)),
+  chempot__1 = ((x,t0,t1) -> mu1(x-v0*t0,t1)),
+  temp__1 = ((x,t0,t1) -> T1(x-v0*t0,t1)),
+  u__2 = ((x,t0,t1) -> u2(x-v0*t0,t1)),
+  n__2 = ((x,t0,t1) -> n2(x-v0*t0,t1))
 }):
 
 # Velocity solution
@@ -499,29 +499,29 @@ eval(%, {
 }):
 
 # Convert pressure to density
-eval(%, P1 = (x->(d+1)/d/n0*P0*n1(x))):
+eval(%, P1 = ((x,t1)->(d+1)/d/n0*P0*n1(x,t1))):
 
 # Thermodynamic relations
 eval(%, {
-  mu1 = (x -> n1(x)*Pi/4/ln(2)),
-  T1 = (x -> n1(x)*Pi*P0*(d+1)/9/d/n0/Zeta(3))
+  mu1 = ((x,t1) -> n1(x,t1)*Pi/4/ln(2)),
+  T1 = ((x,t1) -> n1(x,t1)*Pi*P0*(d+1)/9/d/n0/Zeta(3))
 }):
 
 # Simplify
 expand(%):
 simplify(%):
 %/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1)):
-result := subs((-sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1))*t__0+(-t__1*v1 +
-  x)*sqrt(d))/sqrt(d)=X,%):
+result := subs((-sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1))*t__0+
+  x*sqrt(d))/sqrt(d)=X,%):
 expand(lhs(%)):
 result := simplify(%):
 
 ## Cleaner form of solution
-1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X) +
-  v0^2*P0^4*(d+1)^4*d*v1*D(n1)(X)/n0 +
-  v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X)*D(n1)(X)
-  +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X)*P0^3*(d+1)^3/2
-  +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X)*(d-1)*d*P0^3*(d+1)^3/2:
+1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1) -
+  v0^2*P0^4*(d+1)^4*d*D[2](n1)(X,t__1)/n0 +
+  v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
+  +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X,t__1)*P0^3*(d+1)^3/2
+  +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X,t__1)*(d-1)*d*P0^3*(d+1)^3/2:
 expand(%):
 simplify(%):
 compat := %:
