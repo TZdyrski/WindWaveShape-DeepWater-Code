@@ -453,6 +453,71 @@ eval(pdes, {
   temp__0 = ((x,t0,t1) -> T0)
 }):
 
+%[1] + map(`*`,%[2],epsilon):
+expand(%):
+
+# Remove second order terms
+eval(%, {e__2=0,P__2=0,n__2=0,u__2=0}):
+
+# Remove t1 time dependence
+eval(%, {
+  n__1 = ((x,t0,t1) -> n(x,t0)),
+  u__1 = ((x,t0,t1) -> u(x,t0)),
+  P__1 = ((x,t0,t1) -> P(x,t0)),
+  e__1 = ((x,t0,t1) -> e(x,t0))
+}):
+
+# Replace t__0 with t
+eval(%, t__0 = t):
+
+# Move to lhs
+map(x -> lhs(x) - rhs(x) = 0, %):
+
+## Remove higher order terms
+
+## Put in terms of u
+#-AA*n0*d*diff(%[1],x)/(-ee) - d*diff(%[3],t) + diff(%[2],x):
+# Put in terms of n
+n0*diff(%[2],x,x) - n0*d*diff(%[3],t,x) - (P0+e0)/(-ee)*(-d*diff(%[1],t,t) + diff(%[1],x,x)):
+
+# Remove dissipation
+eval(%, {sigma_Q=0,eta=0,zeta=0}):
+
+
+# Dirac thermodynamic relation
+eval(%, {
+  e = ((x,t) -> d*P(x,t)),
+  e0 = d*P0}):
+
+expand(%):
+KdV := radnormal(%):
+LowerOrderTerms:=eval(KdV,epsilon=0):
+
+# Consider higher order terms
+coeff(lhs(KdV), epsilon)=0:
+
+# Make substitutions to higher order terms
+convert(%, diff):
+PDEtools:-dsubs(diff(P(x,t),x) = A*n0*diff(n(x,t),x)-(d+1)*P0*diff(u(x,t),t), %):
+PDEtools:-dsubs(diff(P(x,t),t) = -(d+1)*P0*diff(u(x,t),x)/d, %):
+PDEtools:-dsubs(diff(u(x,t),x) = -diff(n(x,t),t)/n0, %):
+eval(%, {
+  P = ((x,t) -> (d+1)*P0/d/n0*n(x,t)),
+  e = ((x,t) -> (d+1)*P0/n0*n(x,t)),
+  u = ((x,t) -> v/n0*n(x,t))
+}):
+#eval(%, n=((x,t)->n0/v*u(x,t))):
+PDEtools:-dsubs(diff(n(x,t),t) = -diff(n(x,t),x), %):
+
+# Re-add lower-order terms
+%*epsilon + LowerOrderTerms:
+
+# Make pretty
+expand(%*n0):
+
+print(%):
+quit:
+
 ## First-order
 # Solutions
 eval(%, {
