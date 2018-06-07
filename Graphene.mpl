@@ -6,6 +6,60 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 14 April 2018
 
+## Define PDE
+#PDE :=
+#  C*D[1,1,1](n1)(r,t)
+#  +A*D[2](n1)(r,t)
+#  +B*n1(r,t)*D[1](n1)(r,t)
+#  +Disp*D[1,1](n1)(r,t):
+#
+### Remove dissipation
+##eval(%, Disp=0):
+#
+### Use nice values
+##parameters := {A=1,B=-1,C=1,Disp=-1}:
+#
+## Use realistic values
+#parameters := {A=2.0,B=-0.83,C=1.4,Disp=-0.27}:
+#
+### Add steady, dissipationless ICs matching derivation
+##ICs := {n1(r,0) = signum(B)*sech(sqrt(abs(B)/12/C)*r)^2,
+##  n1(-10,t)=n1(10,t), D[1](n1)(-10,t)=D[1](n1)(10,t), D[1,1](n1)(-10,t)=D[1,1](n1)(10,t)}:
+#
+## Add steady, dissipationless ICs normalized to unit width
+#ICs := {n1(r,0) = 12*C/B*sech(r)^2,
+#  n1(-10,t)=n1(10,t), D[1](n1)(-10,t)=D[1](n1)(10,t), D[1,1](n1)(-10,t)=D[1,1](n1)(10,t)}:
+#
+## Eval PDE and ICs with parameters
+#PDE := eval(PDE, parameters):
+#ICs := eval(ICs, parameters):
+#
+## Solve PDE
+#pds:=pdsolve(PDE, ICs, numeric, spacestep=1/256, timestep=1/60):
+#
+## Output to file
+#plotsetup(ps,plotoutput="plot.ps",plotoptions="color"):
+#
+## Plot 3d mesh
+#pds:-plot3d(t=0..1,r=-3..3,axes=boxed):
+#plots[display](%);
+#
+## Generate and display plots at different times
+#p1:=pds:-plot(t=0.0, numpoints=100, color=red):
+#plots[display](p1);
+#p2:=pds:-plot(t=0.2, numpoints=100, color=blue):
+#plots[display](p2);
+#p3:=pds:-plot(t=0.4, numpoints=100, color=green):
+#plots[display](p3);
+#p4:=pds:-plot(t=0.6, numpoints=100, color=purple):
+#plots[display](p4);
+#
+#
+## Display different times on a single plot
+#plots[display]({p1,p2,p3,p4}, title=`Density profile at t=0,0.2,0.4,0.6`);
+#
+#quit:
+
 #with(Physics):
 #
 #Setup(mathematicalnotation=true,
