@@ -533,10 +533,10 @@ eval(compat, {
 simplify(expand(%)):
 CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form", quiet=true):
 
-# General form of solution to KdV
-#KdV := 0 = A*D(f)(x) + B*f(x)*D(f)(x) - C*D[1,1,1](f)(x):
-#f(x) = -3*A/B*sech(sqrt(A/C)/2*x)^2:
-#verify(pdetest(%, KdV),0):
+## General form of solution to KdV
+#KdV := 0 = -v*A*D(f)(x) + B*f(x)*D(f)(x) + C*D[1,1,1](f)(x):
+#f(x) = 3*v*A/B*sech(sqrt(v*A/C)/2*x)^2:
+#verify(pdetest(%, KdV),0);
 
 # General form of solution to KdV Burgers
 # KdVBurgers := A*D(f)(x) + B*f(x)*D(f)(x) + C*D[1,1,1](f)(x) + G*D[1,1](f)(x):
