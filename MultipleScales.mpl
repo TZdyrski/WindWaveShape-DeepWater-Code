@@ -49,6 +49,7 @@ export
   CombineSolutions,
   CompleteSystem,
   GenEqns,
+  IndICs,
   IndFunc,
   IndFuncToName,
   IndName,
@@ -1832,13 +1833,14 @@ local
   DepDefs,
   sols,
   complementary_scales,
+  split_ICs,
   new_ind_vars:
 description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Relevant parameters are documented in those functions.  The only new option is solve_eqs: if eqns is a list and solve_eqns is an integer or range of integers, then only those indexed equations in eqns will be solved (all will be verified though). This is useful if some of the equations can be solved exactly and are used to constrain trail_functions.":
 
   # Generate order-by-order expansion of equations
-  pdes, IndDefs, DepDefs, new_ind_vars, complementary_scales :=
+  pdes, IndDefs, DepDefs, new_ind_vars, complementary_scales, split_ICs :=
     MultipleScales:-GenEqns(eqns, expansion_order, ':-scales'=scales,
-    ':-scales_order'=scales_order,
+    ':-scales_order'=scales_order, ':-ICs'=ICs,
     ':-leading_order_eqs'=leading_order_eqs, ':-ind_vars'=ind_vars,
     ':-leading_order_terms'=leading_order_terms,
     ':-restrict_scales'=restrict_scales):
@@ -1850,7 +1852,7 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
 
   sols := MultipleScales:-SolveSystem(pdes, IndName(IndDefs),
     ':-const'=const, ':-constraints'=constraints,
-    ':-exclude_vars'=exclude_vars, ':-ICs'=ICs,
+    ':-exclude_vars'=exclude_vars, ':-ICs'=split_ICs,
     ':-assumptions'=assumptions, ':-extract_type'=extract_type,
     ':-ind_vars'=new_ind_vars, ':-secular_allowed'=secular_allowed,
     ':-complementary_scales'=complementary_scales):
@@ -1871,6 +1873,7 @@ GenEqns := proc(
    scales_order::integer:=expansion_order-leading_order_eqs+1,
    ind_vars::Or(set,list)({name,function}):={},
    expansion_var::name:=epsilon,
+   ICs::Or(set,list)(equation):={},
    leading_order_eqs::integer:=0,
    leading_order_terms::Or(set,list)([name,nonnegint]):={},
    restrict_scales::truefalse:=false},
@@ -1888,11 +1891,13 @@ local
   IndDef,
   IndFuncExpnd,
   IndNameExpnd,
+  ind_ICs,
   DepDef,
   dep_var,
-  complementary_scales:
+  complementary_scales,
+  split_ICs:
 
-description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `leading_order_terms` of the form {[name,nonnegint],...} is provided, then the expansion of each variable appearing as a name in `leading_order_terms` will have an expansion starting at its corresponding nonnegint value instead of at 0.  Value `name` for functions in leading_order_terms` can be either the function name (eg f) or the function with dependence (eg f(x,t)). If `restrict_scales` is true (default: false) then complementary (homogeneous) solutions for higher-order dependent variables will have depend on fewer indpenedent variable scales. For example, with expansion_order=2, a dependent variable y(t) would be expanded as y__0(t__0,t__1,t__2) + y__1(t__0,t__1) + y__2(t__0). This prevents higher-order terms from having undetermined homogeneous solutions.":
+description "Given a set/list of differential equations `eqns`, generation a list of sets/lists of equations at each order in a expansion parameter `expansion_var`. If a name `scales` is provided, this variables will be expanded in a perturbation series; otherwise, all independent variables in `eqns` will be expanded in a perturbation series. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of equations/inequations `ICs` is provided, they will also be split order-by-order in the expansion parameter. If a set/list of lists `leading_order_terms` of the form {[name,nonnegint],...} is provided, then the expansion of each variable appearing as a name in `leading_order_terms` will have an expansion starting at its corresponding nonnegint value instead of at 0.  Value `name` for functions in leading_order_terms` can be either the function name (eg f) or the function with dependence (eg f(x,t)). If `restrict_scales` is true (default: false) then complementary (homogeneous) solutions for higher-order dependent variables will have depend on fewer indpenedent variable scales. For example, with expansion_order=2, a dependent variable y(t) would be expanded as y__0(t__0,t__1,t__2) + y__1(t__0,t__1) + y__2(t__0). This prevents higher-order terms from having undetermined homogeneous solutions.":
 
   # Check if scales was passed
   if scales = {} then
@@ -1921,6 +1926,9 @@ description "Given a set/list of differential equations `eqns`, generation a lis
 
   # Define expansion for independent variable
   IndDef := IndGen(ind_scales, scales_order+ind_leading_order,
+    ':-expansion_var'=expansion_var,
+    ':-leading_order_terms'=ind_leading_order):
+  ind_ICs := IndICs(ind_scales, scales_order+ind_leading_order,
     ':-expansion_var'=expansion_var,
     ':-leading_order_terms'=ind_leading_order):
 
@@ -1992,7 +2000,61 @@ description "Given a set/list of differential equations `eqns`, generation a lis
   # Replace scales with it their expansions in list of all independent variables
   new_ind_vars := eval(new_ind_vars, IndNameExpnd):
 
-  return pdes, IndDef, DepDef, new_ind_vars, complementary_scales:
+  # Expand ICs
+  split_ICs := []:
+  if ICs <> {} then
+     # Make substitutions (leave independent variables unevaluated)
+    EvalSolutions(ICs, [op(DepDef), op(IndDef)], IndFunc(IndDef)):
+
+    # Convert independent functions to names; this makes solving the
+    # systems easier
+    eval['recurse'](%, ind_ICs):
+    value(%):
+
+    # Remove terms above order expansion_order
+    map2(map,TruncateExpr, % ,expansion_order,
+      ':-expansion_var'=expansion_var):
+
+    # Collect terms order-by-order
+    map[5](map2, map, coeff, %, expansion_var,
+      [seq(j,j=leading_order_eqs..expansion_order)]):
+
+    # Order of equations doesn't matter, so combine them all into one
+    # set
+    split_ICs := `union`(op(%)):
+  end if:
+
+  return pdes, IndDef, DepDef, new_ind_vars, complementary_scales,
+    split_ICs:
+
+end proc:
+
+IndICs := proc(
+  scales::(name),
+  scales_order::integer,
+  {expansion_var::name:=epsilon,
+   leading_order_terms::nonnegint:=0},
+  $)
+local
+  ind_scales:
+
+description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order`-number of functions for extraction initial conditions by extracting the appropriate perturbation order. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t->%coeff(t,epsilon,0), t__1(t) = t->%coeff(t,epsilon,1), t__2(t) = t->%ceff(t,epsilon,2). This way, the independent variable can be broken into its constituent expansions: t__1(A*epsilon + B) = A, t__0(epsilon^2)=0, etc. This is useful for applying initial conditions, where---for instance---t=0 should imply 0=t__0=t__1=t__2=... . If a non-negative integer `leading_order_terms` is given, the expansion starts at that integer; otherwise, it starts at 0.":
+
+  # Check if scales was passed
+  if scales = {} then
+    # Get a list of dependent variables
+    ind_scales := IndependentVars(eqns):
+  else
+    # Otherwise, just use scales
+    ind_scales := scales:
+  end if:
+
+  unassign('j'):
+  # Define multiple scales
+  map(x -> [seq(cat(x,__,j) = unapply(%coeff(x,expansion_var,j),x),
+    j=leading_order_terms..scales_order-1)], ind_scales):
+
+  return %:
 
 end proc:
 
@@ -2042,7 +2104,7 @@ IndGen := proc(
 local
   ind_scales:
 
-description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order` number of definitions for perturbation scales in `expansion_var`. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t]. If a non-negative integer `leading_order_terms` is given, the expansion starts at that integer; otherwise, it starts at 0.":
+description "Given a name `scales` and an integer `scales_order`, return a lists of `scales_order`-number of definitions for perturbation scales in `expansion_var`. For example, if scales=t and scales_order=3, then return will be [t__0(t) = t, t__1(t) = epsilon*t, t__2(t) = epsilon^2*t]. If a non-negative integer `leading_order_terms` is given, the expansion starts at that integer; otherwise, it starts at 0.":
 
   # Check if scales was passed
   if scales = {} then
@@ -2061,7 +2123,6 @@ description "Given a name `scales` and an integer `scales_order`, return a lists
   return %:
 
 end proc:
-
 
 IndNameToFunc := proc(
   IndDef::Or(set,list)(function=algebraic),
@@ -2097,7 +2158,7 @@ local
   sols,
   new_sols,
   n:
-description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated). Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed. `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
+description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated).  Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed; ICs should already be split by perturbation order (ie the perturbation parameter should not appear in ICs). `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
   # Create solutions list
   sols := []:
