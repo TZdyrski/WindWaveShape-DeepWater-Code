@@ -517,9 +517,9 @@ expand(lhs(%)):
 result := simplify(%):
 
 ## Cleaner form of solution
-1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1) -
-  v0^2*P0^4*(d+1)^4*d*D[2](n1)(X,t__1)/n0 +
-  v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
+1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1)
+  -v0^2*P0^4*(d+1)^4*d*D[2](n1)(X,t__1)/n0
+  +v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
   +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X,t__1)*P0^3*(d+1)^3/2
   +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X,t__1)*(d-1)*d*P0^3*(d+1)^3/2:
 expand(%):
@@ -538,13 +538,10 @@ CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form",
 #f(x) = 3*v*A/B*sech(sqrt(v*A/C)/2*x)^2:
 #verify(pdetest(%, KdV),0);
 
-# General form of solution to KdV Burgers
-# KdVBurgers := A*D(f)(x) + B*f(x)*D(f)(x) + C*D[1,1,1](f)(x) + G*D[1,1](f)(x):
-#A := -6*G^2/25/C:
-#A*diff(f(x,t),x) + B*diff(f(x,t),x)*f(x,t) + G* diff(f(x,t),x,x) +
-#C*diff(f(x,t),x,x,x) = 0:
-#verify(pdetest(f(x,t) = 3*G^2/25/B/C*(sech(-G/10/C*(x-6*G^2/25/C*t))^2 -
-#2*tanh(-G/10/C*(x+A*t)) + 2), %));
+## General form of solution to KdV Burgers
+#KdVBurgers := C*D[1,1,1](n1)(X,t) +A*D[2](n1)(X,t) +B*n1(X,t)*D[1](n1)(X,t) +G*D[1,1](n1)(X,t):
+#n1(X,t) = 3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t)-2):
+#verify(pdetest(%, KdVBurgers),0);
 
 # Generate solution
 {A = v0^2*P0^4*(d+1)^4*d*v1/n0,
