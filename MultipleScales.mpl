@@ -1319,8 +1319,12 @@ description "Split system and apply SolveEquation to each system.":
   split_sys := {PDEtools:-splitsys(%, indets(eqn_sys, function))}:
 
   # Remove equations of the form f(x) = f(x)
-  split_sys := remove(type, split_sys, And(set(equation), satisfies(x -> numelems(x) = 1), satisfies(x ->
-    lhs(op(x)) = rhs(op(x))))):
+  split_sys := remove(type, split_sys, And(set(equation), satisfies(x ->
+    numelems(x) = 1), satisfies(x -> lhs(op(x)) = rhs(op(x))))):
+
+  # If the constraints decouple completely, remove them as well
+  split_sys := remove(type, split_sys, Or(`<>`,
+    {set,list}(`<>`))):
 
   results := {{}}:
   unassign('eqns'):
