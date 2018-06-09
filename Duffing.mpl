@@ -51,23 +51,15 @@ end proc:
 Duffing := proc(
   e_order::integer:=1, # highest order in epsilon to keep (leading order is e_order 1)
   {leading_order_eqs::integer:=0, # Leading order of perturbation expansion for dependent variable
-   t_num::integer:=e_order-leading_order_eqs+1, # number of time scales to implement
-   MMS::truefalse:=false}, # if true (default: false), use the method of
-                           # multiple scales instead of the Poincare-Lindstedt method
+   t_num::integer:=e_order-leading_order_eqs+1}, # number of time scales to implement
   $)
 local
   PDEs,
   ts,
   constraints,
-  multiplier,
-  j,
-  tsZero,
   ICs,
-  l,
   const,
-  exclude_vars,
-  assumptions,
-  constantsToReplace:
+  assumptions:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -84,44 +76,17 @@ ts := op(MultipleScales:-IndName(
 # Create constraints
 constraints := {y__0(ts) <> 0}:
 
-# Generate initial conditions
-tsZero := seq(0,j=0..t_num-1):
-ICs := {}:
-for j from leading_order_eqs to e_order do
-  # Initial position
-  ICs := ICs union {cat(y__,j)(tsZero) = 0}:
-  # Initial velocities (with respect to t__0)
-  ICs := ICs union {D[1](cat(y__,j))(tsZero)=0}:
-end do:
-# Change leading order IC
-ICs := ICs minus {cat(y__,leading_order_eqs)(tsZero)=0} union
-  {cat(y__,leading_order_eqs)(tsZero) = a}:
-
-# Add IC for tau
-ICs := ICs union {tau(tsZero) = 0}:
-
 # Specify constants (including leading amplitude)
-const := {nu,a}:
-exclude_vars := {tau(ts)}:
+const := {nu}:
 
-assumptions := {a::positive, nu::positive}:
-
-# Change from Poincare-Lindstedt to method of multiple scales (except
-# for leading order, as they are equivalent)
-if MMS and e_order-leading_order_eqs > 0 then
-  # For method of multiple scales, we cannot apply ICs to highest order
-  # solution
-  ICs := remove((x,y) -> has(lhs(x),y), ICs, cat(y__,e_order)):
-end if:
+assumptions := {nu::positive}:
 
 ICs := {}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
-  ':-scales'=t, ':-leading_order_eqs'=leading_order_eqs,
-  ':-const'=const, 'constraints'=constraints,
-  'exclude_vars'=exclude_vars, 'ICs'=ICs, ':-assumptions'=assumptions,
-  ':-restrict_scales'=true):
+  ':-scales'=t, ':-const'=const, 'constraints'=constraints, 'ICs'=ICs,
+  ':-assumptions'=assumptions, ':-restrict_scales'=true):
 
 return %:
 
