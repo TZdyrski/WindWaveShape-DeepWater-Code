@@ -76,7 +76,8 @@ const := {nu}:
 
 assumptions := {nu::positive}:
 
-ICs := {}:
+# Generate initial conditions
+ICs := {y(0) = 1, D(y)(0)=0}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
