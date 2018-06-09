@@ -1419,6 +1419,11 @@ local
   solving_system,
   X,
   sols,
+  new_sols,
+  sol,
+  temp_sol,
+  unique_const,
+  repl_name,
   CheckConstraints:
 
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
@@ -1513,11 +1518,55 @@ unassign('X'):
   # Separate real and imaginary parts
   solving_system := [evalc(Re(%))=0,evalc(Im(%))=0]:
 
+new_sols := {}:
+
   # Create list of variables for which to solve
   {_A(params),_phi(params)}:
 
   # Solve system
-  {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
+  sols := {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
+
+  # Replace constant of integration for phi with arctan (so that the
+  # constant doesn't appear inside a trig function)
+  for sol in % do
+
+temp_sol:=sol:
+
+    # Hack-y: generate a random constant to add to each equation so we can
+    # guarantee every equation is a sum and not a monomial; add two
+    # constants together in case the equation was 0=0, we need to to still
+    # get a sum
+    UniqueName():
+    unique_const := % + UniqueName():
+
+    eval(_phi(params), sol):
+
+    # Make sure we have a sum of terms
+    expand(%):
+    % + unique_const:
+
+    select(type, %, Or(function, name)):
+
+    indets(%, assignable):
+
+    % minus existing_names minus {_A(params),_phi(params)}:
+    % minus indets(unique_const):
+
+    for repl_name in % do
+      if type(repl_name, function) then
+        op(repl_name):
+        op(0,repl_name) = unapply(arctan(UniqueName()(%)),%):
+      else
+        repl_name = arctan(UniqueName()):
+      end if:
+      temp_sol := map(x->lhs(x)=eval(rhs(x),%),sol):
+    end do:
+
+    new_sols := {op(new_sols), temp_sol}:
+
+  end do:
+
+  expand(new_sols):
 
   # Undo replacement
   sols := map(x -> {orig_vars[1] = eval(_A(params)*cos(_phi(params)),x),
