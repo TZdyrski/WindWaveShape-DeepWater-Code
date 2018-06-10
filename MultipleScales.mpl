@@ -2178,9 +2178,10 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
       # If no solution, go to next element
       if % = {{}} then next end if:
 
-      # Add solutions to set and evaluate (right-hand side of) previous
-      # solutions using new ones
-      map2(AppendSols, sol, %):
+      # Evaluate previous solutions with new solutions and append new
+      # solutions
+      map(sol_set -> EvalSolutions(sol, sol_set, exclude_vars) union
+        sol_set, %):
 
       # Add solutions to current set
       new_sols := new_sols union %:
@@ -2204,9 +2205,10 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
       # If no solution, go to next element
       if % = {{}} then next end if:
 
-      # Add solutions to set and evaluate (right-hand side of) previous
-      # solutions using new ones
-      map2(AppendSols, sol, %):
+      # Evaluate previous solutions with new solutions and append new
+      # solutions
+      map(sol_set -> EvalSolutions(sol, sol_set, exclude_vars) union
+        sol_set, %):
 
       # Add solutions to current set
       new_sols := new_sols union %:
