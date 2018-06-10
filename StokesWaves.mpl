@@ -17,22 +17,16 @@ UnitTests := proc()
 
 description "Run unit tests.":
 
-# Test default StokesWaves procedure
-CodeTools:-Test(StokesWaves(),
-[eta(t,x) =
-A*cos(x+tau(t__0,t__1,t__2))*epsilon+(-1/2*A^2*cos(x+tau(t__0,t__1,t__2))+1/2*A^2*cos(2*x+2*tau(t__0,t__1,t__2)))*epsilon^2+(1/8*A^3*cos(x+tau(t__0,t__1,t__2))-1/2*A^3*cos(2*x+2*tau(t__0,t__1,t__2))+3/8*A^3*cos(3*x+3*tau(t__0,t__1,t__2)))*epsilon^3,
-phi(t,x,z) =
-exp(z)*A*sin(x+tau(t__0,t__1,t__2))*epsilon-1/2*exp(z)*A^2*sin(x+tau(t__0,t__1,t__2))*epsilon^2,
-tau(t__0,t__1,t__2) = -1/2*A^2*t__2-t__0],
-label="Default StokesWaves Procedure Test"):
+# Test 1st-order StokesWaves procedure
+CodeTools:-Test(StokesWaves(1),
+{[phi(t,x,z) = -exp(z)*sin(-x+t__0)*epsilon, eta(t,x) =
+cos(-x+t__0)*epsilon+eta__k0(t)]},
+label="1st-Order StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(2),
-[eta(t,x) =
-A*cos(x+tau(t__0,t__1))*epsilon+(-1/2*A^2*cos(x+tau(t__0,t__1))+1/2*A^2*cos(2*x+2*tau(t__0,t__1)))*epsilon^2,
-phi(t,x,z) =
-exp(z)*A*sin(x+tau(t__0,t__1))*epsilon-1/2*exp(z)*A^2*sin(x+tau(t__0,t__1))*epsilon^2,
-tau(t__0,t__1) = -t__0],
+{[phi(t,x,z) = -exp(z)*sin(-x+t__0)*epsilon, eta(t,x) =
+1/2*cos(2*t__0-2*x)*epsilon^2+cos(-x+t__0)*epsilon]},
 label="2nd-Order StokesWaves Procedure Test"):
 
 end proc:
