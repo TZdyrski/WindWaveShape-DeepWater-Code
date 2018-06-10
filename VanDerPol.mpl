@@ -20,26 +20,9 @@ description "Run unit tests.":
 
 # Test default VanDerPol procedure
 CodeTools:-Test(VanDerPol(),
-[y(t) =
--2*cos(tau(t__0,t__1))+(`C__1,1`*cos(tau(t__0,t__1))-3/4*nu*sin(tau(t__0,t__1))+1/4*nu*sin(3*tau(t__0,t__1)))*epsilon,
-tau(t__0,t__1) = t__0],
+{[y(t) =
+2/(3*exp(-nu*t__1)+1)^(1/2)*cos(t__0)+(-9*sin(t__0)*(exp(-nu*t__1)*exp(nu*t__1)+3*exp(-nu*t__1))^(1/2)*exp(nu*t__1)*nu-27*sin(t__0)*(exp(-nu*t__1)*exp(nu*t__1)+3*exp(-nu*t__1))^(1/2)*nu-8*exp(nu*t__1)*nu*sin(3*t__0))/(32*(exp(-nu*t__1)*exp(nu*t__1)+3*exp(-nu*t__1))^(1/2)*exp(nu*t__1)+96*(exp(-nu*t__1)*exp(nu*t__1)+3*exp(-nu*t__1))^(1/2))*epsilon]},
 label="Default VanDerPol Procedure Test"):
-
-# Test 3rd-order VanDerPol procedure
-CodeTools:-Test(VanDerPol(3),
-[y(t) =
--2*cos(tau(t__0,t__1,t__2,t__3))+(-3/4*nu*sin(tau(t__0,t__1,t__2,t__3))+1/4*nu*sin(3*tau(t__0,t__1,t__2,t__3)))*epsilon+(1/8*nu^2*cos(tau(t__0,t__1,t__2,t__3))-3/16*cos(3*tau(t__0,t__1,t__2,t__3))*nu^2+5/96*nu^2*cos(5*tau(t__0,t__1,t__2,t__3)))*epsilon^2+(`C__3,1`*cos(tau(t__0,t__1,t__2,t__3))+7/256*nu^3*sin(tau(t__0,t__1,t__2,t__3))-21/256*nu^3*sin(3*tau(t__0,t__1,t__2,t__3))+35/576*nu^3*sin(5*tau(t__0,t__1,t__2,t__3))-7/576*nu^3*sin(7*tau(t__0,t__1,t__2,t__3)))*epsilon^3,
-tau(t__0,t__1,t__2,t__3) = t__0-1/16*nu^2*t__2],
-label="3rd-Order VanDerPol Procedure Test"):
-
-# Test 5th-order VanDerPol procedure
-
-CodeTools:-Test(VanDerPol(5),
-[y(t) =
--2*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+(-3/4*nu*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))+1/4*nu*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon+(1/8*nu^2*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))-3/16*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))*nu^2+5/96*nu^2*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^2+(7/256*nu^3*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))-21/256*nu^3*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))+35/576*nu^3*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))-7/576*nu^3*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^3+(-73/12288*nu^4*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+47/1536*nu^4*cos(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-1085/27648*nu^4*cos(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+2149/110592*nu^4*cos(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-61/20480*nu^4*cos(9*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^4+(`C__5,1`*cos(tau(t__0,t__1,t__2,t__3,t__4,t__5))+12971/4423680*nu^5*sin(tau(t__0,t__1,t__2,t__3,t__4,t__5))+2591/294912*nu^5*sin(3*tau(t__0,t__1,t__2,t__3,t__4,t__5))-52885/2654208*nu^5*sin(5*tau(t__0,t__1,t__2,t__3,t__4,t__5))+110621/6635520*nu^5*sin(7*tau(t__0,t__1,t__2,t__3,t__4,t__5))-7457/1228800*nu^5*sin(9*tau(t__0,t__1,t__2,t__3,t__4,t__5))+5533/7372800*nu^5*sin(11*tau(t__0,t__1,t__2,t__3,t__4,t__5)))*epsilon^5,
-tau(t__0,t__1,t__2,t__3,t__4,t__5) =
-t__0-1/16*nu^2*t__2+17/3072*nu^4*t__4],
-label="5th-Order VanDerPol Procedure Test"):
 
 end proc:
 
