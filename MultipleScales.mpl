@@ -26,7 +26,6 @@ local
   HermitianInnerProduct,
   IndependentVars,
   MapRhs,
-  PruneSols,
   RealEquations,
   RetainDerivs,
   SolveEquation,
@@ -674,58 +673,6 @@ description "Maps function `fcn` to the right-hand-side of `equn`":
 
   map(expr -> lhs(expr) = fcn(rhs(expr), rest_args), equn):
 
-end proc:
-
-PruneSols := proc(
-  sol_set::Or(set,list)(Or(set,list)(Or(`=`,`<>`))),
-  {prev_sol::Or(set,list)(Or(`=`,`<>`)):={},
-   assumptions::Or(set,list)(Or(name::property,And(relation,anyop(name,algebraic)))):={}},
-  $)
-local
-  sols,
-  solution:
-description "Ensure solution set is single-valued and simplified. If `prev_sol` or `assumptions` are supplied, they are also used in determining which solution to retain if multiple are provided.":
-  # If input is empty, return
-  if sol_set = {} then
-    return:
-  end if:
-
-  sols := sol_set:
-
-  # Check if more than one solution was passed
-  if numelems(sols) > 1 then
-    # Remove any sets containing imaginary solutions
-#    sols := remove(has,sols,I):
-
-    # If we still have more than one option, ensure previous solutions
-    # are also real-valued
-    if numelems(sols) > 1 then
-      # Select only solutions that are real when names/functions are
-      # real
-#      sols := select((x,y,z) -> RealEquations(y,x,z), sols, prev_sol,
-#        ':-assumptions'=assumptions):
-    end if:
-
-    if numelems(sols) = 0 then
-      # We removed all terms
-      error "Only complex solutions found.":
-    elif numelems(sols) > 1 then
-      # We still have multiple solutions
-      print("Multiple solutions found; choosing the first solution"):
-    end if:
-
-    # Then, choose the first one
-    sols := {sols[2]}:
-  end if:
-
-  # Remove from set
-  sols := op(sols):
-
-  # It's possible we'll have both exponentials and trig functions;
-  # convert all trigh to exp
-  convert(%, expsincos):
-
-  return(%):
 end proc:
 
 SolveOrder := proc(
