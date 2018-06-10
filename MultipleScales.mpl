@@ -1554,11 +1554,9 @@ elif ranking = [] then
 
   new_ranking := [%]:
 
-
   # Solve for all unknown variables
   {pdsolve(eqn_sys, new_ranking, ':-ivars'=ind_vars)}:
 else
-
 
   # Solve equations
   {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
