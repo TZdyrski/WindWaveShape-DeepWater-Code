@@ -2157,6 +2157,7 @@ local
   sols,
   sol,
   new_sols,
+  elem,
   n:
 description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated).  Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed; ICs should already be split by perturbation order (ie the perturbation parameter should not appear in ICs). `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
@@ -2201,20 +2202,50 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
     # Create empty set to hold new solutions
     new_sols := {}:
 
-    for sol in sols do
-      # Apply initial conditions
-      SolveICs(ICs, sol, const, ':-ind_vars'=ind_vars):
+    # Determine all variables to solve for
+    indets(sols, assignable(name)) minus ind_vars minus const:
 
-      # If no solution, go to next element
-      if % = {{}} then next end if:
+    # Add an empty set first
+    [{}, op(%)]:
 
-      # Evaluate previous solutions with new solutions and append new
-      # solutions
-      map(sol_set -> EvalSolutions(sol, sol_set, exclude_vars) union
-        sol_set, %):
+    # Sometimes, a constant of integration needs to be taken to infinity
+    # to solve an initial condition; pdsolve can't figure this out, so
+    # manually do it
+    for elem in % do
 
-      # Add solutions to current set
-      new_sols := new_sols union %:
+      # One at a time, try taking each element to infinity
+      if elem <> {} then
+        map2(map,limit, sols, elem=infinity):
+      else
+        sols:
+      end if:
+
+      # If any terms are undefined, try the next term
+      if has(%, undefined) or has(%, infinity) then
+        next:
+      end if:
+
+      for sol in % do
+        # Apply initial conditions
+        SolveICs(ICs, sol, const, ':-ind_vars'=ind_vars):
+
+        # If no solution, go to next element
+        if % = {{}} then next end if:
+
+        # Evaluate previous solutions with new solutions and append new
+        # solutions
+        map(sol_set -> EvalSolutions(sol, sol_set, exclude_vars) union
+          sol_set, %):
+
+        # Add solutions to current set
+        new_sols := new_sols union %:
+
+      end do:
+
+      # If we found a solution, continue
+      if numelems(new_sols) <> 0 then
+        break:
+      end if:
 
     end do:
 
@@ -2228,8 +2259,15 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
   end if:
 
+  # `sols` now contains many auto-generated terms. Only return the
+  # solutions to terms originally appearing in PDEs
+  indets(pdes, assignable) minus ind_vars minus const:
+
+  # Evaluate terms using solutions
+  map[3](map, (x,y) -> x = eval['recurse'](x, y), %, sols):
+
   # Return solutions
-  return sols:
+  return %:
 
 end proc:
 
