@@ -18,6 +18,17 @@ UnitTests := proc()
 
 description "Run unit tests.":
 
+# Test 1st-order LinDamped procedure
+CodeTools:-Test(LinDamped(1),
+{[y(t) = exp(-t__1)*cos(1/2*t__1+t__0)+sin(t__0)*epsilon]},
+label="1st-Order LinDamped Procedure Test"):
+
+# Test 2nd-order LinDamped procedure
+CodeTools:-Test(LinDamped(2),
+{[y(t) =
+exp(-t__1)*cos(-5/8*t__2+1/2*t__1+t__0)+exp(-t__1)*sin(1/2*t__1+t__0)*epsilon-1/2*sin(t__0)*epsilon^2]},
+label="2nd-Order LinDamped Procedure Test"):
+
 end proc:
 
 LinDamped := proc(
