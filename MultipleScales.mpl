@@ -1325,7 +1325,10 @@ description "Split system and apply SolveEquation to each system.":
 
   # Split system
   convert(eqn_sys,set) minus {0=0}:
-  split_sys := {PDEtools:-splitsys(%, indets(eqn_sys, function))}:
+
+  split_sys := {PDEtools:-splitsys(%,
+    indets(convert(eqn_sys,diff), assignable) minus convert(const,set)
+    minus convert(ind_vars,set))}:
 
   # Remove equations of the form f(x) = f(x)
   split_sys := remove(type, split_sys, And(set(equation), satisfies(x ->
