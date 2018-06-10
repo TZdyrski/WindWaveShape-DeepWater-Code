@@ -273,8 +273,7 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
   ':-leading_order_terms'=leading_order_terms, ':-restrict_scales'=true):
 
-[phi(t,x,z) = eval(phi_fourier, %), eta(t,x) =
-eval(eta_fourier,%)];
+map(sol -> [phi(t,x,z) = eval(phi_fourier, sol), eta(t,x) = eval(eta_fourier, sol)], %):
 
 return %:
 

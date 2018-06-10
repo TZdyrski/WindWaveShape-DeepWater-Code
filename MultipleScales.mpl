@@ -1652,11 +1652,6 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
   # Only keep solutions that are fully solved
   remove(has, %, int):
 
-  # Make sure solution set is not empty
-  if numelems(%) = 0 then
-    error "No solution found to initial conditions":
-  end if:
-
   return %:
 
 end proc:
@@ -1905,9 +1900,10 @@ description "Wrapper function for GenEqns, SolveSystem, and VerifyAndCombine. Re
     ':-complementary_scales'=complementary_scales):
 
   # Combine solutions and verify equations
-  MultipleScales:-VerifyAndCombine(eqns, sols, expansion_order,
+  map(x -> MultipleScales:-VerifyAndCombine(eqns, x, expansion_order,
     ':-IndDefs'=IndDefs, ':-DepDefs'=DepDefs,
-    ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions):
+    ':-exclude_vars'=exclude_vars, ':-assumptions'=assumptions),
+    sols):
 
   return %:
 
@@ -2203,59 +2199,79 @@ SolveSystem := proc(
   $)
 local
   sols,
+  sol,
   new_sols,
   n:
 description "Solve a system of partial differential equations (PDEs) perturbatively. `pdes` must be a list, with the `n`th element being a set/list of `n`-th order PDEs. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `allowed_secular`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated).  Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `ICs` are any initial conditions to be imposed; ICs should already be split by perturbation order (ie the perturbation parameter should not appear in ICs). `assumptions` are any assumed properties to be applied when choosing which of multiple solutions to keep (eg, some parameters are real). `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
   # Create solutions list
-  sols := []:
+  sols := [{}]:
 
   # Solve equations order-by-order
   unassign('n'):
   for n from 1 to numelems(pdes) do
-    # Solve this order
-    SolveOrder(pdes[n], n, mult_scales, ':-const'=const,
-      ':-prev_sols'=sols, ':-exclude_vars'=exclude_vars,
-      ':-constraints'=constraints, ':-extract_type'=extract_type,
-      ':-ind_vars'=ind_vars, ':-secular_allowed'=secular_allowed,
-      ':-complementary_scales'=complementary_scales):
 
-    # Ensure we have only one, simplified solution set
-    new_sols := PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
+    # Create empty set to hold new solutions
+    new_sols := {}:
 
-    # Add solutions to set and evaluate (right-hand side of) previous
-    # solutions using new ones
-    sols := AppendSols(sols, %):
+    for sol in sols do
+      # Solve this order
+      SolveOrder(pdes[n], n, mult_scales, ':-const'=const,
+        ':-prev_sols'=sol, ':-exclude_vars'=exclude_vars,
+        ':-constraints'=constraints, ':-extract_type'=extract_type,
+        ':-ind_vars'=ind_vars, ':-secular_allowed'=secular_allowed,
+        ':-complementary_scales'=complementary_scales):
+
+      # If no solution, go to next element
+      if % = {{}} then next end if:
+
+      # Add solutions to set and evaluate (right-hand side of) previous
+      # solutions using new ones
+      map2(AppendSols, sol, %):
+
+      # Add solutions to current set
+      new_sols := new_sols union %:
+
+    end do:
+
+    # Replace solutions with newly created solution set
+    sols := new_sols:
+
   end do:
 
   if ICs <> {} then
-    # Apply initial conditions
-    SolveICs(ICs, sols, const, ':-ind_vars'=ind_vars):
 
-    # Ensure we have only one, simplified solution set
-    PruneSols(%, 'prev_sol'=sols, ':-assumptions'=assumptions):
+    # Create empty set to hold new solutions
+    new_sols := {}:
 
-    # Add solutions to set and evaluate (right-hand side of) previous
-    # solutions using new ones
-    sols := AppendSols(sols, %):
+    for sol in sols do
+      # Apply initial conditions
+      SolveICs(ICs, sol, const, ':-ind_vars'=ind_vars):
+
+      # If no solution, go to next element
+      if % = {{}} then next end if:
+
+      # Add solutions to set and evaluate (right-hand side of) previous
+      # solutions using new ones
+      map2(AppendSols, sol, %):
+
+      # Add solutions to current set
+      new_sols := new_sols union %:
+
+    end do:
+
+    # Make sure solution set is not empty
+    if numelems(new_sols) = 0 then
+      error "No solution found to initial conditions":
+    end if:
+
+    # Replace solutions with newly created solution set
+    sols := new_sols:
+
   end if:
 
-  # Since `exclude_vars` are unevaluated in `sols`, they won't be
-  # evaluated in the returned result; therefore, we should additionally
-  # return them
-  select((expr,arg) -> member(lhs(expr),arg), sols, exclude_vars):
-
-  # Evaluate these terms
-  MapRhs(EvalSolutions, %, sols):
-
-  # Remove duplicates
-  ListTools:-MakeUnique(%):
-
-  # Combine solutions and solved `excluded_vars`
-  [op(%), op(sols)]:
-
   # Return solutions
-  return %:
+  return sols:
 
 end proc:
 
