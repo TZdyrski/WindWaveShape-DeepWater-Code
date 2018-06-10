@@ -2192,7 +2192,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
   end do:
 
-  if ICs <> {} then
+  if numelems(ICs) <> 0 then
 
     # Create empty set to hold new solutions
     new_sols := {}:
