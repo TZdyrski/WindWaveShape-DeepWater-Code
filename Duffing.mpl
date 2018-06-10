@@ -73,5 +73,6 @@ end proc:
 
 end module:
 
-Duffing:-Duffing(1):
-combine(%, trig);
+#Duffing:-Duffing(2);
+#lprint(%):
+#combine(%, trig);

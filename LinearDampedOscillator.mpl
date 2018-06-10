@@ -62,5 +62,5 @@ end proc:
 
 end module:
 
-LinDamped:-LinDamped(2):
-combine(%, trig);
+#LinDamped:-LinDamped(2):
+#combine(%, trig);
