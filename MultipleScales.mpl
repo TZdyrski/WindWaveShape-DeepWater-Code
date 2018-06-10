@@ -1222,11 +1222,6 @@ end if:
   # Package all solutions to various compatibility equations together
   map(op,%):
 
-  # Make sure solution set is not empty
-  if numelems(%) = 0 then
-    error cat(`No solution found at order `, solving_order):
-  end if:
-
   # Restrict complementary solutions
   map(ComplementarySols, %, existing_indets, complementary_scales):
 
@@ -2201,6 +2196,11 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
       new_sols := new_sols union %:
 
     end do:
+
+    # Make sure solution set is not empty
+    if numelems(new_sols) = 0 then
+      error cat(`No solution found at order `, solving_order):
+    end if:
 
     # Replace solutions with newly created solution set
     sols := new_sols:
