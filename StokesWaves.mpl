@@ -263,7 +263,10 @@ leading_order_terms :=
   seq([cat(`eta__k`,j,`C`),j], j=1..harmonic_num),
   [`phi__k0`,1],[`eta__k0`,1]}:
 
-ICs:={}:
+ICs:={
+eta__k1C(0)=epsilon, D(eta__k1S)(0)=epsilon, D(eta__k1C)(0)=0, eta__k1S(0)=0,
+eta__k2C(0)=1/2*epsilon^2, D(eta__k2S)(0)=epsilon^2, D(eta__k2C)(0)=0, eta__k2S(0)=0,
+eta__k3C(0)=3/8*epsilon^3, D(eta__k3S)(0)=9/8*epsilon^3, D(eta__k3C)(0)=0, eta__k3S(0)=0}:
 
 # Solve equations
 MultipleScales:-CompleteSystem(PDEs, e_order,
@@ -283,6 +286,8 @@ end module:
 
 interface(ansi=true, errorbreak=2):
 
+StokesWaves:-StokesWaves(2, press=false);
+quit:
 StokesWaves:-StokesWaves(3, press=false):
 eval(eta(t,x), %):
 collect(%, epsilon, x->simplify(combine(x,trig)));
