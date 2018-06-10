@@ -2297,9 +2297,13 @@ local
   ind_vars,
   constraints,
   exclude_vars,
+  mult_scales,
   ICs,
   PDE,
   solving_order,
+  assumptions,
+  complementary_scales,
+  extract_type,
   sols:
 
 description "Run unit tests.":
@@ -2366,19 +2370,26 @@ CodeTools:-Test(
 pdes := [{y__0(t__0,t__1)+Diff(Diff(y__0(t__0,t__1),t__0),t__0) = 0},
 {y__0(t__0,t__1)^3*nu+y__1(t__0,t__1)+2*Diff(Diff(y__0(t__0,t__1),t__0),t__1)+Diff(Diff
 (y__1(t__0,t__1),t__0),t__0) = 0}]:
+mult_scales := [t__0,t__1]:
 
 const := {nu}:
+constraints := {y__0(t__0,t__1) <> 0}:
 ind_vars := {t__0,t__1}:
-constraints := {`S__0,1` = 0, diff(tau(t__0,t__1),t__0) = 1, `R__0,1` <> 0}:
-exclude_vars := {tau( t__0,t__1)}:
+ICs := {D[2](y__0)(0,0)+D[1](y__1)(0,0) = 0, y__0(0,0) = 1, y__1(0,0) = 0,
+  D[1](y__0)(0,0) = 0}:
 
-CodeTools:-Test(SolveSystem(pdes,
-  'const'=const, 'constraints'=constraints,
-  'exclude_vars'=exclude_vars, 'ind_vars'=ind_vars),
-[y__0(t__0,t__1) = `R__0,1`*cos(tau(t__0,t__1)), y__1(t__0,t__1) =
-`R__1,1`*cos(tau(t__0,t__1))+1/32*`R__0,1`^3*nu*cos(3*tau(t__0,t__1))+
-`S__1,1`*sin(tau(t__0,t__1)), tau(t__0,t__1) =
-t__0+3/8*`R__0,1`^2*nu*t__1+_C1], label="SolveSystem 1st-Order Duffing Test"):
+assumptions := {nu::positive}:
+complementary_scales := {[y__0(t__0,t__1), [t__0, t__1]],
+  [y__1(t__0,t__1), [t__0]]}:
+
+CodeTools:-Test(SolveSystem(pdes, mult_scales,
+  'const'=const, 'constraints'=constraints, 'ind_vars'=ind_vars,
+  'ICs'=ICs, 'complementary_scales'=complementary_scales,
+  'assumptions'=assumptions),
+{{y__0(t__0,t__1)=-sin(3/8*nu*t__1)*sin(t__0)+cos(3/8*nu*t__1)*cos(t__0),
+y__1(t__0,t__1)=-1/32*cos(t__0)*nu+1/8*nu*cos(9/8*nu*t__1)*cos(t__0)^3
+-3/32*nu*cos(t__0)*cos(9/8*nu*t__1)-1/8*nu*sin(9/8*nu*t__1)*sin(t__0)*cos(t__0)^2
++1/32*nu*sin(t__0)*sin(9/8*nu*t__1)}}, label="SolveSystem 1st-Order Duffing Test"):
 
 # Test VerifySolutions using 3rd order Duffing equation
 PDE := {diff(diff(Y(t),t),t)+Y(t)+epsilon*nu*Y(t)^3 = 0}:
@@ -2399,66 +2410,104 @@ CodeTools:-Test(VerifySolution(PDE, solving_order,
 sols), NULL, testnoerror, label="VerifySolution Test"):
 
 # Test SolveSystem with order-1 unforced Stokes Wave
-pdes := [{Diff(Diff(phi__1(t__0,x,z),x),x)+Diff(Diff(phi__1(t__0,x,z),z),z) = 0,
-eta__1(t__0,x)+Diff(phi__1(t__0,x,0),t__0) = 0,
-D[1](eta__1)(t__0,x)-eval
-(Diff(phi__1(t__0,x,t1),t1),{t1 = 0}) = 0,
-limit(Diff(phi__1(t__0,x,z),z)
-,z = -infinity) = 0}]:
+pdes := [[(-phi__k1S__1(t__0)*Pi+D(eta__k1S__1)(t__0)*Pi)/Pi = 0,
+  (-phi__k1C__1(t__0)*Pi+D(eta__k1C__1)(t__0)*Pi)/Pi = 0, 0 = 0,
+  (D(phi__k1S__1)(t__0)
+  *Pi+eta__k1S__1(t__0)*Pi)/Pi = 0,
+  (D(phi__k1C__1)(t__0)*Pi+eta__k1C__1(t__0)*Pi)/Pi = 0,
+  D(phi__k0__1)(t__0) = 0, phi__k0__1(t__0) = 0]]:
 
-const := {h, psi__p, p}:
+mult_scales := [t__0]:
+
 ind_vars := {t__0, x, z}:
 
-exclude_vars := {tau(t__0,x)}:
+constraints := {eta__k1S__1(t__0) <> 0}:
+ICs := {eta__k1C__1(0) = 0, eta__k1S__1(0) = 0,
+  D(eta__k1C__1)(0) = 1, D(eta__k1S__1)(0) = 1}:
 
-constraints := {`G__1,1`() = 0, diff(tau(t__0,x),t__0) = -1,
-  diff(tau( t__0,x),x) = 1, `F__1,1`() <> 0, tau(t__0,x) <> 0}:
+complementary_scales := {[eta__k1C__1(t__0), [t__0]],
+  [eta__k1S__1(t__0), [t__0]], [phi__k0__1( t__0), [t__0]],
+  [phi__k1C__1(t__0), [t__0]], [phi__k1S__1(t__0), [t__0]]}:
 
-CodeTools:-Test(SolveSystem(pdes, 'const'=const,
-  'exclude_vars'=exclude_vars, 'constraints'=constraints,
-  'ind_vars'=ind_vars),
-  [eta__1(t__0,x) = -`B__1,1`()*sin(tau(t__0,x)),
-    phi__1(t__0,x,z) = exp(z)*`B__1,1`()*cos(tau(t__0,x)),
-    tau(t__0,x) = x-t__0+_C1], label="SolveSystem 1st-Order StokesWaves Test"):
+CodeTools:-Test(SolveSystem(pdes, mult_scales,
+  'constraints' = constraints, 'ICs' = ICs, 'ind_vars' = ind_vars,
+  'complementary_scales' = complementary_scales),
+  {{eta__k1C__1(t__0) = sin(t__0), eta__k1S__1(t__0) = sin(t__0),
+  phi__k0__1(t__0) = 0, phi__k1C__1(t__0) = cos(t__0), phi__k1S__1(t__0)
+  = cos(t__0)}}, label="SolveSystem 1st-Order StokesWaves Test"):
 
 # Test SolveSystem with order-2 unforced Stokes Wave
-pdes :=
-[{Diff(Diff(phi__1(t__0,t__1,x,z),x),x)+Diff(Diff(phi__1(t__0,t__1,x,z),z),z)
-= 0, Diff(phi__1(t__0,t__1,x,0),t__0)+eta__1(t__0,t__1,x) = 0, -eval(
-Diff(phi__1(t__0,t__1,x,t1),t1),{t1 = 0})+D[1](eta__1)(t__0,t__1,x) = 0,
-limit(Diff(phi__1(t__0,t__1,x,z),z),z = -infinity) = 0},
-{Diff(Diff(phi__2(
-t__0,t__1,x,z),x),x)+Diff(Diff(phi__2(t__0,t__1,x,z),z),z) = 0,
--eval(Diff(phi__1(t__0,t__1,x,t1),t1,t1),{t1 =
-0})*eta__1(t__0,t__1,x)+Diff(phi__1(
-t__0,t__1,x,0),x)*D[3](eta__1)(t__0,t__1,x)-eval(Diff(phi__2(t__0,t__1,x,t1),t1),{t1
-= 0})+D[1](eta__2)(t__0,t__1,x)+D[2](eta__1)(t__0,t__1,x) = 0, 1
-/2*Diff(phi__1(t__0,t__1,x,0),x)^2+1/2*eval(Diff(phi__1(t__0,t__1,x,t1),t1),{t1
-= 0})^2+Diff(phi__2(t__0,t__1,x,0),t__0)+Diff(phi__1(t__0,t__1,x,0),
-t__1)+eta__2(t__0,t__1,x)+eval(Diff(phi__1(t__0,t__1,x,t1),t__0,t1),{t1
-= 0})*eta__1(t__0,t__1,x) = 0, limit(Diff(phi__2(t__0,t__1,x,z),z),z = -
-infinity) = 0}]:
+pdes := [[D[1](eta__k0__1)(t__0,t__1) = 0,
+  -phi__k1S__1(t__0,t__1)+D[1](eta__k1S__1)(t__0,t__1) = 0,
+  -phi__k1C__1(t__0,t__1)+D[1](eta__k1C__1)(t__0,t__1) = 0 ,
+  eta__k0__1(t__0,t__1) = 0,
+  2*D[1](phi__k0__1)(t__0,t__1)+eta__k1S__1(t__0,t__1)+D[1](phi__k1S__1)(t__0,t__1)
+  = 0, eta__k1C__1(t__0, t__1)+D[1](phi__k1C__1)(t__0,t__1) = 0,
+  -D[1](phi__k0__1)(t__0,t__1) = 0, D[1](phi__k0__1)(t__0,t__1) =
+  0, phi__k0__1(t__0,t__1) = 0], [D[1](
+  eta__k0__2)(t__0,t__1)+D[2](eta__k0__1)(t__0,t__1) = 0,
+  -phi__k1S__2(t__0,t__1)+D[2](eta__k1S__1)(t__0,t__1)+D[1](eta__k1S__2)(t__0,t__1)-phi__k0__1(
+  t__0,t__1)*eta__k1C__1(t__0,t__1)-eta__k0__1(t__0,t__1)*phi__k1S__1(t__0,t__1)
+  = 0, -phi__k1C__2(t__0,t__1)+D[2](eta__k1C__1)(t__0,t__1)+D[1](
+  eta__k1C__2)(t__0,t__1)-eta__k0__1(t__0,t__1)*phi__k1C__1(t__0,t__1)+phi__k0__1(t__0,t__1)*eta__k1S__1(t__0,t__1)
+  = 0, D[1](eta__k2S__2)(t__0,t__1)-
+  phi__k1C__1(t__0,t__1)*eta__k1S__1(t__0,t__1)-phi__k1S__1(t__0,t__1)*eta__k1C__1(t__0,t__1)-2*phi__k2S__2(t__0,t__1)
+  = 0,
+  D[1](eta__k2C__2)(t__0,t__1)+phi__k1S__1(t__0,t__1)*eta__k1S__1(t__0,t__1)-phi__k1C__1(t__0,t__1)*eta__k1C__1(t__0,t__1)-2*phi__k2C__2(t__0,t__1)
+  = 0,
+  1/2*phi__k1S__1(t__0,t__1)^2+1/2*phi__k1C__1(t__0,t__1)^2+1/2*phi__k0__1(t__0,t__1)^2+1/2*D[1](phi__k1C__1)(t__0,t__1)*eta__k1C__1(t__0,t__1)+eta__k0__2(t__0,t__1)+1/2*D[1](
+  phi__k1S__1)(t__0,t__1)*eta__k1S__1(t__0,t__1) = 0,
+  2*D[2](phi__k0__1)(t__0,t__1)+2*D[1](phi__k0__2)(t__0,t__1)+D[1](phi__k1S__1)(t__0,t__1)*
+  eta__k0__1(t__0,t__1)-phi__k1C__1(t__0,t__1)*phi__k0__1(t__0,t__1)+eta__k1S__2(t__0,t__1)+D[2](phi__k1S__1)(t__0,t__1)+D[1](phi__k1S__2)(t__0,t__1)
+  = 0,
+  D[1](phi__k1C__2)(t__0,t__1)+D[1](phi__k1C__1)(t__0,t__1)*eta__k0__1(t__0,t__1)+phi__k1S__1(t__0,t__1)*phi__k0__1(t__0,t__1)+eta__k1C__2(t__0,t__1)+D[2](phi__k1C__1)(t__0,t__1)
+  = 0,
+  -D[2](phi__k0__1)(t__0,t__1)-D[1](phi__k0__2)(t__0,t__1)+1/2*D[1](phi__k1C__1)(t__0,t__1)*eta__k1S__1(t__0,t__1)+
+  1/2*D[1](phi__k1S__1)(t__0,t__1)*eta__k1C__1(t__0,t__1)+D[1](phi__k2S__2)(t__0,t__1)+eta__k2S__2(t__0,t__1)
+  = 0, 1/2*D[1](phi__k1C__1)(t__0,t__1)*
+  eta__k1C__1(t__0,t__1)+D[1](phi__k2C__2)(t__0,t__1)+eta__k2C__2(t__0,t__1)-1/2*D[1](phi__k1S__1)(t__0,t__1)*eta__k1S__1(t__0,t__1)
+  = 0, D[2]( phi__k0__1)(t__0,t__1)+D[1](phi__k0__2)(t__0,t__1) = 0,
+  phi__k0__2(t__0,t__1) = 0]]:
+mult_scales := [t__0, t__1]:
 
-const := {h, psi__p, p}:
 ind_vars := {t__0, t__1, x, z}:
+constraints := {eta__k1S__1 (t__0,t__1) <> 0}:
 
-exclude_vars := {tau(t__0,t__1,x)}:
+ICs := {0 = 0, D[2](eta__k1C__1)(0,0)+D[1](eta__k1C__2)(0,0) = 0,
+  D[2](eta__k1S__1)(0,0)+D[1]( eta__k1S__2)(0,0) = 0, eta__k1C__1(0,0) =
+  0, eta__k1C__2(0,0) = 0, eta__k1S__1(0,0) = 1, eta__k1S__2(0,0) = 0,
+  eta__k2C__2(0,0) = 0, eta__k2S__2(0,0) = 0, D[1](eta__k1C__1)(0,0) = 1,
+  D[1](eta__k1S__1)(0,0) = 0, D[1](eta__k2C__2)(0,0) = 0,
+  D[1](eta__k2S__2)(0,0) = 0}:
 
-constraints := {`G__1,1`(t__1) = 0, diff(tau(t__0, t__1,x),t__0) = -1,
-diff(tau(t__0,t__1,x),x) = 1, `F__1,1`(t__1) <> 0, tau(t__0,t__1,x)
-<> 0}:
+complementary_scales := {[eta__k0__1(t__0,t__1), [t__0, t__1]],
+  [eta__k0__2(t__0,t__1), [t__0]], [eta__k1C__1(t__0,t__1), [t__0, t__1]],
+  [eta__k1C__2(t__0,t__1), [t__0]], [eta__k1S__1(t__0,t__1), [t__0, t__1]],
+  [eta__k1S__2(t__0,t__1), [t__0]], [eta__k2C__2(t__0,t__1),
+  [t__0]], [eta__k2S__2(t__0,t__1), [t__0]], [phi__k0__1(t__0,t__1),
+  [t__0, t__1]], [ phi__k0__2(t__0,t__1), [t__0]],
+  [phi__k1C__1(t__0,t__1), [t__0, t__1]], [phi__k1C__2(t__0,t__1),
+  [t__0]], [phi__k1S__1(t__0,t__1), [t__0, t__1]],
+  [phi__k1S__2(t__0,t__1), [t__0]], [phi__k2C__2(t__0,t__1), [t__0]],
+  [phi__k2S__2(t__0,t__1), [t__0]]}:
 
-CodeTools:-Test(SolveSystem(pdes,
-  'const'=const, 'exclude_vars'=exclude_vars, 'constraints'=constraints,
-  'ind_vars'=ind_vars),
-  [eta__1(t__0,t__1,x) = -_C1*sin(tau(t__0,t__1,x)),
-    eta__2(t__0,t__1,x) =
-    -`B__2,1`(t__1)*sin(tau(t__0,t__1,x)) +
-    `A__2,1`(t__1)*cos(tau(t__0,t__1,x))-1/2*_C1^2*cos(2*tau(t__0,t__1,x)),
-    phi__1(t__0,t__1,x,z) = exp(z)*_C1*cos(tau(t__0,t__1,x)),
-    phi__2(t__0,t__1,x,z) =
-    exp(z)*`A__2,1`(t__1)*sin(tau(t__0,t__1,x))+exp(z)*`B__2,1`(t__1)*cos(tau(t__0,t__1,x)),
-    tau(t__0,t__1,x) = x-t__0+_C2], label="SolveSystem 2nd-Order StokesWaves Test"):
+CodeTools:-Test(SolveSystem(pdes, mult_scales, 'constraints' =
+  constraints, 'ICs' = ICs, 'ind_vars' = ind_vars,
+  'complementary_scales' = complementary_scales),
+  {{eta__k0__1(t__0,t__1) = 0, eta__k0__2(t__0,t__1) = 0,
+  eta__k1C__1(t__0,t__1) = sin(t__0), eta__k1C__2(t__0,t__1) = 0,
+  eta__k1S__1(
+  t__0,t__1) = cos(t__0), eta__k1S__2(t__0,t__1) = 0,
+  eta__k2C__2(t__0,t__1) = 1/2*cos(2^(1/2)*t__0)-1/2*cos(2*t__0),
+  eta__k2S__2(t__0,t__1) = -1/2*2^(1/2)*sin(2^(1/2)*t__0)+1/2*sin(2*t__0),
+  phi__k0__1(t__0,t__1) = 0, phi__k0__2(t__0,t__1) = 0,
+  phi__k1C__1(t__0,t__1) = cos(t__0), phi__k1C__2(t__0,t__1) = 0,
+  phi__k1S__1(t__0,t__1) = -sin(t__0), phi__k1S__2(t__0,t__1) = 0,
+  phi__k2C__2(t__0,t__1) =
+  -1/4*2^(1/2)*sin(2^(1/2)*t__0)-sin(t__0)*cos(t__0)+1/2*sin(2*t__0),
+  phi__k2S__2(t__0,t__1) =
+  -1/2*cos(2^(1/2)*t__0)-1/2*cos(t__0)^2+1/2*sin(t__0)^2+1/2*cos(2*t__0)}},
+  label="SolveSystem 2nd-Order StokesWaves Test"):
 
 end proc:
 
