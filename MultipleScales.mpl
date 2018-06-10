@@ -1208,10 +1208,12 @@ end if:
     # compatibility-equation solution set
     map(GenAndSolveSys, compat_sols):
   else
+
     # Just solve `solving_system`
     {SolveEquations(solving_system, ':-const'=const,
       ':-ranking'=[convert(diff_funcs,set)],
       ':-ind_vars'=new_ind_vars)}:
+
   end if:
 
   # Only keep solutions that are fully solved
@@ -1561,10 +1563,12 @@ elif ranking = [] then
 
   # Solve for all unknown variables
   {pdsolve(eqn_sys, new_ranking, ':-ivars'=ind_vars)}:
+
 else
 
   # Solve equations
   {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
+
 end if:
 
   # Convert RootOf to radical
@@ -1585,6 +1589,7 @@ end if:
 
   for expr in % do
     sols := eval(sols, expr = UniqueName()):
+
   end do:
 
   return sols:
