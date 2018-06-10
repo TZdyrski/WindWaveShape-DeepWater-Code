@@ -1097,11 +1097,17 @@ description "Given a set/list of homogenous differential equations and a set/lis
 
 end proc:
 
-  # Split into homogenous and inhomgenous parts
-  hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
-
   # Define a new set of ind_vars
   new_ind_vars := ind_vars:
+
+if diff_funcs <> [] then
+  # Split into homogenous and inhomgenous parts
+  hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
+else
+  diff_funcs := indets(eval_pdes, 'assignable') minus const minus
+    ind_vars:
+  inhom_terms := {0}:
+end if:
 
 # See if there are any inhomogenous terms
 if convert(inhom_terms,set) <> {0} then
