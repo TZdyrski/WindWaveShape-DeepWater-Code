@@ -1602,6 +1602,11 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
   # Apply initial conditions (don't use exclude_vars)
   EvalSolutions(ICs, sols):
 
+  # If any of the equations cannot be solved, return
+  if map(coulditbe, %) <> {true} then
+    return {}:
+  end if:
+
   # Solve initial conditions
   SolveEquations(%, ':-const'=const, ':-ind_vars'=ind_vars):
 
