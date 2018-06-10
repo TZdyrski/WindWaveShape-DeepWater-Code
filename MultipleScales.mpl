@@ -715,7 +715,7 @@ description "Ensure solution set is single-valued and simplified. If `prev_sol` 
     end if:
 
     # Then, choose the first one
-    sols := {sols[1]}:
+    sols := {sols[2]}:
   end if:
 
   # Remove from set
