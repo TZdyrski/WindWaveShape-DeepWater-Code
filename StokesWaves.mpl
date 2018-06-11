@@ -278,6 +278,9 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
 
 map(sol -> [phi(t,x,z) = eval(phi_fourier, sol), eta(t,x) = eval(eta_fourier, sol)], %):
 
+# Make output nicer
+map(collect,%, epsilon, x->simplify(combine(x,trig)));
+
 return %:
 
 end proc:
