@@ -2205,7 +2205,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
 
     # Make sure solution set is not empty
     if numelems(new_sols) = 0 then
-      error cat(`No solution found at order `, solving_order):
+      error cat(`No solution found at order `, n):
     end if:
 
     # Replace solutions with newly created solution set
