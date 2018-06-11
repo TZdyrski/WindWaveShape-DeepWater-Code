@@ -2246,7 +2246,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
         SolveICs(ICs, sol, const, ':-ind_vars'=ind_vars):
 
         # If no solution, go to next element
-        if % = {{}} then next end if:
+        if % = {} then next end if:
 
         # Evaluate previous solutions with new solutions and append new
         # solutions
