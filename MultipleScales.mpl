@@ -955,7 +955,9 @@ local
   trans_eqns,
   trans_funcs,
   trans_sols,
+  trans_sol,
   null_vectors,
+  all_null_vectors,
   op_eqns,
   op_list,
   op_sols,
@@ -1030,70 +1032,70 @@ description "Given a set/list of homogenous differential equations and a set/lis
     ':-ranking'=ranking, ':-ind_vars'=ind_vars):
 
   # Only keep solutions that are fully solved
-  remove(has, %, int):
+  trans_sols := remove(has, %, int):
 
-  # Make sure solution set is not empty
-  if numelems(%) = 0 then
-    error "Couldn't completely solve for null vectors in NullSpaceVecs":
-  elif numelems(%) > 1 then
-    # We have multiple solutions
-    print("Multiple possible null-spaces found; choosing the first one"):
-  end if:
+  # Get null vectors for each solution set
+  all_null_vectors := {}:
+  unassign('trans_sol'):
+  for trans_sol in trans_sols do
 
-  trans_sols := trans_sols[1]:
+    # Determine new undetermined coefficients
+    map(rhs,trans_sol):
+    new_unknowns := indets(%, 'assignable'):
 
-  # Determine new undetermined coefficients
-  map(rhs,trans_sols):
-  new_unknowns := indets(%, 'assignable'):
+    # Remove previously known quanitites
+    new_unknowns :=  new_unknowns minus unknowns minus map(lhs,op_list):
 
-  # Remove previously known quanitites
-  new_unknowns :=  new_unknowns minus unknowns minus map(lhs,op_list):
+    # Also add `free` parameters of the form  X=X that can take any value
+    select(x -> evalb(lhs(x) = rhs(x)), trans_sol):
+    map(rhs, %):
+    new_unknowns := new_unknowns union %:
 
-  # Also add `free` parameters of the form  X=X that can take any value
-  select(x -> evalb(lhs(x) = rhs(x)), trans_sols):
-  map(rhs, %):
-  new_unknowns := new_unknowns union %:
+    # Also add functions that trans_eqns didn't depend on (so they're
+    # allowed to be anything)
+    new_unknowns := new_unknowns union indets(trans_funcs, 'assignable')
+      minus convert(ind_vars,set):
 
-  # Also add functions that trans_eqns didn't depend on (so they're
-  # allowed to be anything)
-  new_unknowns := new_unknowns union indets(trans_funcs, 'assignable')
-    minus convert(ind_vars,set):
+    # Generate null vectors
+    null_vectors := {}:
+    unassign('term'):
+    for term in new_unknowns do
+      # Set all other coefficients equal to zero
+      map(x -> x=lim, new_unknowns minus {term}):
 
-  # Generate null vectors
-  null_vectors := {}:
-  unassign('term'):
-  for term in new_unknowns do
-    # Set all other coefficients equal to zero
-    map(x -> x=lim, new_unknowns minus {term}):
+      if depends(term, diff_var) then
+        # Set current coefficient to Dirac delta function
+        replacements := % union {term = Dirac(diff_var -
+          cat(diff_var,`__dummy`))}:
+      else
+        # Set current coefficent to unity
+        replacements := % union {term = 1}:
+      end if:
 
-    if depends(term, diff_var) then
-      # Set current coefficient to Dirac delta function
-      replacements := % union {term = Dirac(diff_var -
-        cat(diff_var,`__dummy`))}:
-    else
-      # Set current coefficent to unity
-      replacements := % union {term = 1}:
-    end if:
+      # Evaluate solutions with only current coefficient non-zero
+      map(x -> lhs(x) = eval(rhs(x), replacements), trans_sol):
 
-    # Evaluate solutions with only current coefficient non-zero
-    map(x -> lhs(x) = eval(rhs(x), replacements), trans_sols):
+      # Put the solutions in the same ordering as the trans_funcs vector
+      eval(trans_funcs, %):
 
-    # Put the solutions in the same ordering as the trans_funcs vector
-    eval(trans_funcs, %):
+      # In case some functions weren't included in tran_equations (and
+      # hence are free), also replace tran_funcs with replacements
+      eval(%, replacements):
 
-    # In case some functions weren't included in tran_equations (and
-    # hence are free), also replace tran_funcs with replacements
-    eval(%, replacements):
+      # Take lim to 0
+      map(limit, %, lim=0,right):
 
-    # Take lim to 0
-    map(limit, %, lim=0,right):
+      # Add to the set of null_vectors
+      null_vectors := null_vectors union {%}:
 
-    # Add to the set of null_vectors
-    null_vectors := null_vectors union {%}:
+    end do:
+
+    # Add null_vectors to set of all null vectors
+    all_null_vectors := all_null_vectors union null_vectors:
 
   end do:
 
-  return null_vectors, op_list:
+  return all_null_vectors, op_list:
 
 end proc:
 
