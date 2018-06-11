@@ -1165,6 +1165,10 @@ if convert(inhom_terms,set) <> {0} then
          ':-extract_type'=extract_type,
          ':-secular_allowed'=secular_allowed,
          ':-complementary_scales'=complementary_scales):
+
+    # If no solution found, return empty solution set
+    if % = {} then return {} end if:
+
   end if:
 else
   # There aren't any compatibility conditions
