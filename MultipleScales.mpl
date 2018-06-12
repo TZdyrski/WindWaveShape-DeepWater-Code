@@ -1040,7 +1040,7 @@ description "Given a set/list of homogenous differential equations and a set/lis
     end do:
 
     # Add null_vectors to set of all null vectors
-    all_null_vectors := all_null_vectors union null_vectors:
+    all_null_vectors := all_null_vectors union {null_vectors}:
 
   end do:
 
@@ -1048,36 +1048,19 @@ description "Given a set/list of homogenous differential equations and a set/lis
 
 end proc:
 
-  # Define a new set of ind_vars
-  new_ind_vars := ind_vars:
+SolveCompatEqs := proc(
+  null_space_vectors::{set,list}(list(algebraic)),
+  $)
+local
+  compatibility,
+  zero_eigenvector,
+  compat_sols:
 
-if diff_funcs <> [] then
-  # Split into homogenous and inhomgenous parts
-  hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
-else
-  diff_funcs := indets(eval_pdes, 'assignable') minus const minus
-    ind_vars:
-  inhom_terms := {0}:
-end if:
-
-# See if there are any inhomogenous terms
-if convert(inhom_terms,set) <> {0} then
-  # There ar inhomogenous terms; generate compatibility conditions
-
-  # Generate equations from linear terms
-  convert(hom_terms, list):
-  hom_eqns := map(x -> x=0, %):
-
-  # Generate list of null vectors
-  null_space_vectors, op_list := NullSpaceVecs(hom_eqns, diff_funcs,
-    mult_scales[1], ':-const'=const, ':-ind_vars'=new_ind_vars):
-
-  # Add dummy variable (possibly created by NullSpaceVecs) to set of
-  # ind_vars
-  new_ind_vars := {op(ind_vars), cat(mult_scales[1],`__dummy`)}:
+# TODO: correctly add rest of parameters
 
   # Create compatibility conditions
   compatibility := {}:
+  unassign('zero_eigenvector'):
   for zero_eigenvector in null_space_vectors do
 
     # Form product <0-eigenvector | non-linear equations>
@@ -1086,7 +1069,7 @@ if convert(inhom_terms,set) <> {0} then
 
     # If HermitianInnerProduct couldn't evaluate integral, return NULL
     # to drop this solution
-    if % = false then return NULL end if:
+    if % = false then return false end if:
 
     # Add to compatibility set
     compatibility := compatibility union {%=0}:
@@ -1125,6 +1108,47 @@ if convert(inhom_terms,set) <> {0} then
     if % = {} then return {} end if:
 
   end if:
+
+  return compat_sols:
+
+end proc:
+
+
+
+  # Define a new set of ind_vars
+  new_ind_vars := ind_vars:
+
+if diff_funcs <> [] then
+  # Split into homogenous and inhomgenous parts
+  hom_terms, inhom_terms := HomInhomTerms(eval_pdes, diff_funcs):
+else
+  diff_funcs := indets(eval_pdes, 'assignable') minus const minus
+    ind_vars:
+  inhom_terms := {0}:
+end if:
+
+# See if there are any inhomogenous terms
+if convert(inhom_terms,set) <> {0} then
+  # There ar inhomogenous terms; generate compatibility conditions
+
+  # Generate equations from linear terms
+  convert(hom_terms, list):
+  hom_eqns := map(x -> x=0, %):
+
+  # Generate list of null vectors
+  null_space_vectors, op_list := NullSpaceVecs(hom_eqns, diff_funcs,
+    mult_scales[1], ':-const'=const, ':-ind_vars'=new_ind_vars):
+
+  # Add dummy variable (possibly created by NullSpaceVecs) to set of
+  # ind_vars
+  new_ind_vars := {op(ind_vars), cat(mult_scales[1],`__dummy`)}:
+
+  map(SolveCompatEqs, null_space_vectors):
+
+  if % intersect {false} <> {} then return NULL end if:
+
+  compat_sols := `union`(op(%)):
+
 else
   # There aren't any compatibility conditions
   compat_sols := {}:
