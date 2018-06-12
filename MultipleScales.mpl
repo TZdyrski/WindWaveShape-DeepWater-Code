@@ -1151,9 +1151,10 @@ if convert(inhom_terms,set) <> {0} then
   # Remove 0=0 equation
   compatibility := compatibility minus {0=0}:
 
-  # Check if there are more scales and equations to consider
   compat_sols := {}:
   if numelems(mult_scales) > 1 and compatibility <> {} then
+  # There are more scales and equations to consider
+
     # Apply same algorithm to compatibilty conditions
       compat_sols := SolveOrder(
         compatibility, solving_order, mult_scales[2..],
@@ -1165,6 +1166,15 @@ if convert(inhom_terms,set) <> {0} then
          ':-extract_type'=extract_type,
          ':-secular_allowed'=secular_allowed,
          ':-complementary_scales'=complementary_scales):
+
+    # If no solution found, return empty solution set
+    if % = {} then return {} end if:
+
+  elif compatibility <> {} then
+  # There are more equations to consider (but *not* more
+  # scales)
+    compat_sols := SolveEquations(compatibility, ':-const'=const,
+      ':-ind_vars'=new_ind_vars):
 
     # If no solution found, return empty solution set
     if % = {} then return {} end if:
