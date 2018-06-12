@@ -1620,7 +1620,7 @@ description "Solve a set/list of intial conditions ICs applied to a set/list of 
 
   # If any of the equations cannot be solved, return
   if map(coulditbe, %) <> {true} then
-    return {}:
+    return {{}}:
   end if:
 
   # Solve initial conditions
@@ -2256,7 +2256,7 @@ description "Solve a system of partial differential equations (PDEs) perturbativ
         SolveICs(ICs, sol, const, ':-ind_vars'=ind_vars):
 
         # If no solution, go to next element
-        if % = {} then next end if:
+        if % = {{}} then next end if:
 
         # Evaluate previous solutions with new solutions and append new
         # solutions
