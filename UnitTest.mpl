@@ -11,6 +11,7 @@ restart:
 
 # Load packages
 read("MultipleScales.mpl"):
+read("LinDamped.mpl"):
 read("VanDerPol.mpl"):
 read("Duffing.mpl"):
 read("StokesWaves.mpl"):
@@ -19,6 +20,9 @@ interface(ansi=true, errorbreak=2):
 
 # Test MultipleScales
 MultipleScales:-UnitTests():
+
+# Test LinDamped
+LinDamped:-UnitTests():
 
 # Test VanDerPol
 VanDerPol:-UnitTests():
