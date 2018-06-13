@@ -20,7 +20,7 @@ description "Run unit tests.":
 # Test 1st-order StokesWaves procedure
 CodeTools:-Test(StokesWaves(1),
 {[phi(t,x,z) = -exp(z)*sin(-x+t__0)*epsilon, eta(t,x) =
-cos(-x+t__0)*epsilon+eta__k0(t)]},
+cos(-x+t__0)*epsilon]},
 label="1st-Order StokesWaves Procedure Test"):
 
 # Test 2nd-order StokesWaves procedure
@@ -118,9 +118,24 @@ DYN_BC_Harmonics := []:
 
 # Use saved results for speed boost
 if [e_order,t_num,harmonic_num] = [1,1,1] then
-KIN_BC_Harmonics := [0 = 0, (-phi__k1S(t)*Pi+D(eta__k1S)(t)*Pi+1/2*eta__k1S(t)*eta__k1C(t)*phi__k1C(t)*Pi-1/4*eta__k1C(t)^2*phi__k1S(t)*Pi+1/4*eta__k1S(t)^2*phi__k1S(t)* Pi)/Pi = 0, (-phi__k1C(t)*Pi+D(eta__k1C)(t)*Pi+1/2*eta__k1S(t)*eta__k1C(t)*phi__k1S(t)*Pi+1/4*eta__k1C(t)^2*phi__k1C(t)*Pi-1/4*eta__k1S(t)^2*phi__k1C (t)*Pi)/Pi = 0]:
 
-DYN_BC_Harmonics := [1/2*(D(phi__k1S)(t)*eta__k1S(t)*Pi+D(phi__k1C)(t)*eta__k1C(t)*Pi+phi__k1C(t)^2*Pi+phi__k1S(t)^2*Pi)/Pi = 0, (D(phi__k1S)(t)*Pi+eta__k1S(t)*Pi+ eta__k1S(t)*phi__k1S(t)^2*Pi+eta__k1S(t)*phi__k1C(t)^2*Pi)/Pi = 0, (D(phi__k1C)(t)*Pi+eta__k1C(t)*Pi+eta__k1C(t)*phi__k1S(t)^2*Pi+eta__k1C(t)* phi__k1C(t)^2*Pi)/Pi = 0]:
+KIN_BC_Harmonics :=
+[1/2*(2*D(eta__k0)(t)*Pi+phi__k1C(t)*eta__k1C(t)*eta__k0(t)*Pi+phi__k1S(t)*eta__k1S(t)*eta__k0(t)*Pi)/Pi
+= 0, (-phi__k1S(t)*Pi+D(eta__k1S)(t)*Pi+1/2*
+eta__k1S(t)*eta__k1C(t)*phi__k1C(t)*Pi-phi__k1S(t)*eta__k0(t)*Pi-phi__k0(t)*eta__k1C(t)*Pi-1/4*eta__k1C(t)^2*phi__k1S(t)*Pi+1/4*eta__k1S(t)^2*
+phi__k1S(t)*Pi)/Pi = 0,
+(-phi__k1C(t)*Pi+D(eta__k1C)(t)*Pi+1/2*eta__k1S(t)*eta__k1C(t)*phi__k1S(t)*Pi-phi__k1C(t)*eta__k0(t)*Pi+phi__k0(t)*eta__k1S(t)*Pi+1/4*eta__k1C(t)^2*phi__k1C(t)*Pi-1/4*eta__k1S(t)^2*phi__k1C(t)*Pi)/Pi
+= 0]:
+
+DYN_BC_Harmonics :=
+[1/2*(D(phi__k1S)(t)*eta__k1S(t)*Pi+D(phi__k1C)(t)*eta__k1C(t)*Pi+
+phi__k1C(t)^2*Pi+phi__k1S(t)^2*Pi+phi__k0(t)^2*Pi+2*eta__k0(t)*Pi+phi__k1S(t)*phi__k0(t)*eta__k1C(t)*Pi-phi__k1C(t)*phi__k0(t)*eta__k1S(t)*Pi+2*
+eta__k0(t)*phi__k1S(t)^2*Pi+2*eta__k0(t)*phi__k1C(t)^2*Pi)/Pi = 0,
+(D(phi__k1S)(t)*Pi+eta__k1S(t)*Pi+2*D(phi__k0)(t)*Pi-eta__k0(t)*phi__k1C(t)*
+phi__k0(t)*Pi+eta__k1S(t)*phi__k1S(t)^2*Pi+eta__k1S(t)*phi__k1C(t)^2*Pi-phi__k1C(t)*phi__k0(t)*Pi+D(phi__k1S)(t)*eta__k0(t)*Pi)/Pi
+= 0, (D(phi__k1C)(
+t)*Pi+eta__k1C(t)*Pi+eta__k0(t)*phi__k1S(t)*phi__k0(t)*Pi+eta__k1C(t)*phi__k1S(t)^2*Pi+eta__k1C(t)*phi__k1C(t)^2*Pi+D(phi__k1C)(t)*eta__k0(t)*Pi+
+phi__k1S(t)*phi__k0(t)*Pi)/Pi = 0]:
 
 elif [e_order,t_num,harmonic_num] = [2,2,2] then
 
