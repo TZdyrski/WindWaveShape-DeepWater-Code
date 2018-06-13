@@ -46,6 +46,7 @@ local
   KIN_BC,
   DYN_BC,
   PDEs,
+  orig_PDEs,
   solve_eqns,
   phi_fourier,
   eta_fourier,
@@ -62,7 +63,8 @@ local
   exclude_vars,
   assumptions,
   ind_vars,
-  leading_order_terms:
+  leading_order_terms,
+  sols:
 
 # Load packages
 read("MultipleScales.mpl"):
@@ -91,6 +93,7 @@ KIN_BC := eval(convert(taylor(KIN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 DYN_BC := eval(convert(taylor(DYN_BC,z=0,e_order+1),polynom),z=eta(t,x))=0:
 
 PDEs := [INCOMP, BOT_BC, KIN_BC, DYN_BC]:
+orig_PDEs:=PDEs:
 
 # Generate Fourier decomposition for phi
 add(exp(j*z)*(cat(`phi__k`,j,`S`)(t)*sin(j*x) +
@@ -285,10 +288,18 @@ MultipleScales:-CompleteSystem(PDEs, e_order,
   ':-assumptions'=assumptions, ':-ind_vars'=ind_vars,
   ':-leading_order_terms'=leading_order_terms, ':-restrict_scales'=true):
 
-map(sol -> [phi(t,x,z) = eval(phi_fourier, sol), eta(t,x) = eval(eta_fourier, sol)], %):
+sols := map(sol -> [phi(t,x,z) = eval(phi_fourier, sol), eta(t,x) = eval(eta_fourier, sol)], %):
+
+# Replace time scales with original ind_var
+MultipleScales:-IndGen(t, t_num):
+map(x -> op(0,lhs(x))=rhs(x), %):
+eval(sols, %):
+
+# Verify full equations
+map[3](MultipleScales:-VerifySolution, orig_PDEs, e_order, %):
 
 # Make output nicer
-map(collect,%, epsilon, x->simplify(combine(x,trig)));
+map(collect, sols, epsilon, x->simplify(combine(x,trig)));
 
 return %:
 
