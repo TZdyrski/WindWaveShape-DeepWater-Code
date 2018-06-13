@@ -834,7 +834,8 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   end if:
 
   # Generate test functions to determine null space of Dagger(lin_pdes)
-  null_space_ind_vars := IndependentVars(hom_eqns):
+  null_space_ind_vars := IndependentVars(hom_eqns) intersect ind_vars:
+
   unassign('j'):
   null_space_vector := [seq(UniqueName()(op(null_space_ind_vars)),
     j=1..LinearAlgebra:-RowDimension(linear_op))]:
