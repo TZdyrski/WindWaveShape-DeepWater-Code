@@ -1982,6 +1982,7 @@ description "Given a set/list of differential equations `eqns`, generation a lis
 
     # Order of equations doesn't matter, so combine them all into one
     # set
+    map(convert, %, set):
     split_ICs := `union`(op(%)):
   end if:
 
