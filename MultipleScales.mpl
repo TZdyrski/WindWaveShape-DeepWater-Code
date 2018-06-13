@@ -206,17 +206,44 @@ end proc:
 ComplementarySols := proc(
   sols::{set,list}({name,function}=algebraic),
   existing_indets::{set,list}({name,function}),
-  complementary_scales::Or({},{set,list}([{name,function},list(name)])),
+  complementary_scales::{set,list}([{name,function},list(name)]),
+  prev_sols::{set,list}({name,function}=algebraic),
   $)
 local
   comp_name,
   comp_sol,
   new_indet,
-  new_sols:
+  new_sols,
+  new_existing_indets:
 
-description "Given a set/list of solutions `sols` of the form {name,function}=algebraic, find any new indets not present in the set/list `existing_indets`. Then, for each name/function in `complementary_scales`, check if any of the new indets are present in that term's solution. If so, replace the indet with a new function with restricted operators as supplied by the second element of the complementary_scales list.":
+description "Given a set/list of solutions `sols` of the form {name,function}=algebraic, find any new indets not present in the set/list `existing_indets`. Then, for each name/function in `complementary_scales`, check if any of the new indets are present in that term's solution. If so, replace the indet with a new function with restricted operators as supplied by the second element of the complementary_scales list. The set/list of previous solutions `prev_sols` is used to determine which new indets are complementary solutions and which are not.":
 
   new_sols:= sols:
+
+  # "Complementary solutions" are a bit tricky to define for PDEs. We
+  # will only consider new variables appearing solely in solutions for
+  # new variables as possible complementary solutions. Eg if a solution
+  # contains a term like `_D32(t__1,t__2) = _D33(t__2)`, we *won't*
+  # consider `_D33` at complementary solution because `_D32` appeared in
+  # previous orders' solutions. Another eg: if at order `n` the solution
+  # contains `y_n(t) = _D1*sin(t)`, we will consider
+  # `_D1` a complementary solution (if it doesn't appear in the solution
+  # of any other terms that appeared in previous solutions) because
+  # `y_n(t)` has not appeared in any previous solutions. One more eg: if
+  # previous solutions were `_D12(t__0,t__1,t__2) = _D13(t__1,t__2)` and
+  # current solution is `y__3(t)=_D14*sin(t), phi_3(t)=_D15*cos(t),
+  # _D13(t__1,t__2)=_D16(t__2)`, then `_D14` and `_D15` would be
+  # complementary solutions since neither `y__3(t)` nor `phi__3(t)`
+  # appeared in previous solutions, but `_D16(t__2)` would not be a
+  # compementary solution since `_D13` appeared in a previous solution.
+  # This criterion attempts to capture the intuitive concept of
+  # "complementary solutions" formally.
+
+  # Add terms appearing as solutions to previous solutions to set of
+  # existing_indets
+  eval(prev_sols, sols):
+  indets(%, assignable):
+  new_existing_indets := % union convert(existing_indets,set):
 
   # for each complementary name
   unassign('comp_name'):
@@ -226,7 +253,7 @@ description "Given a set/list of solutions `sols` of the form {name,function}=al
     eval(op(1,comp_sol), new_sols):
 
     # Get new indets
-    indets(%, 'assignable') minus convert(existing_indets,set):
+    indets(%, 'assignable') minus new_existing_indets:
 
     for new_indet in % do
       # Define new operands
@@ -240,6 +267,7 @@ description "Given a set/list of solutions `sols` of the form {name,function}=al
         new_sols := eval(new_sols, op(0,new_indet) =
           unapply(UniqueName()(op(%)),op(new_indet))):
       end if:
+
     end do:
 
   end do:
@@ -1151,7 +1179,7 @@ end if:
   map(op,%):
 
   # Restrict complementary solutions
-  map(ComplementarySols, %, existing_indets, complementary_scales):
+  map(ComplementarySols, %, existing_indets, complementary_scales, prev_sols):
 
   return %:
 
