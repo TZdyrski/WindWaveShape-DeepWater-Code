@@ -1054,16 +1054,8 @@ if convert(inhom_terms,set) <> {0} then
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_terms),
       mult_scales[1], ':-limits'=infinity, ':-op_list'=op_list):
 
-    # Set compatibility condition equal to zero
-    # TEMP: Only take numerator since we're setting it equal to zero;
-    # technically, we're throwing away the constraint that the
-    # denominator be non-zero, but it allows us to considerably simply
-    # the algebra; besides, it should be fine since the denominator
-    # should depend on the functions we're solving for
-    numer(%) = 0:
-
     # Add to compatibility set
-    compatibility := compatibility union {%}:
+    compatibility := compatibility union {%=0}:
 
   end do:
 
