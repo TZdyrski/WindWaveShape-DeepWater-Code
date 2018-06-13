@@ -276,7 +276,7 @@ leading_order_terms :=
   [`phi__k0`,1],[`eta__k0`,1]}:
 
 ICs:={
-eta__k1C(0)=epsilon, D(eta__k1S)(0)=epsilon, D(eta__k1C)(0)=0, eta__k1S(0)=0,
+eta__k1C(0)=epsilon, D(eta__k1S)(0)=epsilon+1/2*epsilon^3, D(eta__k1C)(0)=0, eta__k1S(0)=0,
 eta__k2C(0)=1/2*epsilon^2, D(eta__k2S)(0)=epsilon^2, D(eta__k2C)(0)=0, eta__k2S(0)=0,
 eta__k3C(0)=3/8*epsilon^3, D(eta__k3S)(0)=9/8*epsilon^3, D(eta__k3C)(0)=0, eta__k3S(0)=0}:
 
