@@ -492,6 +492,14 @@ local
 
 description "Given a set/list of equations or expressions `eqns` and a set/list of differentiation variables `diff_vars` of the form Dname=name, replaces each instance of Dname with diff( ,name).":
 
+  # Note: it is important here that, when converting back to
+  # derivatives, we take the derivative of *all* terms.
+  # For instance, exp(t)*diff(f(t),t) converts to Dt*exp(t)*f(t) and converts
+  # back to diff(exp(t)*f(t),t); this may seem wrong at first, but
+  # Diffop2Diff is used when taking transposes. the transpose of
+  # exp(t)*diff(<something>,x) is in fact -diff(exp(t)*<something>,x),
+  # as can be seen by integrating by parts.
+
   # Create empty variables to store results
   replaced_eqns := expand(eqns):
   prev_replaced_eqns := replaced_eqns:
@@ -783,49 +791,6 @@ description "Given a set/list of differential equations `eqns` and a set/list of
   hom_terms, inhom_terms := map2(op,1,%), map2(op,2,%):
   inhom_terms := map(`-`, inhom_terms, unique_const):
 
-  # Factor out common terms
-  # Note: it is very imporant to remove common factors; otherwise, the
-  # compatibility conditions will be incorrect.
-  #
-  # For instance diff(f(t),t,t) + f(t) = A*cos(t) generates A=0 as a
-  # compatibiity condition. However, if cos(t) were moved to the other
-  # side, sec(t)*(diff(f),t,t) + f(t)) = A would still generate [cos(t)]
-  # and [sin(t)] as the null vectors, but the rhs doesn't depend on sin
-  # or cos, so there would be no compatibility condition.
-  op_eqns, op_list := Diff2Diffop(hom_terms):
-  expand(op_eqns):
-  factor(%);
-
-  # Check if each term could be factored
-  if not `and`(op(map(type, %, `*`))) then
-    # Some terms couldn't be factored; return
-    return hom_terms, inhom_terms:
-  end if:
-
-  # Everything could be factored; determine common terms between
-  # elements
-  map2(select,x -> not hastype(x,
-    Or(
-      op(map(identical,funcs)),
-      op(map(identical, map(lhs,op_list)))
-    )), %);
-
-  # Loop since gcd only takes two terms at a time
-  do
-    if numelems(%) <= 1 then
-      break:
-    end if:
-    [gcd(%[1],%[2]), op([3..],%)]:
-  end do:
-  common_factor := op(%):
-
-  # Divide out common factor
-  hom_terms /~ common_factor;
-  hom_terms := radnormal(%);
-
-  inhom_terms /~ common_factor;
-  inhom_terms := radnormal(%);
-
   return hom_terms, inhom_terms:
 
 end proc:
@@ -868,34 +833,6 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
       "-derivative equation: ", op_eqns, "\nThis is not yet implemented.")):
   end if:
 
-  # Note: here we must use a bit of trickery: by replacing the
-  # derivatives with diffop symbols, we falsely allow derivatives to
-  # commute with functions. This can be a problem when converting back.
-  # For eg, exp(t)*diff(f(t),t) converts to Dt*exp(t)*f(t) and converts
-  # back to diff(exp(t)*f(t),t), which is clearly wrong.
-  #
-  # To prevent this, we rely on two tricks. Since we are assuming
-  # hom_eqns is linear in funcs, each term will contain exactly one
-  # function from funcs. The first trick is to only convert
-  # diff-to-diffop for the functions in funcs.
-  # Therefore, all diffops appearing in any monomial term must apply to
-  # the sole function from funcs in said term.
-  #
-  # The second trick will be to freeze all the non-diffop terms in
-  # linear_op (eg exp(t)*Dt will go to freeze/R0*Dt). This way,
-  # when we convert back to diff-notation, all these frozen terms will
-  # commute through the derivatives, just like how we started.
-  #
-  # In summary, here is an example of the algorithm
-  # exp(t)*diff(f(t),t) # Start
-  # exp(t)*Dt*f(t) # Convert to diffop
-  # [Dt*exp(t)] [f(t)] # Generate matrix
-  # [Dt*freeze/R0] [f(t)] # Freeze
-  # Dt*freeze/R0*f(t) # Recombine
-  # diff(freeze/R0*f(t),t) # Convert to diff
-  # freeze/R0*diff(f(t),t) # Expand
-  # exp(t)*diff(f(t),t) # Thaw
-
   # Generate test functions to determine null space of Dagger(lin_pdes)
   null_space_ind_vars := IndependentVars(hom_eqns):
   unassign('j'):
@@ -916,26 +853,8 @@ description "Must pass a list of homogenous equations (algebraic = 0) that are l
   Physics:-Dagger(linear_op).Vector(null_space_vector) assuming op(%):
   convert(%, list):
 
-  # Freeze all non-diffop terms
-  expand(%):
-  map2(map, evalindets, %, And(Not(contains_diffop), function,
-    Not(contains_null_vector)), x->freeze(x)):
-
   # Convert back to diff-form
-  hom_eq := Diffop2Diff(%, op_list):
-
-  # Expand
-  map(expand, %):
-
-  # Thaw
-  map(thaw,%):
-  do
-    # Loop because it's possible frozen terms contain other frozen terms
-    map(thaw,%):
-    if % = %% then
-      break:
-    end if:
-  end do:
+  Diffop2Diff(%, op_list):
 
   # Set equal to zero
   map(x -> x=0, %):
