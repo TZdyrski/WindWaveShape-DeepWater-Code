@@ -349,7 +349,7 @@ local
 description "Return a set of variables which appear as functions in set of equations or inequations `eqn_sys`. If `ind_vars` is passed, only functions depending on a subset of `ind_var` will be returned.":
 
   # Select all functions
-  indets(exprs,And(assignable,function,unknown)):
+  indets(convert(exprs,Diff),And(assignable,function,unknown)):
 
   # Convert to list
   convert(%, list):
