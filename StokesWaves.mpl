@@ -29,6 +29,16 @@ CodeTools:-Test(StokesWaves(2),
 1/2*cos(2*t__0-2*x)*epsilon^2+cos(-x+t__0)*epsilon]},
 label="2nd-Order StokesWaves Procedure Test"):
 
+# Test 3rd-order StokesWaves procedure
+CodeTools:-Test(StokesWaves(3),
+{[phi(t,x,z) =
+1/8*exp(z)*sin(-x+t__0+1/2*t__2)*epsilon^3
+-exp(z)*sin(-x+t__0+1/2*t__2)*epsilon, eta(t,x) =
+3/8*cos(3/2*t__2+3*t__0-3*x)*epsilon^3+1/2*cos(t__2+2*t__0-2*x)*epsilon^2
++cos(-x+t__0+1/2*t__2)*epsilon]},
+label="3rd-Order StokesWaves Procedure Test"):
+
+
 end proc:
 
 StokesWaves := proc(
@@ -276,7 +286,7 @@ leading_order_terms :=
   [`phi__k0`,1],[`eta__k0`,1]}:
 
 ICs:={
-eta__k1C(0)=epsilon, D(eta__k1S)(0)=epsilon, D(eta__k1C)(0)=0, eta__k1S(0)=0,
+eta__k1C(0)=epsilon, D(eta__k1S)(0)=epsilon+1/2*epsilon^3, D(eta__k1C)(0)=0, eta__k1S(0)=0,
 eta__k2C(0)=1/2*epsilon^2, D(eta__k2S)(0)=epsilon^2, D(eta__k2C)(0)=0, eta__k2S(0)=0,
 eta__k3C(0)=3/8*epsilon^3, D(eta__k3S)(0)=9/8*epsilon^3, D(eta__k3C)(0)=0, eta__k3S(0)=0}:
 
