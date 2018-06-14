@@ -654,7 +654,8 @@ description "Given a two Vectors `bra` (possibly containing differential operato
   limit(%/lim,lim=limits) assuming real:
 
   if has(%, int) then
-    error "Integral in HermitianInnerProduct couldn't fully evaluate":
+    print("Warning: Integral in HermitianInnerProduct couldn't fully evaluate; some solutions may be lost."):
+    return false:
   end if:
 
   return %:
@@ -1082,6 +1083,10 @@ if convert(inhom_terms,set) <> {0} then
     # Form product <0-eigenvector | non-linear equations>
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_terms),
       mult_scales[1], ':-limits'=infinity, ':-op_list'=op_list):
+
+    # If HermitianInnerProduct couldn't evaluate integral, return NULL
+    # to drop this solution
+    if % = false then return NULL end if:
 
     # Add to compatibility set
     compatibility := compatibility union {%=0}:
