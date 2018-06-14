@@ -1253,7 +1253,7 @@ description "Given an expression `expr`, remove all terms that do not contain a 
     select(type, %, depends_on_diff):
     if %=0 then
       # No terms found
-      return NULL:
+      return:
     else
       return %:
     end if:
@@ -1263,7 +1263,7 @@ description "Given an expression `expr`, remove all terms that do not contain a 
       return expr:
     else
       # Doesn't depend on diff wrt deriv_var; return nothing
-      return NULL:
+      return:
     end if:
   end if:
 
@@ -1503,7 +1503,7 @@ description "Given a set/list of solutions, check if they can satisfy a given se
   if % then
     return sols:
   else
-    return NULL:
+    return:
   end if:
 end proc:
 
@@ -2554,7 +2554,7 @@ description "Check if the provided `solutions` satisfy the pdes up to order `sol
     quit:
   end if:
 
-  return NULL:
+  return:
 
 end proc:
 
