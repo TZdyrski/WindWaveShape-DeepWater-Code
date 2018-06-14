@@ -29,6 +29,16 @@ CodeTools:-Test(StokesWaves(2),
 1/2*cos(2*t__0-2*x)*epsilon^2+cos(-x+t__0)*epsilon]},
 label="2nd-Order StokesWaves Procedure Test"):
 
+# Test 3rd-order StokesWaves procedure
+CodeTools:-Test(StokesWaves(3),
+{[phi(t,x,z) =
+1/8*exp(z)*sin(-x+t__0+1/2*t__2)*epsilon^3
+-exp(z)*sin(-x+t__0+1/2*t__2)*epsilon, eta(t,x) =
+3/8*cos(3/2*t__2+3*t__0-3*x)*epsilon^3+1/2*cos(t__2+2*t__0-2*x)*epsilon^2
++cos(-x+t__0+1/2*t__2)*epsilon]},
+label="3rd-Order StokesWaves Procedure Test"):
+
+
 end proc:
 
 StokesWaves := proc(
