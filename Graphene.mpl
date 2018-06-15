@@ -542,11 +542,38 @@ CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form",
 #verify(pdetest(%, KdVBurgers),0);
 
 # Generate solution
+coefficients:=
 {A = -v0^2*P0^4*(d+1)^4*d/n0,
 B = v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)),
 C = 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2,
 G = AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*P0^3*(d+1)^3/2+v0^2/n0*(zeta/(d-1)+2*eta/d)*(d-1)*d*P0^3*(d+1)^3/2}:
 sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t__1)-2),%):
+
+{A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
+T0_ = T0, P0_ = P0}:
+eval(%, coefficients):
+eval(%, v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))):
+eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
+eval['recurse'](%, {
+  d=2, # dimension
+  l__ee = 1, # normalize electron mean-free path 100 nm
+  l__conv = 1e-5, # (100  nm)/(1 cm) = 1e-5 convert cm to l__ee
+  v__F = 1, # normalize fermi velocity
+  k__B = 1, # normalize boltzmann constant
+  k__e = 1,  # normalize Coloumb's constant
+  hbar = 1, # normalize planck's constant
+  cc=300, # speed of light 3e10 cm/s = 300*v_F
+  ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
+  kappa=135, # dielectric constant (dimensioneless)
+  d1=3e-6/l__conv, # (gate distance)/(l__ee) =  (30nm)/(1 cm)*(1 cm/l__ee) = (3e-6)*l__conv https://doi.org/10.1063/1.1391395
+  d2=3e-6/l__conv, # (gate distance)/(l__ee) =  (30nm)/(1 cm)*(1 cm/l__ee) = (3e-6)*l__conv https://doi.org/10.1063/1.1391395
+  n0=10e10*l__conv^2,  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
+  T0=437*cc*l__conv, # (k_B 100K)/(hbar v__F)*l__ee = (k_B 100K)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (437 cm^-1)*(1 cm)*(c/v__F)*l__conv
+  P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
+  sigma_Q = 2*Pi/ee^2*0.760 # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
+}):
+#print(%):
+#print(evalf(%)):
 
 # Verify solution
 eval(compat,n1 = unapply(sol,X,t__1)):
