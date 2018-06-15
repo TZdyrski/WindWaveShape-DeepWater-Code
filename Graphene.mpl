@@ -518,12 +518,10 @@ result := simplify(%):
 
 ## Cleaner form of solution
 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1)
-  -v0^2*P0^4*(d+1)^4*d*D[2](n1)(X,t__1)/n0
+  -v0^2*P0^4*(d+1)^4*d/n0*D[2](n1)(X,t__1)
   +v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
   +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X,t__1)*P0^3*(d+1)^3/2
   +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X,t__1)*(d-1)*d*P0^3*(d+1)^3/2:
-expand(%):
-simplify(%):
 compat := %:
 
 # Verify cleaner form is equivalent
