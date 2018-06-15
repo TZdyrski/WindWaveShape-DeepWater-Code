@@ -556,21 +556,26 @@ eval(%, v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
 eval['recurse'](%, {
   d=2, # dimension
-  l__ee = 1, # normalize electron mean-free path 100 nm
+  l__ee = 1, # normalize electron mean-free path 100 nm Lucas2018hydrodynamics
   l__conv = 1e-5, # (100  nm)/(1 cm) = 1e-5 convert cm to l__ee
-  v__F = 1, # normalize fermi velocity
+  v__F = 1, # normalize Fermi velocity
   k__B = 1, # normalize boltzmann constant
   k__e = 1,  # normalize Coloumb's constant
   hbar = 1, # normalize planck's constant
+  len_char=1e-4/l__conv, # Characteristic length of waveform (1 micrometer = 1e-4 cm): common electrode size  	10.1126/science.aad0201
+  epsilon_var=1/len_char, # Magnitude of perturbation
   cc=300, # speed of light 3e10 cm/s = 300*v_F
   ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
-  kappa=135, # dielectric constant (dimensioneless)
-  d1=3e-6/l__conv, # (gate distance)/(l__ee) =  (30nm)/(1 cm)*(1 cm/l__ee) = (3e-6)*l__conv https://doi.org/10.1063/1.1391395
-  d2=3e-6/l__conv, # (gate distance)/(l__ee) =  (30nm)/(1 cm)*(1 cm/l__ee) = (3e-6)*l__conv https://doi.org/10.1063/1.1391395
-  n0=10e10*l__conv^2,  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
-  T0=437*cc*l__conv, # (k_B 100K)/(hbar v__F)*l__ee = (k_B 100K)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (437 cm^-1)*(1 cm)*(c/v__F)*l__conv
+  kappa=34, # dielectric constant (dimensioneless): strontium titanate https://doi.org/10.1103/PhysRevLett.114.016603
+  d1=3e-5/l__conv*epsilon_var^(1/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (300nm)/(1 cm)*(1 cm/l__ee) = (3e-5)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
+  d2=3e-5/l__conv*epsilon_var^(1/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (300nm)/(1 cm)*(1 cm/l__ee) = (3e-5)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
+  n0=1e10*l__conv^2,  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
+  T0=210*cc*l__conv, # (k_B 50K)/(hbar v__F)*l__ee = (k_B 100K)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (437 cm^-1)*(1 cm)*(c/v__F)*l__conv
   P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
-  sigma_Q = 2*Pi/ee^2*0.760 # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
+  sigma_Q = 2*Pi/ee^2*0.760, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
+  eta=0,
+  zeta=0,
+  mu0=0
 }):
 #print(%):
 #print(evalf(%)):
