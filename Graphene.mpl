@@ -545,6 +545,12 @@ coefficients:=
 B = v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)),
 C = 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2,
 G = AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*P0^3*(d+1)^3/2+v0^2/n0*(zeta/(d-1)+2*eta/d)*(d-1)*d*P0^3*(d+1)^3/2}:
+
+## Dissipationless
+#sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - v*t__1))^2, %):
+#compat := eval(compat, {sigma_Q=0,eta=0,zeta=0}):
+
+# Dissipative
 sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t__1)-2),%):
 
 {A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
