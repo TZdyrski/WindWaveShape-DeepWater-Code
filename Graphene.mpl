@@ -482,6 +482,9 @@ eval(%, {
   v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
 }):
 
+# Convert pressure to density
+eval(%, P1 = ((x,t1)->(d+1)/d/n0*P0*n1(x,t1))):
+
 ## Second-order
 
 # Move to lhs
@@ -497,9 +500,6 @@ map2(map,x -> lhs(x) - rhs(x) = 0, %):
 eval(%, {
   v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
 }):
-
-# Convert pressure to density
-eval(%, P1 = ((x,t1)->(d+1)/d/n0*P0*n1(x,t1))):
 
 # Simplify
 expand(%):
