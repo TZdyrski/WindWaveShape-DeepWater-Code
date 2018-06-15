@@ -454,25 +454,25 @@ eval(pdes, {
 }):
 
 ## First-order
-# Solutions
-eval(%, {
-  n__1 = ((x,t0,t1) -> n0/(e0+P0)*e__1(x,t0,t1)),
-  u__1 = ((x,t0,t1) -> v0/(e0+P0)*e__1(x,t0,t1))
-}):
-
-# Dirac solution
+# Thermodynamic relations
 eval(%, {
   e0 = P0*d,
-  e__1 = ((x,t0,t1) -> P__1(x,t0,t1)*d),
-  e__2 = ((x,t0,t1) -> P__2(x,t0,t1)*d)
+  e__1 =       ((x,t0,t1) -> P__1(x,t0,t1)*d),
+  chempot__1 = ((x,t0,t1) -> n__1(x,t0,t1)*Pi/4/ln(2)),
+  temp__1 =    ((x,t0,t1) -> n__1(x,t0,t1)*Pi*P0*(d+1)/9/d/n0/Zeta(3)),
+  e__2 =       ((x,t0,t1) -> P__2(x,t0,t1)*d)
+}):
+
+# Solutions
+eval(%, {
+  n__1 = ((x,t0,t1) -> n0/(d+1)/P0*d*P__1(x,t0,t1)),
+  u__1 = ((x,t0,t1) -> v0/(d+1)/P0*d*P__1(x,t0,t1))
 }):
 
 # Travelling wave solutions
 eval(%, {
   P__1 = ((x,t0,t1) -> P1(x-v0*t0,t1)),
   P__2 = ((x,t0,t1) -> P2(x-v0*t0,t1)),
-  chempot__1 = ((x,t0,t1) -> mu1(x-v0*t0,t1)),
-  temp__1 = ((x,t0,t1) -> T1(x-v0*t0,t1)),
   u__2 = ((x,t0,t1) -> u2(x-v0*t0,t1)),
   n__2 = ((x,t0,t1) -> n2(x-v0*t0,t1))
 }):
@@ -500,12 +500,6 @@ eval(%, {
 
 # Convert pressure to density
 eval(%, P1 = ((x,t1)->(d+1)/d/n0*P0*n1(x,t1))):
-
-# Thermodynamic relations
-eval(%, {
-  mu1 = ((x,t1) -> n1(x,t1)*Pi/4/ln(2)),
-  T1 = ((x,t1) -> n1(x,t1)*Pi*P0*(d+1)/9/d/n0/Zeta(3))
-}):
 
 # Simplify
 expand(%):
