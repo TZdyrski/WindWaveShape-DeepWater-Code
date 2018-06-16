@@ -1533,6 +1533,9 @@ temp_sol:=sol:
   sols := map(x -> {orig_vars[1] = eval(_A(params)*cos(_phi(params)),x),
     orig_vars[2] = eval(_A(params)*sin(_phi(params)),x)},%):
 
+  # Expand (to get rid of arctan)
+  sols := expand(sols):
+
 CheckConstraints := proc(
   sols::Or(set,list)({name,function}=algebraic),
   constrains::Or(set,list)({equation,inequation}),
@@ -1578,6 +1581,12 @@ end if:
   # Convert RootOf to radical
   convert(%, radical):
   convert(%, expsincos):
+
+  # Occassionally pdsolve will generate arctan(sin(...)/cos(...)) in the solution; try
+  # converting the argument of arctan to tangent and cancelling inverses
+  evalindets(%, specfunc(arctan), convert,tan):
+  SolveTools:-CancelInverses(%);
+  simplify(%):
 
 #  remove(has, %, I):
   remove(has, %, int):
@@ -2521,7 +2530,7 @@ CodeTools:-Test(SolveSystem(pdes, mult_scales, 'constraints' =
   phi__k2C__2(t__0,t__1) =
   -1/4*2^(1/2)*sin(2^(1/2)*t__0)-sin(t__0)*cos(t__0)+1/2*sin(2*t__0),
   phi__k2S__2(t__0,t__1) =
-  -1/2*cos(2^(1/2)*t__0)-1/2*cos(t__0)^2+1/2*sin(t__0)^2+1/2*cos(2*t__0)}},
+  -1/2*cos(2^(1/2)*t__0)+1/2-cos(t__0)^2+1/2*cos(2*t__0)}},
   label="SolveSystem 2nd-Order StokesWaves Test"):
 
 end proc:
