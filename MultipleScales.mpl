@@ -1344,6 +1344,7 @@ local
   pde_equations,
   constraints,
   solving_system,
+  other_funcs,
   X,
   sols,
   new_sols,
@@ -1536,7 +1537,34 @@ elif ranking = [] then
 else
 
   # Solve equations
-  {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
+
+  # Make a type for all other functions in eqn_sys aside from the ones
+  # in ranking
+  other_funcs := And(
+    'assignable',
+    'function',
+    And(op(map(Not@identical,
+      indets(ranking,'assignable'('function')
+    ))))):
+
+  # Use frontend to freeze all other functions in eqn_sys aside from the
+  # ones in ranking. For some reason, pdsolve has a problem with other
+  # functions appearing inside trig function.
+  #
+  # Eg:
+  # {cos(g1(x)*t)*f2(t,x)+diff(f2(t,x),t) = 0,
+  #  cos(g1(x)*t)*f1(t,x)+diff(f1(t,x),t) = 0}:
+  #
+  # pdsolve(%, {f1(t,x), f2(t,x)}):
+  #
+  # This can't be solved, but freezing g1(x) first allows it to be
+  # solved.
+  #
+  # However, frontend must be used; manually freezing/thawing doesn't
+  # work. Under certain conditions (still unclear when), thaw won't
+  # fully thaw (even after repeated applications, like nested freezes).
+
+  {frontend(pdsolve, [eqn_sys], [{`+`,`*`,`=`,`<>`,`<`,`<=`,Not(other_funcs)}] , ranking, ':-ivars'=ind_vars)}:
 
 end if:
 
