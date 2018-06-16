@@ -986,6 +986,12 @@ description "Given a set/list of homogenous differential equations and a set/lis
   # Only keep solutions that are fully solved
   trans_sols := remove(has, %, int):
 
+  # Check that we generated null vectors
+  if % = {} then
+    print("Warning: Couldn't compute null space; some solutions may be lost."):
+    return {}, op_list:
+  end if:
+
   # Get null vectors for each solution set
   all_null_vectors := {}:
   unassign('trans_sol'):
@@ -1074,6 +1080,9 @@ if convert(inhom_terms,set) <> {0} then
   # Generate list of null vectors
   null_space_vectors, op_list := NullSpaceVecs(hom_eqns, diff_funcs,
     mult_scales[1], ':-const'=const, ':-ind_vars'=new_ind_vars):
+
+  # Check that we generated null vectors
+  if null_space_vectors = {} then return {} end if:
 
   # Add dummy variable (possibly created by NullSpaceVecs) to set of
   # ind_vars
