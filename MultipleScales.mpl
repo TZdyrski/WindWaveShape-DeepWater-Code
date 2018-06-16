@@ -963,6 +963,9 @@ description "Given a set/list of homogenous differential equations and a set/lis
     indets(%, assignable) minus convert(const,set) minus
       convert(ind_vars,set):
 
+    # Only consider functions that are being differentiated
+    % intersect convert(trans_funcs,set):
+
     # Add to ranking
     ranking := [%, op(ranking)]:
   end do:
