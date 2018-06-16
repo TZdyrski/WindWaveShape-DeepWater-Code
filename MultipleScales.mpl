@@ -631,10 +631,10 @@ description "Given a two Vectors `bra` (possibly containing differential operato
   identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
   contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
 
-  # Get list of all independent variables (so we can assume real) except
-  # derivatives
-  `union`(IndependentVars(convert(bra,list)),
-    IndependentVars(convert(ket,list))):
+  # Get list of all dependent and independent variables (so we can
+  # assume real) except derivatives
+  `union`(indets(convert(bra,list),assignable),
+    indets(convert(ket,list),assignable)):
   % minus convert(map(lhs,op_list),set):
 
   # Assume real
