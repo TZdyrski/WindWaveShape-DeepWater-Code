@@ -12,6 +12,7 @@ MultipleScales := module()
 description "Solves a system of nonlinear pdes using the Method of Multiple Scales":
 option package:
 local
+  pdsolve,
   AppendSols,
   BothSides,
   ComplementarySols,
@@ -83,6 +84,38 @@ local xpr, j, econst, op1, op2;
           end if
       end do;
       return xpr
+end proc:
+
+`pdsolve` := proc(eqn_sys)
+local
+  diff_ind_vars,
+  doesnt_depend_on_diff_ind_vars:
+description "Overloads pdsolve to freeze all unknown functions that don't depend on the differentiated variables. This helps pdsolve solve equations it otherwise couldn't.":
+
+  # Determine independent variables being differentiated
+  convert(eqn_sys, Diff):
+  indets(%, specop(`Diff`));
+  diff_ind_vars := map2(op,2,%);
+
+  if diff_ind_vars = {} then
+    # This isn't a differential equation; don't freeze variables
+    return ':-pdsolve'(eqn_sys, _rest):
+  end if:
+
+  # Define type for unknown functions that don't depend on any of the
+  # variables in diff_ind_vars
+  doesnt_depend_on_diff_ind_vars :=
+  And(
+    unknown,
+    function,
+    satisfies(f -> {op(f)} intersect diff_ind_vars = {})
+  ):
+
+  # Only freeze those variables that don't depend on diff_ind_vars
+  return frontend(':-pdsolve', [eqn_sys],
+    [{`+`,`*`,`=`,`<>`,`<`,`<=`, Not(doesnt_depend_on_diff_ind_vars)}],
+    _rest):
+
 end proc:
 
 AppendSols := proc(
@@ -1538,33 +1571,7 @@ else
 
   # Solve equations
 
-  # Make a type for all other functions in eqn_sys aside from the ones
-  # in ranking
-  other_funcs := And(
-    'assignable',
-    'function',
-    And(op(map(Not@identical,
-      indets(ranking,'assignable'('function')
-    ))))):
-
-  # Use frontend to freeze all other functions in eqn_sys aside from the
-  # ones in ranking. For some reason, pdsolve has a problem with other
-  # functions appearing inside trig function.
-  #
-  # Eg:
-  # {cos(g1(x)*t)*f2(t,x)+diff(f2(t,x),t) = 0,
-  #  cos(g1(x)*t)*f1(t,x)+diff(f1(t,x),t) = 0}:
-  #
-  # pdsolve(%, {f1(t,x), f2(t,x)}):
-  #
-  # This can't be solved, but freezing g1(x) first allows it to be
-  # solved.
-  #
-  # However, frontend must be used; manually freezing/thawing doesn't
-  # work. Under certain conditions (still unclear when), thaw won't
-  # fully thaw (even after repeated applications, like nested freezes).
-
-  {frontend(pdsolve, [eqn_sys], [{`+`,`*`,`=`,`<>`,`<`,`<=`,Not(other_funcs)}] , ranking, ':-ivars'=ind_vars)}:
+  {pdsolve(eqn_sys, ranking, ':-ivars'=ind_vars)}:
 
 end if:
 
