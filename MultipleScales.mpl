@@ -1129,9 +1129,9 @@ if convert(inhom_terms,set) <> {0} then
     HermitianInnerProduct(Vector(zero_eigenvector),Vector(inhom_terms),
       mult_scales[1], ':-limits'=infinity, ':-op_list'=op_list):
 
-    # If HermitianInnerProduct couldn't evaluate integral, return NULL
-    # to drop this solution
-    if % = false then return NULL end if:
+    # If HermitianInnerProduct couldn't evaluate integral, return an
+    # empty set to drop this solution
+    if % = false then return {} end if:
 
     # Add to compatibility set
     compatibility := compatibility union {%=0}:
