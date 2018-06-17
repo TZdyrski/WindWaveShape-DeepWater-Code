@@ -1381,6 +1381,8 @@ local
   X,
   _A,
   _phi,
+  new_eq,
+  denom_eq,
   sols,
   new_sols,
   sol,
@@ -1412,6 +1414,7 @@ description "Given a set/list of solutions, check if they can satisfy a given se
 end proc:
 
   new_eqn_sys := {}:
+  sols := {}:
 
   # Determine all functions/names
   existing_names := indets({op(eqn_sys), op(ranking), op(const),
@@ -1484,6 +1487,27 @@ if numelems(new_eqn_sys) = 2 # Do we have two equations?
 
   # Add equations together
   %[1] + I*%[2]:
+  new_eq := lhs(%)-rhs(%):
+
+  # Determine if denominator could ever be zero
+  factor(%):
+  denom_eq := denom(%) = 0:
+  # Check that the denom equation is possible (and not, for instance
+  # 1=0), and run a consistency check
+  coulditbe(%) and PDEtools:-ConsistencyTest({%} union constraints):
+  # If so, take this as a possible solution
+  if % then
+    # Solve equation
+    {solve(denom_eq, {_A(params),_phi(params)})}:
+
+    # Undo replacement
+    sols := map(x -> {orig_vars[1] = eval(_A(params)*cos(_phi(params)),x),
+      orig_vars[2] = eval(_A(params)*sin(_phi(params)),x)},%):
+  end if:
+
+  # Consider case with denominator non-zero
+  new_eq*lhs(denom_eq):
+  expand(%):
 
   # Convert to complex exponentials
   convert(%,exp):
@@ -1510,7 +1534,7 @@ new_sols := {}:
   eval({_A(params),_phi(params)}):
 
   # Solve system
-  sols := {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
+  sols := sols union {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
 
   # Replace constant of integration for phi with arctan (so that the
   # constant doesn't appear inside a trig function)
