@@ -1391,6 +1391,26 @@ local
 
 description "Solve a set of equation/inequations by determining the depenendent variables (excluding those in `consts`) and using Solve.  `ranking` is a list of sets\lists that gives the solving_vars of solving variables. If `ind_vars` is supplied, only functions of these variables will be considered.":
 
+CheckConstraints := proc(
+  sols::Or(set,list)({name,function}=algebraic),
+  constrains::Or(set,list)({equation,inequation}),
+  $)
+description "Given a set/list of solutions, check if they can satisfy a given set/list of constraints. If they can, return the solutions; otherwise, return NULL.":
+
+  # Apply to constraints
+  eval(constraints, sols):
+
+  # See if constraints could be satisfied
+  `and`(op(map(coulditbe, %))):
+
+  # If true, return sols; else, return NULL
+  if % then
+    return sols:
+  else
+    return:
+  end if:
+end proc:
+
   new_eqn_sys := {}:
 
   # Determine all functions/names
@@ -1541,28 +1561,21 @@ temp_sol:=sol:
   # Expand (to get rid of arctan)
   sols := expand(sols):
 
-CheckConstraints := proc(
-  sols::Or(set,list)({name,function}=algebraic),
-  constrains::Or(set,list)({equation,inequation}),
-  $)
-description "Given a set/list of solutions, check if they can satisfy a given set/list of constraints. If they can, return the solutions; otherwise, return NULL.":
-
-  # Apply to constraints
-  eval(constraints, sols):
-
-  # See if constraints could be satisfied
-  `and`(op(map(coulditbe, %))):
-
-  # If true, return sols; else, return NULL
-  if % then
-    return sols:
-  else
-    return:
-  end if:
-end proc:
-
   # Only keep those constraints that could be satisifed
   sols := map(CheckConstraints, sols):
+
+  if sols = {} then
+    # Try solving like regular. Note: we didn't do this first as Maple
+    # will often hang on a nonlinear equation like this. Therefore, we
+    # try the faster polar method first
+    {pdsolve(pde_equations, new_ranking, ivars=ind_vars)}:
+
+    # Only keep those constraints that could be satisifed
+    # Note: we didn't include constraints in pdsolve as they could be
+    # non-polynomial in the solving variables (eg sin(f(t)) <> 0)
+    sols := map(CheckConstraints, %):
+
+  end if:
 
 elif ranking = [] then
 
