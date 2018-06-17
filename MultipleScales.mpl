@@ -1462,7 +1462,6 @@ if numelems(new_eqn_sys) = 2 # Do we have two equations?
   # Convert to complex exponentials
   convert(%,exp):
   convert(%,diff):
-  lhs(%) - rhs(%):
 
   # Expand so that exp(-I*phi) becomes exp(I*phi)^{-1}
   expand(%):
@@ -1471,7 +1470,7 @@ unassign('X'):
   # Replace exp with X
   eval(%, {exp(I*_phi(params))=X}):
   # Divide out lowest common power of exp
-  %/X^(ldegree(%,X));
+  %/X^(eval(ldegree(%,X),FAIL=0));
   radsimp(%):
   # Undo replacement
   eval(%, {X=exp(I*_phi(params))}):
