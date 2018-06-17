@@ -1379,6 +1379,8 @@ local
   solving_system,
   other_funcs,
   X,
+  _A,
+  _phi,
   sols,
   new_sols,
   sol,
@@ -1451,6 +1453,10 @@ if numelems(new_eqn_sys) = 2 # Do we have two equations?
   orig_vars := convert(new_ranking,list):
   params := op(orig_vars[1]):
 
+  # Define new variables
+  _A := UniqueName():
+  _phi := UniqueName():
+
   # Replace variables with new variables
   eval(pde_equations,
     {op(0,orig_vars[1]) = unapply(_A(params)*cos(_phi(params)),params),
@@ -1481,7 +1487,7 @@ unassign('X'):
 new_sols := {}:
 
   # Create list of variables for which to solve
-  {_A(params),_phi(params)}:
+  eval({_A(params),_phi(params)}):
 
   # Solve system
   sols := {pdsolve(solving_system, %, 'ivars'=ind_vars)}:
