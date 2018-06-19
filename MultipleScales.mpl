@@ -1620,6 +1620,10 @@ else
 
 end if:
 
+
+  # Remove partially solved solutions
+  remove(type, %, list):
+
   # Convert RootOf to radical
   convert(%, radical):
   convert(%, expsincos):
