@@ -627,10 +627,6 @@ local
 
 description "Given a two Vectors `bra` (possibly containing differential operators) and `ket` (not containing differential operators), calculate the hermitian inner product by integrating over variable `int_var`. If algebraic `limits` is provided, then the integral has limits of -limits..limits. If a set/list `op_list` of differentiation variables `diff_vars` of the form Dname=name, replaces each instance of Dname with diff( ,name).":
 
-  # Generate type containing diffops
-  identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
-  contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
-
   # Get list of all dependent and independent variables (so we can
   # assume real) except derivatives
   `union`(indets(convert(bra,list),assignable),
@@ -646,30 +642,37 @@ description "Given a two Vectors `bra` (possibly containing differential operato
   # Take conjugate of bra to convert vector to 1-form
   new_bra := conjugate(bra) assuming op(assumptions):
 
-  # Freeze all non-diffop terms
-  expand(new_bra):
-  new_bra := map2(map, evalindets, %, And(Not(contains_diffop),
-    function), x->freeze(x)):
+  # Check if there are diff_ops
+  if numelems(op_list) <> 0 then
+    # Generate type containing diffops
+    identical_diffop := Or(op((map(identical, map(lhs,op_list))))):
+    contains_diffop := satisfies(x -> hastype(x, identical_diffop)):
 
-  # Element-wise multiply each element of conjugate(ket) and bra
-  # without taking the conjugate (we already did that)
-  LinearAlgebra:-DotProduct(new_bra,ket, conjugate=false):
+    # Freeze all non-diffop terms
+    expand(new_bra):
+    new_bra := map2(map, evalindets, %, And(Not(contains_diffop),
+      function), x->freeze(x)):
 
-  # Convert back to diff-form
-  Diffop2Diff({%}, op_list)[1]:
+    # Element-wise multiply each element of conjugate(ket) and bra
+    # without taking the conjugate (we already did that)
+    LinearAlgebra:-DotProduct(new_bra,ket, conjugate=false):
 
-  # Expand
-  expand(%):
+    # Convert back to diff-form
+    Diffop2Diff({%}, op_list)[1]:
 
-  # Thaw
-  thaw(%):
-  do
-    # Loop because it's possible frozen terms contain other frozen terms
+    # Expand
+    expand(%):
+
+    # Thaw
     thaw(%):
-    if % = %% then
-      break:
-    end if:
-  end do:
+    do
+      # Loop because it's possible frozen terms contain other frozen terms
+      thaw(%):
+      if % = %% then
+        break:
+      end if:
+    end do:
+  end if:
 
   # Convert trig to exp to help integration
   evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
