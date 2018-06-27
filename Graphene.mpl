@@ -312,7 +312,7 @@ Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
 PDEs := eval(PDEs,%):
 
 # Insert electric potential
-phi = unapply(-AA/(-ee)*(n(x,t) + epsilon*d1*d2*diff(n(x,t),x,x)),x,t):
+phi = unapply(AA/(-ee)*(n(x,t) + epsilon*d1*d2*diff(n(x,t),x,x)),x,t):
 PDEs := eval(PDEs,%):
 
 # Insert definition of chempot_on_temp
@@ -479,7 +479,7 @@ eval(%, {
 
 # Velocity solution
 eval(%, {
-  v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
+  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
 }):
 
 # Convert pressure to density
@@ -494,33 +494,33 @@ map2(map,x -> lhs(x) - rhs(x) = 0, %):
 %[2]:
 
 # Remove higher order terms
--AA*n0*d*%[1]/(-ee) + v0*d*%[3] + %[2]:
+AA*n0*d*%[1]/(-ee) + v0*d*%[3] + %[2]:
 
 # Velocity solution
 eval(%, {
-  v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
+  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
 }):
 
 # Simplify
 expand(%):
 simplify(%):
-%/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1)):
-result := subs((-sqrt((P0*(d+1)-d*AA*n0^2)/P0/(d+1))*t__0+
+%/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)+d*AA*n0^2)/P0/(d+1)):
+result := subs((-sqrt((P0*(d+1)+d*AA*n0^2)/P0/(d+1))*t__0+
   x*sqrt(d))/sqrt(d)=X,%):
 expand(lhs(%)):
 result := simplify(%):
 
 ## Cleaner form of solution
-1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1)
+-1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1)
   -v0^2*P0^4*(d+1)^4*d/n0*D[2](n1)(X,t__1)
-  +v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
-  +AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*D[1,1](n1)(X,t__1)*P0^3*(d+1)^3/2
+  +v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2-1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2))*n1(X,t__1)*D[1](n1)(X,t__1)
+  -AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d-AA/ee)*D[1,1](n1)(X,t__1)*P0^3*(d+1)^3/2
   +v0^2/n0*(zeta/(d-1)+2*eta/d)*D[1,1](n1)(X,t__1)*(d-1)*d*P0^3*(d+1)^3/2:
 compat := %:
 
 # Verify cleaner form is equivalent
 eval(compat, {
-  v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))
+  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
 }):
 simplify(expand(%)):
 CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form", quiet=true):
@@ -542,9 +542,9 @@ CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form",
 # Generate solution
 coefficients:=
 {A = -v0^2*P0^4*(d+1)^4*d/n0,
-B = v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)),
-C = 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2,
-G = AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d+AA/ee)*P0^3*(d+1)^3/2+v0^2/n0*(zeta/(d-1)+2*eta/d)*(d-1)*d*P0^3*(d+1)^3/2}:
+B = v0*(d+1)^2*P0^2/d/n0^2*(AA^2*n0^4*d^2/2-1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(1-d^2)),
+C = -1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2,
+G = -AA*d*n0*sigma_Q/ee*(Pi/4/ln(2)/T0-mu0*Pi*P0*(d+1)/T0^2/9/Zeta(3)/n0/d-AA/ee)*P0^3*(d+1)^3/2+v0^2/n0*(zeta/(d-1)+2*eta/d)*(d-1)*d*P0^3*(d+1)^3/2}:
 
 ## Dissipationless
 #sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - v*t__1))^2, %):
@@ -556,7 +556,7 @@ sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*
 {A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0}:
 eval(%, coefficients):
-eval(%, v0 = 1/sqrt(d)*sqrt(1-d*AA*n0^2/P0/(d+1))):
+eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
 eval['recurse'](%, {
   d=2, # dimension
