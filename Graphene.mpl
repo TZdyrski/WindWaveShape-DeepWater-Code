@@ -504,7 +504,7 @@ eval(%, {
 # Simplify
 expand(%):
 simplify(%):
-%/(-2)*(d+1)^3*P0^3:#/sqrt(d)/sqrt((P0*(d+1)+d*AA*n0^2)/P0/(d+1)):
+%/(-2)*(d+1)^3*P0^3:
 result := subs((-sqrt((P0*(d+1)+d*AA*n0^2)/P0/(d+1))*t__0+
   x*sqrt(d))/sqrt(d)=X,%):
 expand(lhs(%)):
