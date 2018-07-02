@@ -579,7 +579,7 @@ eval['recurse'](%, {
   sigma_Q = 2*Pi/ee^2*0.760, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
   eta=0,
   zeta=0,
-  mu0=0
+  mu0=Pi*n0/4/ln(2)/T0
 }):
 #print(%):
 #print(evalf(%)):
