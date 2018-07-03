@@ -25,6 +25,7 @@
 #Define(op(%)):
 #
 ## AA:=4*Pi*ee^2*d1*d2/kappa/(d1+d2):
+## hbar = v_F = k_e = k_B = 1
 #
 ## Define F after A is defined (since it involves derivatives)
 #F[mu,nu]=d_[mu](A[nu]) - d_[nu](A[mu]):
