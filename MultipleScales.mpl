@@ -791,29 +791,6 @@ local
 
 description "Solve a set\list of partial differential equations `PDEs` using a set\list of previous solutions `prev_sols` of the form `function(args) = expression`. `solving_order` denotes which order in the perturbative parameter `PDEs` satisfies. `mult_scales` is a list of names of independent variables; secular terms in these variables will be avoided (in order) unless the term becoming secular appears in `secular_allowed`. `const` is a set of constants that should not be solved for (arbitrary constants of the problem).  `exclude_vars` are functions/variables whose values should not be substituted into the answer (though derivative of these quantities will still be evaluated).  Additionally, `constraints` are any additional equation/inequalities of the form 'function/symbol =/</>/<=/>=/<> constant'. `extract_type` is passed to ExtractCoeffs; see ExtractCoeffs for a description. If `ind_vars` is supplied, only functions of these variables will be considered. If a set/list of lists `complementary_scales` of the form [{name,function},[names]] is supplied, then any function appearing in the first element (either a name or function) will only have homogenous terms depending on the variables `names`. This is useful for restricting higher-order terms from having too many free parameters.":
 
-  # Insert previous solutions
-  EvalSolutions(PDEs, prev_sols, exclude_vars):
-
-  # Convert to list (order will matter)
-  eval_pdes := convert(%, list):
-
-  # Get a list of functions differentiated wrt mult_scales[1]
-  DerivFuncs(%, mult_scales[1]):
-
-  # Combine functions from each equation
-  `union`(op(%)):
-
-  # Remove `allowed_secular` terms
-  diff_funcs := % minus secular_allowed:
-
-  # Convert to list because ordering will be important
-  diff_funcs := convert(diff_funcs, list):
-
-  # Check that we don't have more functions than equations
-  if numelems(%) > numelems(eval_pdes) then
-    error cat("Warning: underdetermined system at order ", solving_order):
-  end if:
-
 HomInhomTerms := proc(
   eqns::Or(set,list)(equation),
   funcs::Or(set,list)(function),
@@ -1092,6 +1069,33 @@ description "Given a set/list of homogenous differential equations and a set/lis
   return all_null_vectors, op_list:
 
 end proc:
+
+
+
+
+
+  # Insert previous solutions
+  EvalSolutions(PDEs, prev_sols, exclude_vars):
+
+  # Convert to list (order will matter)
+  eval_pdes := convert(%, list):
+
+  # Get a list of functions differentiated wrt mult_scales[1]
+  DerivFuncs(%, mult_scales[1]):
+
+  # Combine functions from each equation
+  `union`(op(%)):
+
+  # Remove `allowed_secular` terms
+  diff_funcs := % minus secular_allowed:
+
+  # Convert to list because ordering will be important
+  diff_funcs := convert(diff_funcs, list):
+
+  # Check that we don't have more functions than equations
+  if numelems(%) > numelems(eval_pdes) then
+    error cat("Warning: underdetermined system at order ", solving_order):
+  end if:
 
   # Define a new set of ind_vars
   new_ind_vars := ind_vars:
