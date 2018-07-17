@@ -642,6 +642,10 @@ description "Given a two Vectors `bra` (possibly containing differential operato
   # Take conjugate of bra to convert vector to 1-form
   new_bra := conjugate(bra) assuming op(assumptions):
 
+  # Element-wise multiply each element of conjugate(ket) and bra
+  # without taking the conjugate (we already did that)
+  LinearAlgebra:-DotProduct(new_bra,ket, conjugate=false):
+
   # Check if there are diff_ops
   if numelems(op_list) <> 0 then
     # Generate type containing diffops
