@@ -183,42 +183,8 @@ description "Compute the coefficients of a basis function (or constant) `basis_f
     end if:
   end if:
 
-  # Incase our integration "variable" is in fact a function (it could be
-  # dx or d(2*y) or d(f(z))), replace it with a new symbol, dummy_var
-  new_basis_func := algsubs(new_int_var = dummy_var, basis_func):
-
-  # This is sort of hack-y: convert to D notation so that we don't
-  # substitute into derivatives (since substituting diff(f(x),x) to
-  # diff(dummy_var,x) would be identically zero.
-  convert(expr, D):
-  new_expr := algsubs(new_int_var = dummy_var, %):
-
-  # Calculate normalization of basis_func_repl
-  new_basis_func*new_basis_func*exp(-regulator*dummy_var^2):
-  if not regulate then
-    # Remove regulator
-    eval(%,regulator=0):
-  end if:
-  normaliz := int(%,dummy_var=-limits..limits):
-
-  # Apply Gaussian regulator
-  new_expr*new_basis_func*exp(-regulator*dummy_var^2):
-  if not regulate then
-    # Remove regulator
-    eval(%,regulator=0):
-  end if:
-
-  # Calculate inner product
-  int(%,dummy_var=-limits..limits):
-
-  # Normalize
-  %/normaliz:
-
-  # Take limit of regulator
-  limit(%,regulator=0, right):
-
-  # Undo replacement
-  normaliz := algsubs(dummy_var = new_int_var, %):
+  # Use HermitianInnerProduct to calculate dot product
+  HermitianInnerProduct(Vector([expr]),Vector([basis_func]),new_int_var,':-limits'=limits):
 
   return %:
 
@@ -2426,7 +2392,7 @@ CodeTools:-Test(BasisCoeff(F*sin(x), sin(x), 'limits'=Pi), F,
   label="BasisCoeff Test 3"):
 CodeTools:-Test(BasisCoeff(G*cos(z), cos(z), z, 'limits'=Pi), G,
   label="BasisCoeff Test 4"):
-CodeTools:-Test(BasisCoeff(H*cos(z)+7, 1, z, 'limits'=Pi), 7,
+CodeTools:-Test(BasisCoeff(H*cos(z)+7, 1, z, 'limits'=Pi), 14,
   label="BasisCoeff Test 5"):
 
 # Test bug fixes
