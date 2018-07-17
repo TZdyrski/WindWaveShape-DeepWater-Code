@@ -586,6 +586,7 @@ HermitianInnerProduct := proc(
    op_list::Or(set,list)(name=name):={}},
   $)
 local
+  additional_op_list,
   identical_diffop,
   contains_diffop,
   assumptions,
@@ -605,8 +606,18 @@ description "Given a two Vectors `bra` (possibly containing differential operato
   # Assume derivatives are anti-Hermitian
   assumptions := % union map(x -> x::imaginary, map(lhs,op_list)):
 
+  ## We want to ensure all derivatives are conjugated correctly.
+  # Convert derivatives to additional_op_list
+  new_bra, additional_op_list := Diff2Diffop(convert(bra,list)):
+
+  # Add new additional_op_list to assumptions
+  assumptions union map(x -> x::imaginary, map(lhs,additional_op_list)):
+
   # Take conjugate of bra to convert vector to 1-form
-  new_bra := conjugate(bra) assuming op(assumptions):
+  conjugate(new_bra) assuming op(%):
+
+  # Convert back to derivatives
+  new_bra := Vector(Diffop2Diff(%, additional_op_list)):
 
   # Element-wise multiply each element of conjugate(ket) and bra
   # without taking the conjugate (we already did that)
@@ -646,7 +657,7 @@ description "Given a two Vectors `bra` (possibly containing differential operato
 
   # Convert trig to exp to help integration
   evalindets(%, And(function,satisfies(f -> has(f,int_var))), convert,
-    exp);
+    exp) assuming op(assumptions);
   expand(%):
 
   # Replace and Dirac with Dirac*lim so that they don't vanish when
