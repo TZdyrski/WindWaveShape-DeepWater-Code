@@ -2440,10 +2440,10 @@ assumptions := {nu::positive}:
 complementary_scales := {[y__0(t__0,t__1), [t__0, t__1]],
   [y__1(t__0,t__1), [t__0]]}:
 
-CodeTools:-Test(SolveSystem(pdes, mult_scales,
+CodeTools:-Test(expand(SolveSystem(pdes, mult_scales,
   'const'=const, 'constraints'=constraints, 'ind_vars'=ind_vars,
   'ICs'=ICs, 'complementary_scales'=complementary_scales,
-  'assumptions'=assumptions),
+  'assumptions'=assumptions)),
 {{y__0(t__0,t__1)=-sin(3/8*nu*t__1)*sin(t__0)+cos(3/8*nu*t__1)*cos(t__0),
 y__1(t__0,t__1)=-1/32*cos(t__0)*nu+1/8*nu*cos(9/8*nu*t__1)*cos(t__0)^3
 -3/32*nu*cos(t__0)*cos(9/8*nu*t__1)-1/8*nu*sin(9/8*nu*t__1)*sin(t__0)*cos(t__0)^2
@@ -2487,9 +2487,9 @@ complementary_scales := {[eta__k1C__1(t__0), [t__0]],
   [eta__k1S__1(t__0), [t__0]], [phi__k0__1( t__0), [t__0]],
   [phi__k1C__1(t__0), [t__0]], [phi__k1S__1(t__0), [t__0]]}:
 
-CodeTools:-Test(SolveSystem(pdes, mult_scales,
+CodeTools:-Test(expand(SolveSystem(pdes, mult_scales,
   'constraints' = constraints, 'ICs' = ICs, 'ind_vars' = ind_vars,
-  'complementary_scales' = complementary_scales),
+  'complementary_scales' = complementary_scales)),
   {{eta__k1C__1(t__0) = sin(t__0), eta__k1S__1(t__0) = sin(t__0),
   phi__k0__1(t__0) = 0, phi__k1C__1(t__0) = cos(t__0), phi__k1S__1(t__0)
   = cos(t__0)}}, label="SolveSystem 1st-Order StokesWaves Test"):
@@ -2549,22 +2549,20 @@ complementary_scales := {[eta__k0__1(t__0,t__1), [t__0, t__1]],
   [phi__k1S__2(t__0,t__1), [t__0]], [phi__k2C__2(t__0,t__1), [t__0]],
   [phi__k2S__2(t__0,t__1), [t__0]]}:
 
-CodeTools:-Test(SolveSystem(pdes, mult_scales, 'constraints' =
+CodeTools:-Test(expand(SolveSystem(pdes, mult_scales, 'constraints' =
   constraints, 'ICs' = ICs, 'ind_vars' = ind_vars,
-  'complementary_scales' = complementary_scales),
+  'complementary_scales' = complementary_scales)),
   {{eta__k0__1(t__0,t__1) = 0, eta__k0__2(t__0,t__1) = 0,
   eta__k1C__1(t__0,t__1) = sin(t__0), eta__k1C__2(t__0,t__1) = 0,
-  eta__k1S__1(
-  t__0,t__1) = cos(t__0), eta__k1S__2(t__0,t__1) = 0,
-  eta__k2C__2(t__0,t__1) = 1/2*cos(2^(1/2)*t__0)-1/2*cos(2*t__0),
-  eta__k2S__2(t__0,t__1) = -1/2*2^(1/2)*sin(2^(1/2)*t__0)+1/2*sin(2*t__0),
+  eta__k1S__1(t__0,t__1) = cos(t__0), eta__k1S__2(t__0,t__1) = 0,
+  eta__k2C__2(t__0,t__1) = 1/2*cos(2^(1/2)*t__0)-cos(t__0)^2+1/2,
+  eta__k2S__2(t__0,t__1) =
+  -1/2*2^(1/2)*sin(2^(1/2)*t__0)+sin(t__0)*cos(t__0),
   phi__k0__1(t__0,t__1) = 0, phi__k0__2(t__0,t__1) = 0,
   phi__k1C__1(t__0,t__1) = cos(t__0), phi__k1C__2(t__0,t__1) = 0,
   phi__k1S__1(t__0,t__1) = -sin(t__0), phi__k1S__2(t__0,t__1) = 0,
-  phi__k2C__2(t__0,t__1) =
-  -1/4*2^(1/2)*sin(2^(1/2)*t__0)-sin(t__0)*cos(t__0)+1/2*sin(2*t__0),
-  phi__k2S__2(t__0,t__1) =
-  -1/2*cos(2^(1/2)*t__0)+1/2-cos(t__0)^2+1/2*cos(2*t__0)}},
+  phi__k2C__2(t__0,t__1) = -1/4*2^(1/2)*sin(2^(1/2)*t__0),
+  phi__k2S__2(t__0,t__1) = -1/2*cos(2^(1/2)*t__0)}},
   label="SolveSystem 2nd-Order StokesWaves Test"):
 
 end proc:
