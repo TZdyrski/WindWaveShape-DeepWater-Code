@@ -103,8 +103,8 @@ description "Overloads pdsolve to freeze all unknown functions that don't depend
 
   # Determine independent variables being differentiated
   convert(eqn_sys, Diff):
-  indets(%, specop(`Diff`));
-  diff_ind_vars := map2(op,2,%);
+  indets(%, specop(`Diff`)):
+  diff_ind_vars := map2(op,2,%):
 
   if diff_ind_vars = {} then
     # This isn't a differential equation; don't freeze variables
