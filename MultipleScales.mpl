@@ -88,9 +88,18 @@ end proc:
 
 `pdsolve` := proc(eqn_sys)
 local
+  dep_vars,
   diff_ind_vars,
-  doesnt_depend_on_diff_ind_vars:
+  doesnt_depend_on_diff_ind_vars,
+  sols:
 description "Overloads pdsolve to freeze all unknown functions that don't depend on the differentiated variables. This helps pdsolve solve equations it otherwise couldn't.":
+
+  # Determine dependent variables to solve for
+  if numelems({_rest}) >= 1 and type(_rest[1][1], {set,list}) then
+    dep_vars := _rest[1][1]:
+  else
+    dep_vars := {}:
+  end if:
 
   # Determine independent variables being differentiated
   convert(eqn_sys, Diff):
@@ -99,7 +108,10 @@ description "Overloads pdsolve to freeze all unknown functions that don't depend
 
   if diff_ind_vars = {} then
     # This isn't a differential equation; don't freeze variables
-    return ':-pdsolve'(eqn_sys, _rest):
+
+    sols := {solve(eqn_sys, dep_vars)}:
+
+    return op(sols):
   end if:
 
   # Define type for unknown functions that don't depend on any of the
