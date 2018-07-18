@@ -1426,7 +1426,7 @@ description "Solve a set of equation/inequations by determining the depenendent 
 
 CheckConstraints := proc(
   sols::Or(set,list)({name,function}=algebraic),
-  constrains::Or(set,list)({equation,inequation}),
+  constraints::Or(set,list)({equation,`<>`}),
   $)
 description "Given a set/list of solutions, check if they can satisfy a given set/list of constraints. If they can, return the solutions; otherwise, return NULL.":
 
@@ -1617,7 +1617,7 @@ temp_sol:=sol:
   sols := expand(sols):
 
   # Only keep those constraints that could be satisifed
-  sols := map(CheckConstraints, sols):
+  sols := map(CheckConstraints, sols, constraints):
 
   if sols = {} then
     # Try solving like regular. Note: we didn't do this first as Maple
@@ -1628,7 +1628,7 @@ temp_sol:=sol:
     # Only keep those constraints that could be satisifed
     # Note: we didn't include constraints in pdsolve as they could be
     # non-polynomial in the solving variables (eg sin(f(t)) <> 0)
-    sols := map(CheckConstraints, %):
+    sols := map(CheckConstraints, %, constraints):
 
   end if:
 
