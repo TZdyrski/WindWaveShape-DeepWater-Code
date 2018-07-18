@@ -111,6 +111,18 @@ description "Overloads pdsolve to freeze all unknown functions that don't depend
 
     sols := {solve(eqn_sys, dep_vars)}:
 
+    # Check to make sure we found a solution
+    if sols = {} then
+      if _SolutionsMayBeLost=true then
+        # Solve was just unable to solve system
+        print("Warning: Unable to solve system; some solutions may be lost"):
+        return NULL:
+      else
+        # System was inconsistent
+        return NULL:
+      end if:
+    end if:
+
     return op(sols):
   end if:
 
@@ -123,10 +135,29 @@ description "Overloads pdsolve to freeze all unknown functions that don't depend
     satisfies(f -> {op(f)} intersect diff_ind_vars = {})
   ):
 
+  # Check that system is consistent
+  if numelems(eqn_sys) > 1 then
+    frontend(PDEtools:-ConsistencyTest,[eqn_sys],
+      [{`+`,`*`,`=`,`<>`,`<`,`<=`, Not(doesnt_depend_on_diff_ind_vars)}],
+      dep_vars):
+    if not % then:
+      return NULL:
+    end if:
+  end if:
+
   # Only freeze those variables that don't depend on diff_ind_vars
-  return frontend(':-pdsolve', [eqn_sys],
+  sols := {frontend(':-pdsolve', [eqn_sys],
     [{`+`,`*`,`=`,`<>`,`<`,`<=`, Not(doesnt_depend_on_diff_ind_vars)}],
-    _rest):
+    _rest)}:
+
+  # Check to make sure we found a solution
+  if sols = {} then
+    # Solve was just unable to solve system
+    print("Unable to solve system: solutions may be lost"):
+    return NULL:
+  end if:
+
+  return op(sols):
 
 end proc:
 
