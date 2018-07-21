@@ -647,7 +647,7 @@ G = -(AA^2*d*n0*sigma_Q/ee^2+d*(d-1)*v0^2/n0*(zeta/(d-1)+2*eta/d))*P0^3*(d+1)^3/
 sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t__1)-2),%):
 
 {A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
-T0_ = T0, P0_ = P0}:
+T0_ = T0, P0_ = P0, sigma_Q_ = sigma_Q}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
@@ -664,13 +664,13 @@ eval['recurse'](%, {
   epsilon_var=1/len_char, # Magnitude of perturbation
   cc=300, # speed of light 3e10 cm/s = 300*v_F
   ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
-  kappa=50, # dielectric constant (dimensioneless): strontium titanate https://doi.org/10.1103/PhysRevLett.114.016603
-  d1=3e-4/l__conv*epsilon_var^(3/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (3um)/(1 cm)*(1 cm/l__ee) = (3e-4)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
-  d2=3e-4/l__conv*epsilon_var^(3/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (3um)/(1 cm)*(1 cm/l__ee) = (3e-4)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
-  n0=1e10*l__conv^2/epsilon_var^(1/2),  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
-  T0=50*cc*K__conv*l__conv, # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = Temp*K__conv*l__conv*(c/v__F)
+  kappa=5, # dielectric constant (dimensioneless): strontium titanate https://doi.org/10.1103/PhysRevLett.114.016603
+  d1=3e-3/l__conv*epsilon_var^(5/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  d2=3e-3/l__conv*epsilon_var^(5/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  n0=1e9*l__conv^2*epsilon_var^(-1),  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
+  T0=30*cc*K__conv*l__conv*epsilon_var^(-1/4), # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (Temp in K)*K__conv*l__conv*(c/v__F)
   P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
-  sigma_Q = 2*Pi/ee^2, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
+  sigma_Q = 32*Pi/ee^2*epsilon_var^(-1/2)/ln(10E4*cc*K__conv*l__conv/T0)^2, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
   mu0=Pi*n0/4/ln(2)/T0,
   zeta=0,
   eta=0
