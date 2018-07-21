@@ -659,6 +659,7 @@ eval['recurse'](%, {
   k__B = 1, # normalize boltzmann constant
   k__e = 1,  # normalize Coloumb's constant
   hbar = 1, # normalize planck's constant
+  K__conv = 4.37, # k_B/(hbar*c) = 437/K/cm
   len_char=1e-4/l__conv, # Characteristic length of waveform (1 micrometer = 1e-4 cm): common electrode size  	10.1126/science.aad0201
   epsilon_var=1/len_char, # Magnitude of perturbation
   cc=300, # speed of light 3e10 cm/s = 300*v_F
@@ -667,7 +668,7 @@ eval['recurse'](%, {
   d1=3e-4/l__conv*epsilon_var^(3/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (3um)/(1 cm)*(1 cm/l__ee) = (3e-4)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
   d2=3e-4/l__conv*epsilon_var^(3/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (3um)/(1 cm)*(1 cm/l__ee) = (3e-4)*l__conv https://doi.org/10.1103/PhysRevLett.114.016603
   n0=1e10*l__conv^2/epsilon_var^(1/2),  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
-  T0=220*cc*l__conv, # (k_B 100K)/(hbar v__F)*l__ee = (k_B 100K)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (437 cm^-1)*(1 cm)*(c/v__F)*l__conv
+  T0=50*cc*K__conv*l__conv, # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = Temp*K__conv*l__conv*(c/v__F)
   P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
   sigma_Q = 2*Pi/ee^2, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
   mu0=Pi*n0/4/ln(2)/T0
