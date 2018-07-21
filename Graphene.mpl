@@ -671,7 +671,9 @@ eval['recurse'](%, {
   T0=50*cc*K__conv*l__conv, # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = Temp*K__conv*l__conv*(c/v__F)
   P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
   sigma_Q = 2*Pi/ee^2, # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 https://doi.org/10.1103/PhysRevB.78.085416
-  mu0=Pi*n0/4/ln(2)/T0
+  mu0=Pi*n0/4/ln(2)/T0,
+  zeta=0,
+  eta=0
 }):
 #print(%):
 #print(evalf(%)):
