@@ -625,6 +625,7 @@ CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form",
 ## General form of solution to KdV in stationary frame
 #KdV := 0 = A*D[2](f)(x,t) + B*f(x,t)*D[1](f)(x,t) + C*D[1,1,1](f)(x,t):
 #f(x,t) = v*sech(sqrt(v*B/12/C)*(x - v*B/3/A*t))^2:
+#f(x,t) = v*sech(sqrt(v*B/12/C)*(x))^2 - v/3:
 #verify(pdetest(%, KdV),0);
 
 ## General form of solution to KdV Burgers
