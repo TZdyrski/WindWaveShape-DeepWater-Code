@@ -2657,11 +2657,12 @@ VerifySolution := proc(
   pdes::{set,list}(Or(`=`, `<>`)),
   solving_order::integer,
   solutions::list(assignable=algebraic),
-  {expansion_var::name:=epsilon},
+  {expansion_var::name:=epsilon,
+   assumptions::Or(set,list)(Or(property,name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
 local
   simplified_pdes:
-description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`).":
+description "Check if the provided `solutions` satisfy the pdes up to order `solving_order` in the perturbative variable `expansion_var` (default `e`). Any `assumptions` are applied while evaluating.":
 
   # Evaluate pdes using solutions
   simplified_pdes := EvalSolutions(pdes, solutions):
