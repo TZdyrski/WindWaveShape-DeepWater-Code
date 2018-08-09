@@ -536,19 +536,41 @@ end proc:
 Graphene:-Graphene(2, 't_num'=2):
 pdes := %:
 
+# Remove extra factors of Gamma
+pdes := map(x -> [x[1]/Gamma,x[2],x[3]*Gamma], pdes):
+pdes := eval(pdes, Gamma = 1/sqrt(1-u__0(x,t__0,t__1)^2)):
+
 # Equilibrium Solution
-eval(pdes, {
+pdes := eval(pdes, {
   n__0 = ((x,t0,t1) -> n0),
   P__0 = ((x,t0,t1) -> P0),
   e__0 = ((x,t0,t1) -> e0),
-  u__0 = 0,
+  u__0 = ((x,t0,t1) -> u0),
   chempot__0 = ((x,t0,t1) -> mu0),
   temp__0 = ((x,t0,t1) -> T0)
 }):
 
-## First-order
-# Thermodynamic relations
-eval(%, {
+## Check equations
+clean_pdes :=
+[[D[2](n__1)(x,t__0,t__1)+Gamma^2*n0*u0*D[2](u__1)(x,t__0,t__1)+u0*D[1](n__1)(x,t__0,t__1)+n0*Gamma^2*D[1](u__1)(x,t__0,t__1)=0,
+Gamma^2*D[2](e__1)(x,t__0,t__1)+(Gamma^2-1)*D[2](P__1)(x,t__0,t__1)+2*u0*(e0+P0)*Gamma^4*D[2](u__1)(x,t__0,t__1)+(1+u0^2)*(e0+P0)*Gamma^4*D[1](u__1)(x,t__0,t__1)+u0*Gamma^2*D[1](e__1+P__1)(x,t__0,t__1)+AA*n0*u0*Gamma*D[1](n__1)(x,t__0,t__1)=0,
+Gamma^3*(e0+P0)*D[2](u__1)(x,t__0,t__1)+Gamma*u0*D[2](P__1)(x,t__0,t__1)+u0*Gamma^3*(e0+P0)*D[1](u__1)(x,t__0,t__1)+Gamma*D[1](P__1)(x,t__0,t__1)+AA*n0*D[1](n__1)(x,t__0,t__1)=0],
+[D[2](n__2)(x,t__0,t__1)+Gamma^2*n0*u0*D[2](u__2)(x,t__0,t__1)+u0*D[1](n__2)(x,t__0,t__1)+n0*Gamma^2*D[1](u__2)(x,t__0,t__1)=
+-D[3](n__1)(x,t__0,t__1)-n0*u0*Gamma^2*D[3](u__1)(x,t__0,t__1)-u0*u__1(x,t__0,t__1)*Gamma^2*D[2](n__1)(x,t__0,t__1)-Gamma^2*(Gamma^2*(1+2*u0^2)*n0*u__1(x,t__0,t__1)+u0*n__1(x,t__0,t__1))*D[2](u__1)(x,t__0,t__1)-Gamma^2*(Gamma^2*u0*(2+u0^2)*n0*u__1(x,t__0,t__1)+n__1(x,t__0,t__1)+n0*u0*u__1(x,t__0,t__1))*D[1](u__1)(x,t__0,t__1)-Gamma^2*u__1(x,t__0,t__1)*D[1](n__1)(x,t__0,t__1)+u0*AA*sigma_Q/ee^2*D[1,2](n__1)(x,t__0,t__1)+AA*sigma_Q/ee^2*D[1,1](n__1)(x,t__0,t__1),
+Gamma^2*D[2](e__2)(x,t__0,t__1)+(Gamma^2-1)*D[2](P__2)(x,t__0,t__1)+2*u0*(e0+P0)*Gamma^4*D[2](u__2)(x,t__0,t__1)+(1+u0^2)*(e0+P0)*Gamma^4*D[1](u__2)(x,t__0,t__1)+u0*Gamma^2*D[1](e__2+P__2)(x,t__0,t__1)+AA*n0*u0*Gamma*D[1](n__2)(x,t__0,t__1)=
+-2*(e0+P0)*u0*Gamma^4*D[3](u__1)(x,t__0,t__1)-Gamma^2*D[3](e__1)(x,t__0,t__1)+(1-Gamma^2)*D[3](P__1)(x,t__0,t__1)-2*Gamma^6*(1+3*u0^2)*u__1(x,t__0,t__1)*(e0+P0)*D[2](u__1)(x,t__0,t__1)-2*u0*Gamma^4*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*D[2](u__1)(x,t__0,t__1)-2*u0*u__1(x,t__0,t__1)*Gamma^4*D[2](e__1+P__1)(x,t__0,t__1)-2*(3+u0^2)*u0*u__1(x,t__0,t__1)*Gamma^6*(e0+P0)*D[1](u__1)(x,t__0,t__1)-Gamma^4*(1+u0^2)*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*D[1](u__1)(x,t__0,t__1)-(1+u0^2)*u__1(x,t__0,t__1)*Gamma^4*D[1](e__1+P__1)(x,t__0,t__1)+Gamma^5*u0*(zeta+2*eta*(1-1/d))*(u0^2*D[2,2](u__1)(x,t__0,t__1)+2*u0*D[1,2](u__1)(x,t__0,t__1)+D[1,1](u__1)(x,t__0,t__1))-AA*n0*u__1(x,t__0,t__1)*Gamma^3*D[1](n__1)(x,t__0,t__1)-AA*u0*n__1(x,t__0,t__1)*Gamma*D[1](n__1)(x,t__0,t__1)-AA*n0*u0*Gamma*d1*d2*D[1,1,1](n__1)(x,t__0,t__1),
+Gamma^3*(e0+P0)*D[2](u__2)(x,t__0,t__1)+Gamma*u0*D[2](P__2)(x,t__0,t__1)+u0*Gamma^3*(e0+P0)*D[1](u__2)(x,t__0,t__1)+Gamma*D[1](P__2)(x,t__0,t__1)+AA*n0*D[1](n__2)(x,t__0,t__1)=
+-(e0+P0)*Gamma^3*D[3](u__1)(x,t__0,t__1) - u0*Gamma*D[3](P__1)(x,t__0,t__1)-Gamma^3*(2*u0*u__1(x,t__0,t__1)*Gamma^2*(e0+P0)+(e__1(x,t__0,t__1)+P__1(x,t__0,t__1)))*D[2](u__1)(x,t__0,t__1)-u__1(x,t__0,t__1)*Gamma*D[2](P__1)(x,t__0,t__1)-Gamma^3*(u0*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))+(1+u0^2)*u__1(x,t__0,t__1)*Gamma^2*(e0+P0))*D[1](u__1)(x,t__0,t__1)-AA*n__1(x,t__0,t__1)*D[1](n__1)(x,t__0,t__1)+AA*n0*u0*(1-u0^2)*u__1(x,t__0,t__1)*Gamma^4*D[1](n__1)(x,t__0,t__1)-AA*n0*d1*d2*D[1,1,1](n__1)(x,t__0,t__1)+Gamma^4*(zeta+2*eta*(1-1/d))*(u0^2*D[2,2](u__1)(x,t__0,t__1)+2*u0*D[1,2](u__1)(x,t__0,t__1)+D[1,1](u__1)(x,t__0,t__1))]
+]:
+
+pdes - clean_pdes:
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+map2(map,x->lhs(x)-rhs(x)=0,%):
+radnormal(%):
+CodeTools:-Test(%,[[0=0,0=0,0=0], [0=0,0=0,0=0]],label="Check cleaner form of equations", quiet=true):
+
+# Thermodynamic Relations
+eval(pdes, {
   e0 = P0*d,
   e__1 =       ((x,t0,t1) -> P__1(x,t0,t1)*d),
   chempot__1 = ((x,t0,t1) -> n__1(x,t0,t1)*Pi/4/ln(2)/T0),
@@ -556,66 +578,109 @@ eval(%, {
   e__2 =       ((x,t0,t1) -> P__2(x,t0,t1)*d)
 }):
 
-# Solutions
-eval(%, {
-  n__1 = ((x,t0,t1) -> n0/(d+1)/P0*d*P__1(x,t0,t1)),
-  u__1 = ((x,t0,t1) -> v0/(d+1)/P0*d*P__1(x,t0,t1))
+# Move to lhs
+pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
+
+## Check cleaner form of first-order solutions
+{Gamma = 1/sqrt(1-u0^2),
+v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
+P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+_F2(t__1)),
+u__1 = ((x,t__0,t__1) -> -n__1(x,t__0,t__1)/n0/Gamma^2*(v0+u0)/(1+u0*v0)+_F1(t__1))}:
+
+eval['recurse'](pdes[1],%):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+expand(%):
+simplify(%):
+
+CodeTools:-Test(%,[0=0,0=0,0=0],label="Check cleaner form of first-order solutions", quiet=true):
+
+# Combine equations without assuming travelling waves
+comb_pde := map(Y -> Gamma*AA*n0*d*diff(Y[1],x) + u0*diff(Y[2],t__0) + diff(Y[2],x) -
+  Gamma*((u0^2+d)*diff(Y[3],t__0) + u0*(1+d)*diff(Y[3],x)), pdes):
+
+## Check cleaner form of wave equation
+%/Gamma^3:
+expand(%):
+
+Gamma*P0*(d+1)*(u0^2-d)*diff(u__1(x,t__0,t__1),t__0,t__0) + (AA*d*n0^2*u0-2*Gamma*P0*(d+1)*u0*(d-1))*diff(u__1(x,t__0,t__1),t__0,x) + (AA*d*n0^2-Gamma*P0*(d+1)*(d*u0^2-1))*diff(u__1(x,t__0,t__1),x,x) = 0:
+
+% - %%[1]:
+convert(%,D):
+eval(%,Gamma = 1/sqrt(1-u0^2)):
+rationalize(%):
+expand(%):
+simplify(%):
+
+CodeTools:-Test(%, 0=0, label="Check first order wave equation w/o assuming travelling waves", quiet=true):
+
+## Check v0 satisfies wave equation
+eval['recurse'](comb_pde[1], {
+  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  u__1 = ((x,t__0,t__1) -> u1(x+v0*t__0,t__1))
 }):
+
+eval(%,Gamma = 1/sqrt(1-u0^2)):
+rationalize(%):
+expand(%):
+simplify(%):
+
+CodeTools:-Test(%, 0=0, label="Check v0 satisfies wave equation", quiet=true):
+
+## Verify cleaner form is equivalent
+
+# Only consider third-order equation
+pdes[2]:
+
+# Combine equations assuming travelling waves
+Gamma*AA*n0*d*%[1] + %[2]*(1+v0*u0) -
+  Gamma*%[3]*(v0*(u0^2+d) + u0*(1+d)):
 
 # Travelling wave solutions
 eval(%, {
-  P__1 = ((x,t0,t1) -> P1(x-v0*t0,t1)),
-  P__2 = ((x,t0,t1) -> P2(x-v0*t0,t1)),
-  u__2 = ((x,t0,t1) -> u2(x-v0*t0,t1)),
-  n__2 = ((x,t0,t1) -> n2(x-v0*t0,t1))
+  n__2 = ((x,t0,t1) -> n2(x+v0*t0,t1)),
+  u__2 = ((x,t0,t1) -> u2(x+v0*t0,t1)),
+  P__2 = ((x,t0,t1) -> P2(x+v0*t0,t1))
 }):
 
-# Velocity solution
-eval(%, {
-  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
-}):
+# Insert first-order solutions
+eval['recurse'](%, {
+  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
+  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)),
+  u__1 = ((x,t__0,t__1) -> -n__1(x,t__0,t__1)/n0/Gamma^2*(v0+u0)/(1+u0*v0))}
+):
 
-# Convert pressure to density
-eval(%, P1 = ((x,t1)->(d+1)/d/n0*P0*n1(x,t1))):
+# Replace argument with right-moving coordinate
+result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
+AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
-## Second-order
+## Cleaner form of KdV
+coefficients:=
+{
+A = (-Gamma*AA*n0*d/Gamma^2/(1+u0*v0)+(1+v0*u0)*(u0+v0)/(1+u0*v0)/n0*2*(d*P0+P0)*u0*Gamma^2-(1+v0*u0)*Gamma^2*(u0^2+d)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-Gamma*(v0*(u0^2+d)+u0*(1+d))*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0*Gamma+Gamma*(v0*(u0^2+d)+u0*(1+d))*u0*Gamma*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))),
+B = ( Gamma*AA*n0*d*((u0+v0)/n0/(1+u0*v0)*(2*(1+u0*v0)-(u0+v0)/(1+u0*v0)*(3*u0+v0*(1+2*u0^2))))+(1+v0*u0)*(-2*Gamma^2*(1+3*u0^2)/n0^2*(u0+v0)^2/(1+u0*v0)^2*(d+1)*P0*v0+2*u0*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*v0+2*u0*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*v0*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-2*(3+u0^2)*u0*(u0+v0)^2/(1+u0*v0)^2/n0^2*Gamma^2*(d+1)*P0+Gamma^2*(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+AA*(u0+v0)/(1+u0*v0)*Gamma-AA*u0*Gamma)-Gamma*(v0*(u0^2+d)+u0*(1+d))*(+Gamma*(u0+v0)/(1+u0*v0)/n0*(-2*u0*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0+(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0)))*v0+(u0+v0)/(1+u0*v0)/n0/Gamma*v0*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+Gamma*(u0+v0)/(1+u0*v0)/n0*(u0*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0)-AA-AA*u0*(1-u0^2)*(u0+v0)/(1+u0*v0)*Gamma^2)),
+C = (-(1+v0*u0)*AA*n0*u0*Gamma*d1*d2+Gamma*(v0*(u0^2+d)+u0*(1+d))*AA*n0*d1*d2),
+G = (Gamma*AA*n0*d*AA*sigma_Q/ee^2*(1+u0*v0)-(zeta+2*eta*(1-1/d))*(1+u0*v0)*(u0+v0)/n0*(-Gamma*(v0*(u0^2+d)+u0*(1+d))*Gamma^2+(1+v0*u0)*Gamma^3*u0))
+}:
 
-# Move to lhs
-map2(map,x -> lhs(x) - rhs(x) = 0, %):
+0=A*D[2](n1)(X,t__1) +B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+eval(%, coefficients):
 
-# Only consider third-order equation
-%[2]:
-
-# Remove higher order terms
-AA*n0*d*%[1] + v0*d*%[3] + %[2]:
-
-# Velocity solution
-eval(%, {
-  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
-}):
-
-# Simplify
-expand(%):
-simplify(%):
-%/(2)*(d+1)^3*P0^3:
-result := subs((-sqrt((P0*(d+1)+d*AA*n0^2)/P0/(d+1))*t__0+
-  x*sqrt(d))/sqrt(d)=X,%):
-expand(lhs(%)):
-result := simplify(%):
-
-## Cleaner form of solution
-1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2*D[1,1,1](n1)(X,t__1)
-  +v0^2*P0^4*(d+1)^4*d/n0*D[2](n1)(X,t__1)
-  +v0*(d+1)^2*P0^2/d/n0^2*(-AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(d^2-1))*n1(X,t__1)*D[1](n1)(X,t__1)
-  -(AA^2*d*n0*sigma_Q/ee^2+d*(d-1)*v0^2/n0*(zeta/(d-1)+2*eta/d))*P0^3*(d+1)^3/2*D[1,1](n1)(X,t__1):
 compat := %:
 
-# Verify cleaner form is equivalent
-eval(compat, {
-  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
-}):
-simplify(expand(%)):
-CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form", quiet=true):
+# Compare to cleaner equations
+result - compat:
+lhs(%)-rhs(%)=0:
+
+eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV", quiet=true):
+
+## Generate solution
 
 ## General form of solution to KdV in co-moving frame
 #KdV := 0 = -v*A*D(f)(x) + B*f(x)*D(f)(x) + C*D[1,1,1](f)(x):
@@ -633,19 +698,15 @@ CodeTools:-Test(result, %, label="Produced solution equivalent to cleaner form",
 #n1(X,t) = 3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t)-2):
 #verify(pdetest(%, KdVBurgers),0);
 
-# Generate solution
-coefficients:=
-{A = v0^2*P0^4*(d+1)^4*d/n0,
-B = v0*(d+1)^2*P0^2/d/n0^2*(-AA^2*n0^4*d^2/2+1/2*AA*P0*n0^2*d*(3*d-4)*(d+1)+P0^2*(d+1)*(d^2-1)),
-C = 1/2*AA*v0*d*(d+1)^3*P0^3*n0*d1*d2,
-G = -(AA^2*d*n0*sigma_Q/ee^2+d*(d-1)*v0^2/n0*(zeta/(d-1)+2*eta/d))*P0^3*(d+1)^3/2}:
-
 ## Dissipationless
 #sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - v*t__1))^2, %):
 #compat := eval(compat, {sigma_Q=0,eta=0,zeta=0}):
 
 # Dissipative
 sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t__1)-2),%):
+
+# Apply coefficients
+sol := eval(sol, coefficients):
 
 {A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, sigma_Q_ = sigma_Q}:
@@ -681,6 +742,7 @@ eval['recurse'](%, {
 
 # Verify solution
 eval(compat,n1 = unapply(sol,X,t__1)):
+lhs(%)-rhs(%):
 verify(%,0,simplify):
 CodeTools:-Test(%, true, label="Verify Soliton Solution", quiet=true):
 
