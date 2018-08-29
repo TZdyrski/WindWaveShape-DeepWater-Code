@@ -2658,7 +2658,7 @@ VerifySolution := proc(
   solving_order::integer,
   solutions::list(assignable=algebraic),
   {expansion_var::name:=epsilon,
-   assumptions::Or(set,list)(Or(property,name::property,And(relation,anyop(name,algebraic)))):={}},
+   assumptions::Or(set,list)(Or(`<`,`<=`,`<>`,property,name::property,And(relation,anyop(name,algebraic)))):={}},
   $)
 local
   simplified_pdes:
