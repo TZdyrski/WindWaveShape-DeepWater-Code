@@ -658,10 +658,10 @@ AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 ## Cleaner form of KdV
 coefficients:=
 {
-A = (-Gamma*AA*n0*d/Gamma^2/(1+u0*v0)+(1+v0*u0)*(u0+v0)/(1+u0*v0)/n0*2*(d*P0+P0)*u0*Gamma^2-(1+v0*u0)*Gamma^2*(u0^2+d)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-Gamma*(v0*(u0^2+d)+u0*(1+d))*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0*Gamma+Gamma*(v0*(u0^2+d)+u0*(1+d))*u0*Gamma*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))),
-B = ( Gamma*AA*n0*d*((u0+v0)/n0/(1+u0*v0)*(2*(1+u0*v0)-(u0+v0)/(1+u0*v0)*(3*u0+v0*(1+2*u0^2))))+(1+v0*u0)*(-2*Gamma^2*(1+3*u0^2)/n0^2*(u0+v0)^2/(1+u0*v0)^2*(d+1)*P0*v0+2*u0*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*v0+2*u0*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*v0*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-2*(3+u0^2)*u0*(u0+v0)^2/(1+u0*v0)^2/n0^2*Gamma^2*(d+1)*P0+Gamma^2*(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*Gamma^2*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+AA*(u0+v0)/(1+u0*v0)*Gamma-AA*u0*Gamma)-Gamma*(v0*(u0^2+d)+u0*(1+d))*(+Gamma*(u0+v0)/(1+u0*v0)/n0*(-2*u0*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0+(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0)))*v0+(u0+v0)/(1+u0*v0)/n0/Gamma*v0*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))+Gamma*(u0+v0)/(1+u0*v0)/n0*(u0*(d+1)*(P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))-(1+u0^2)*(u0+v0)/(1+u0*v0)/n0*(d+1)*P0)-AA-AA*u0*(1-u0^2)*(u0+v0)/(1+u0*v0)*Gamma^2)),
-C = (-(1+v0*u0)*AA*n0*u0*Gamma*d1*d2+Gamma*(v0*(u0^2+d)+u0*(1+d))*AA*n0*d1*d2),
-G = (Gamma*AA*n0*d*AA*sigma_Q/ee^2*(1+u0*v0)-(zeta+2*eta*(1-1/d))*(1+u0*v0)*(u0+v0)/n0*(-Gamma*(v0*(u0^2+d)+u0*(1+d))*Gamma^2+(1+v0*u0)*Gamma^3*u0))
+A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
+B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
+C = AA*d*d1*d2*Gamma*n0*(u0+v0),
+G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
 
 0=A*D[2](n1)(X,t__1) +B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
