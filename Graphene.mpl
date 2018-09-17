@@ -550,25 +550,6 @@ pdes := eval(pdes, {
   temp__0 = ((x,t0,t1) -> T0)
 }):
 
-## Check equations
-clean_pdes :=
-[[D[2](n__1)(x,t__0,t__1)+Gamma^2*n0*u0*D[2](u__1)(x,t__0,t__1)+u0*D[1](n__1)(x,t__0,t__1)+n0*Gamma^2*D[1](u__1)(x,t__0,t__1)=0,
-Gamma^2*D[2](e__1)(x,t__0,t__1)+(Gamma^2-1)*D[2](P__1)(x,t__0,t__1)+2*u0*(e0+P0)*Gamma^4*D[2](u__1)(x,t__0,t__1)+(1+u0^2)*(e0+P0)*Gamma^4*D[1](u__1)(x,t__0,t__1)+u0*Gamma^2*D[1](e__1+P__1)(x,t__0,t__1)+AA*n0*u0*Gamma*D[1](n__1)(x,t__0,t__1)=0,
-Gamma^3*(e0+P0)*D[2](u__1)(x,t__0,t__1)+Gamma*u0*D[2](P__1)(x,t__0,t__1)+u0*Gamma^3*(e0+P0)*D[1](u__1)(x,t__0,t__1)+Gamma*D[1](P__1)(x,t__0,t__1)+AA*n0*D[1](n__1)(x,t__0,t__1)=0],
-[D[2](n__2)(x,t__0,t__1)+Gamma^2*n0*u0*D[2](u__2)(x,t__0,t__1)+u0*D[1](n__2)(x,t__0,t__1)+n0*Gamma^2*D[1](u__2)(x,t__0,t__1)=
--D[3](n__1)(x,t__0,t__1)-n0*u0*Gamma^2*D[3](u__1)(x,t__0,t__1)-u0*u__1(x,t__0,t__1)*Gamma^2*D[2](n__1)(x,t__0,t__1)-Gamma^2*(Gamma^2*(1+2*u0^2)*n0*u__1(x,t__0,t__1)+u0*n__1(x,t__0,t__1))*D[2](u__1)(x,t__0,t__1)-Gamma^2*(Gamma^2*u0*(2+u0^2)*n0*u__1(x,t__0,t__1)+n__1(x,t__0,t__1)+n0*u0*u__1(x,t__0,t__1))*D[1](u__1)(x,t__0,t__1)-Gamma^2*u__1(x,t__0,t__1)*D[1](n__1)(x,t__0,t__1)+u0*AA*sigma_Q/ee^2*D[1,2](n__1)(x,t__0,t__1)+AA*sigma_Q/ee^2*D[1,1](n__1)(x,t__0,t__1),
-Gamma^2*D[2](e__2)(x,t__0,t__1)+(Gamma^2-1)*D[2](P__2)(x,t__0,t__1)+2*u0*(e0+P0)*Gamma^4*D[2](u__2)(x,t__0,t__1)+(1+u0^2)*(e0+P0)*Gamma^4*D[1](u__2)(x,t__0,t__1)+u0*Gamma^2*D[1](e__2+P__2)(x,t__0,t__1)+AA*n0*u0*Gamma*D[1](n__2)(x,t__0,t__1)=
--2*(e0+P0)*u0*Gamma^4*D[3](u__1)(x,t__0,t__1)-Gamma^2*D[3](e__1)(x,t__0,t__1)+(1-Gamma^2)*D[3](P__1)(x,t__0,t__1)-2*Gamma^6*(1+3*u0^2)*u__1(x,t__0,t__1)*(e0+P0)*D[2](u__1)(x,t__0,t__1)-2*u0*Gamma^4*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*D[2](u__1)(x,t__0,t__1)-2*u0*u__1(x,t__0,t__1)*Gamma^4*D[2](e__1+P__1)(x,t__0,t__1)-2*(3+u0^2)*u0*u__1(x,t__0,t__1)*Gamma^6*(e0+P0)*D[1](u__1)(x,t__0,t__1)-Gamma^4*(1+u0^2)*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*D[1](u__1)(x,t__0,t__1)-(1+u0^2)*u__1(x,t__0,t__1)*Gamma^4*D[1](e__1+P__1)(x,t__0,t__1)+Gamma^5*u0*(zeta+2*eta*(1-1/d))*(u0^2*D[2,2](u__1)(x,t__0,t__1)+2*u0*D[1,2](u__1)(x,t__0,t__1)+D[1,1](u__1)(x,t__0,t__1))-AA*n0*u__1(x,t__0,t__1)*Gamma^3*D[1](n__1)(x,t__0,t__1)-AA*u0*n__1(x,t__0,t__1)*Gamma*D[1](n__1)(x,t__0,t__1)-AA*n0*u0*Gamma*d1*d2*D[1,1,1](n__1)(x,t__0,t__1),
-Gamma^3*(e0+P0)*D[2](u__2)(x,t__0,t__1)+Gamma*u0*D[2](P__2)(x,t__0,t__1)+u0*Gamma^3*(e0+P0)*D[1](u__2)(x,t__0,t__1)+Gamma*D[1](P__2)(x,t__0,t__1)+AA*n0*D[1](n__2)(x,t__0,t__1)=
--(e0+P0)*Gamma^3*D[3](u__1)(x,t__0,t__1) - u0*Gamma*D[3](P__1)(x,t__0,t__1)-Gamma^3*(2*u0*u__1(x,t__0,t__1)*Gamma^2*(e0+P0)+(e__1(x,t__0,t__1)+P__1(x,t__0,t__1)))*D[2](u__1)(x,t__0,t__1)-u__1(x,t__0,t__1)*Gamma*D[2](P__1)(x,t__0,t__1)-Gamma^3*(u0*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))+(1+u0^2)*u__1(x,t__0,t__1)*Gamma^2*(e0+P0))*D[1](u__1)(x,t__0,t__1)-AA*n__1(x,t__0,t__1)*D[1](n__1)(x,t__0,t__1)+AA*n0*u0*(1-u0^2)*u__1(x,t__0,t__1)*Gamma^4*D[1](n__1)(x,t__0,t__1)-AA*n0*d1*d2*D[1,1,1](n__1)(x,t__0,t__1)+Gamma^4*(zeta+2*eta*(1-1/d))*(u0^2*D[2,2](u__1)(x,t__0,t__1)+2*u0*D[1,2](u__1)(x,t__0,t__1)+D[1,1](u__1)(x,t__0,t__1))]
-]:
-
-pdes - clean_pdes:
-eval(%, Gamma = 1/sqrt(1-u0^2)):
-map2(map,x->lhs(x)-rhs(x)=0,%):
-radnormal(%):
-CodeTools:-Test(%,[[0=0,0=0,0=0], [0=0,0=0,0=0]],label="Check cleaner form of equations", quiet=true):
-
 # Thermodynamic Relations
 eval(pdes, {
   e0 = P0*d,
@@ -594,38 +575,6 @@ expand(%):
 simplify(%):
 
 CodeTools:-Test(%,[0=0,0=0,0=0],label="Check cleaner form of first-order solutions", quiet=true):
-
-# Combine equations without assuming travelling waves
-comb_pde := map(Y -> Gamma*AA*n0*d*diff(Y[1],x) + u0*diff(Y[2],t__0) + diff(Y[2],x) -
-  Gamma*((u0^2+d)*diff(Y[3],t__0) + u0*(1+d)*diff(Y[3],x)), pdes):
-
-## Check cleaner form of wave equation
-%/Gamma^3:
-expand(%):
-
-Gamma*P0*(d+1)*(u0^2-d)*diff(u__1(x,t__0,t__1),t__0,t__0) + (AA*d*n0^2*u0-2*Gamma*P0*(d+1)*u0*(d-1))*diff(u__1(x,t__0,t__1),t__0,x) + (AA*d*n0^2-Gamma*P0*(d+1)*(d*u0^2-1))*diff(u__1(x,t__0,t__1),x,x) = 0:
-
-% - %%[1]:
-convert(%,D):
-eval(%,Gamma = 1/sqrt(1-u0^2)):
-rationalize(%):
-expand(%):
-simplify(%):
-
-CodeTools:-Test(%, 0=0, label="Check first order wave equation w/o assuming travelling waves", quiet=true):
-
-## Check v0 satisfies wave equation
-eval['recurse'](comb_pde[1], {
-  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
-  u__1 = ((x,t__0,t__1) -> u1(x+v0*t__0,t__1))
-}):
-
-eval(%,Gamma = 1/sqrt(1-u0^2)):
-rationalize(%):
-expand(%):
-simplify(%):
-
-CodeTools:-Test(%, 0=0, label="Check v0 satisfies wave equation", quiet=true):
 
 ## Verify cleaner form is equivalent
 
