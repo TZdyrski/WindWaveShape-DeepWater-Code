@@ -584,9 +584,9 @@ pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 ## Check cleaner form of first-order solutions
 {Gamma = 1/sqrt(1-u0^2),
 v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
-n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+_F2(t__1)),
-u__1 = ((x,t__0,t__1) -> -n__1(x,t__0,t__1)/n0/Gamma^2*(v0+u0)/(1+u0*v0)+_F1(t__1))}:
+n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)+_F3(t__1)),
+P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n1(x+v0*t__0,t__1)+_F2(t__1)),
+u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+_F1(t__1))}:
 
 eval['recurse'](pdes[1],%):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
@@ -648,7 +648,7 @@ eval['recurse'](%, {
   v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
   P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)),
-  u__1 = ((x,t__0,t__1) -> -n__1(x,t__0,t__1)/n0/Gamma^2*(v0+u0)/(1+u0*v0))}
+  u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 # Replace argument with right-moving coordinate
@@ -661,11 +661,12 @@ coefficients:=
 A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
 B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
 C = AA*d*d1*d2*Gamma*n0*(u0+v0),
+F = B*U1/(-1/n0/Gamma^2*(v0+u0)/(1+u0*v0))+n0*AA*U1*Gamma^3*(d-1)*(1+u0*v0),
 G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
 
-0=A*D[2](n1)(X,t__1) +B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
-eval(%, coefficients):
+0=A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+eval['recurse'](%, coefficients):
 
 compat := %:
 
@@ -688,8 +689,8 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV", quiet=true):
 #verify(pdetest(%, KdV),0);
 
 ## General form of solution to KdV in stationary frame
-#KdV := 0 = A*D[2](f)(x,t) + B*f(x,t)*D[1](f)(x,t) + C*D[1,1,1](f)(x,t):
-#f(x,t) = v*sech(sqrt(v*B/12/C)*(x - v*B/3/A*t))^2:
+#KdV := 0 = A*D[2](f)(x,t)+F*D[1](f)(x,t) + B*f(x,t)*D[1](f)(x,t) + C*D[1,1,1](f)(x,t):
+#f(x,t) = v*sech(sqrt(v*B/12/C)*(x - (v*B/3/A+F/A)*t))^2:
 #f(x,t) = v*sech(sqrt(v*B/12/C)*(x))^2 - v/3:
 #verify(pdetest(%, KdV),0);
 
@@ -699,14 +700,17 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV", quiet=true):
 #verify(pdetest(%, KdVBurgers),0);
 
 ## Dissipationless
-#sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - v*t__1))^2, %):
+#sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - (v+F/A)*t__1))^2, %):
 #compat := eval(compat, {sigma_Q=0,eta=0,zeta=0}):
 
 # Dissipative
-sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X-3*G^3/125/A/C^2*t__1)^2-2*tanh(-G/C/10*X-3*G^3/125/A/C^2*t__1)-2),%):
+## Plus
+#sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)+2),%):
+# Minus
+sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)-2),%):
 
 # Apply coefficients
-sol := eval(sol, coefficients):
+sol := eval['recurse'](sol, coefficients):
 
 {A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, sigma_Q_ = sigma_Q}:
