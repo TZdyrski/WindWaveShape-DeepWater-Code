@@ -682,8 +682,8 @@ eval['recurse'](%, {
   cc=300, # speed of light 3e10 cm/s = 300*v_F
   ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
   kappa=15, # dielectric constant (dimensioneless): strontium titanate https://doi.org/10.1103/PhysRevLett.114.016603
-  d1=2e-4/l__conv*epsilon_var^(5/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
-  d2=2e-4/l__conv*epsilon_var^(5/2), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  d1=4.5e-5/l__conv*epsilon_var^(5/4), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  d2=4.5e-5/l__conv*epsilon_var^(5/4), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
   n0=3e9*l__conv^2*epsilon_var^(-1),  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
   T0=50*cc*K__conv*l__conv*epsilon_var^(-1/4), # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (Temp in K)*K__conv*l__conv*(c/v__F)
   P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
