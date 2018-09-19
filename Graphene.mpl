@@ -666,6 +666,8 @@ T0_ = T0, P0_ = P0, sigma_Q_ = sigma_Q}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+eval(%, u0 = 0):
 eval['recurse'](%, {
   d=2, # dimension
   l__ee = 1, # normalize electron mean-free path 100 nm Lucas2018hydrodynamics
