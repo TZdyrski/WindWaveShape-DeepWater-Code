@@ -663,7 +663,7 @@ sol := eval['recurse'](sol, coefficients):
 
 # Print -G to match notation in paper
 {A_ = A, B_ = B, C_ = C, G_ = -G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
-T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_ = sigma_Q}:
+T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
@@ -697,7 +697,7 @@ eval['recurse'](%, {
   # Parameters in terms of other parameters
   P0=T0^3*3*Zeta(3)/Pi,  # P0' = (k_B T0)^3/(hbar v_F)^3*l__ee^3*3*Zeta(3)/Pi = T0'^3*3*Zeta(3)/Pi
   mu0=Pi*n0/4/ln(2)/T0, # mu0' = n0/(k_B T0)*(hbar v__F)^2*Pi/4/ln(2)/(hbar v__F)*l__ee = n0'/T0'*Pi/4/ln(2)
-  sigma_Q = 0.27*hbar/ee^2*epsilon_var^(-1/2), # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 = 0.27 e^2/hbar  https://doi.org/10.1103/PhysRevB.78.085416
+  sigma_Q = ee^2*0.76/32/Pi*ln(1e4*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4)/T0)^2*epsilon_var^(-1/2), # sigma_Q' = sigma_Q*hbar/ee^2 = 0.76/32/Pi*ln(1e4 K/T0)^2 = 0.76/32/Pi*ln(1e4*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4)/T0)^2 (https://doi.org/10.1103/PhysRevB.78.085416)
   zeta=0,
   eta=0
 }):
