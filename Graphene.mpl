@@ -669,27 +669,34 @@ eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 eval(%, u0 = 0):
+# Calculate values of nondimensional parameters (denoted by primes in comments)
 eval['recurse'](%, {
-  d=2, # dimension
-  l__ee = 1, # normalize electron mean-free path 100 nm Lucas2018hydrodynamics
-  l__conv = 1e-5, # (100  nm)/(1 cm) = 1e-5 convert cm to l__ee
-  v__F = 1, # normalize Fermi velocity
+  # Define units
+  l__ee = 1, # normalize electron mean-free path 100 nm (Lucas2018hydrodynamics)
+  v__F = 1, # normalize Fermi velocity 1e8cm/s
   k__B = 1, # normalize boltzmann constant
-  k__e = 1,  # normalize Coloumb's constant
   hbar = 1, # normalize planck's constant
+  # Define conversion factors
+  l__conv = 1e-5, # (100  nm)/(1 cm) = 1e-5 convert cm to l__ee
   K__conv = 4.37, # k_B/(hbar*c) = 437/K/cm
-  len_char=1e-4/l__conv, # Characteristic length of waveform (1 micrometer = 1e-4 cm): common electrode size  	10.1126/science.aad0201
-  epsilon_var=0.01, # Magnitude of perturbation
-  cc=300, # speed of light 3e10 cm/s = 300*v_F
-  ee=1,#sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
-  kappa=15, # dielectric constant (dimensioneless): strontium titanate https://doi.org/10.1103/PhysRevLett.114.016603
-  d1=3e-3/l__conv*epsilon_var^(5/4), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
-  d2=3e-3/l__conv*epsilon_var^(5/4), # (gate distance)/(l__ee)*epsilon^(1/2) =  (gate distance in cm)/(1 cm)*(1 cm/l__ee) = (gate distance in cm)*l__conv (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
-  n0=1e8*l__conv^2*epsilon_var^(-1),  # density*(l__ee)^2 = (10e10 cm^-2)*(1 cm)^2*l__ee^2/(1 cm)^2 = 10e10*l__conv^2 10.1088/1361-648X/aaa274
-  T0=25*cc*K__conv*l__conv*epsilon_var^(-1/4), # (k_B Temp)/(hbar v__F)*l__ee = (k_B Temp)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = (Temp in K)*K__conv*l__conv*(c/v__F)
-  P0=T0^3*3*Zeta(3)/Pi,  # (k_B T)^3/(hbar v_F)^2*3*Zeta(3)/Pi
+  # Define other physical constants
+  epsilon0 = 8.85e-14/l__conv, # vacuum permitivity in F/cm
+  k__e = 1/4/Pi/epsilon0,  # Coulomb constant in SI units
+  cc=300*v__F, # speed of light 3e10 cm/s = 300*v_F
+  ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
+  # Dimensionless parameters
+  d=2, # dimension
+  epsilon_var=0.01, # magnitude of perturbation
+  kappa=15, # dielectric constant (dimensioneless)
+  # Specify parameters
+  d1=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  d2=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
+  n0=1e8*l__conv^2*epsilon_var^(-1),  # 1e8 cm^-2 (10.1088/1361-648X/aaa274)
+  T0=25*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4), # 25 K: T0' = (k__B T0)/(hbar v__F)*l__ee = (k__B T0)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = T0*K__conv*l__conv*(c/v__F)
+  # Parameters in terms of other parameters
+  P0=T0^3*3*Zeta(3)/Pi,  # P0' = (k_B T0)^3/(hbar v_F)^3*l__ee^3*3*Zeta(3)/Pi = T0'^3*3*Zeta(3)/Pi
+  mu0=Pi*n0/4/ln(2)/T0, # mu0' = n0/(k_B T0)*(hbar v__F)^2*Pi/4/ln(2)/(hbar v__F)*l__ee = n0'/T0'*Pi/4/ln(2)
   sigma_Q = 0.27*hbar/ee^2*epsilon_var^(-1/2), # sigma_Q = 2*Pi/hbar*ee^2/(alpha *v__F/c)^2*0.760 = 2*Pi*ee^2/hbar/(k__e*ee^2/hbar/c*v__F/c)^2*0.760 = 2*Pi*hbar/(k__e*ee*v__F)^2*0.760 = 0.27 e^2/hbar  https://doi.org/10.1103/PhysRevB.78.085416
-  mu0=Pi*n0/4/ln(2)/T0,
   zeta=0,
   eta=0
 }):
