@@ -661,7 +661,8 @@ sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*
 # Apply coefficients
 sol := eval['recurse'](sol, coefficients):
 
-{A_ = A, B_ = B, C_ = C, G_ = G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
+# Print -G to match notation in paper
+{A_ = A, B_ = B, C_ = C, G_ = -G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_ = sigma_Q}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
