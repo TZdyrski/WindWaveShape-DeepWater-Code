@@ -693,7 +693,7 @@ eval['recurse'](%, {
   d1=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
   d2=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
   n0=1e8*l__conv^2*epsilon_var^(-1),  # 1e8 cm^-2 (10.1088/1361-648X/aaa274)
-  T0=25*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4), # 25 K: T0' = (k__B T0)/(hbar v__F)*l__ee = (k__B T0)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = T0*K__conv*l__conv*(c/v__F)
+  T0=30*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4), # 25 K: T0' = (k__B T0)/(hbar v__F)*l__ee = (k__B T0)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = T0*K__conv*l__conv*(c/v__F)
   # Parameters in terms of other parameters
   P0=T0^3*3*Zeta(3)/Pi,  # P0' = (k_B T0)^3/(hbar v_F)^3*l__ee^3*3*Zeta(3)/Pi = T0'^3*3*Zeta(3)/Pi
   mu0=Pi*n0/4/ln(2)/T0, # mu0' = n0/(k_B T0)*(hbar v__F)^2*Pi/4/ln(2)/(hbar v__F)*l__ee = n0'/T0'*Pi/4/ln(2)
