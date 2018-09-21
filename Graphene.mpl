@@ -666,7 +666,7 @@ sol := eval['recurse'](sol, coefficients):
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_ = sigma_Q}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
-eval(%, AA=4*Pi*ee^2*d1*d2/kappa/(d1+d2)):
+eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 eval(%, u0 = 0):
 # Calculate values of nondimensional parameters (denoted by primes in comments)
@@ -683,7 +683,8 @@ eval['recurse'](%, {
   epsilon0 = 8.85e-14/l__conv, # vacuum permitivity in F/cm
   k__e = 1/4/Pi/epsilon0,  # Coulomb constant in SI units
   cc=300*v__F, # speed of light 3e10 cm/s = 300*v_F
-  ee=sqrt(1/127*cc), # e = sqrt(alpha hbar c/k__e) = sqrt(1/137 *hbar*v__F/k__e*(c/v__F))
+  alpha=1/137, # fine structure constant
+  ee=sqrt(hbar*cc*alpha/k__e), # e = sqrt(alpha hbar c/k__e)
   # Dimensionless parameters
   d=2, # dimension
   epsilon_var=0.01, # magnitude of perturbation
