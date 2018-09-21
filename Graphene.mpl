@@ -662,10 +662,15 @@ sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*
 sol := eval['recurse'](sol, coefficients):
 
 # Print -G to match notation in paper
-{A_ = A, B_ = B, C_ = C, G_ = -G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
+{A_ = A, B_ = B, C_ = C, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C)}:
 eval(%, coefficients):
-eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
+eval(%, {u0=0,
+  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
+}):
+#eval(%, {v0=0,
+#  u0=1/sqrt(d)*sqrt(1-AA^2*d*n0^4/2/P0^2/(d+1)^2+AA*n0^2/2/P0^2/(d+1)^2*sqrt(4*P0^2*(d+1)^2*d*(d-1)+AA^2*n0^4*d^2))
+#}):
 eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 eval(%, u0 = 0):
