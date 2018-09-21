@@ -663,7 +663,7 @@ sol := eval['recurse'](sol, coefficients):
 
 # Print -G to match notation in paper
 {A_ = A, B_ = B, C_ = C, G_ = -G, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
-T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2}:
+T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C)}:
 eval(%, coefficients):
 eval(%, v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))):
 eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
