@@ -668,8 +668,9 @@ eval(%, coefficients):
 eval(%, {u0=0,
   v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
 }):
-#eval(%, {v0=0,
-#  u0=1/sqrt(d)*sqrt(1-AA^2*d*n0^4/2/P0^2/(d+1)^2+AA*n0^2/2/P0^2/(d+1)^2*sqrt(4*P0^2*(d+1)^2*d*(d-1)+AA^2*n0^4*d^2))
+#eval['recurse'](%, {v0=0,
+#  u0=1/sqrt(d)*sqrt(1-lambda^2*d/2 + lambda*d*sqrt(1-1/d + lambda^2/4)),
+#  lambda=AA*n0^2/P0/(d+1)
 #}):
 eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
