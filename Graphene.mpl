@@ -124,7 +124,7 @@
 #  chempot_on_temp(X) = sqrt(epsilon)*chempot_on_temp(X),
 #  temp(X) = epsilon^(1/4)*temp(X),
 #  AA = epsilon^(-5/4)*AA, # O(AA) = O(d_i)*O(AA=4\pi/\kappa from notes)
-#  phi(X) = epsilon^(-5/4)*epsilon*phi(X), # O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(AA=4\pi/\kappa from notes)
+#  phi(X) = epsilon^(-1/4)*phi(X), # O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(AA=4\pi/\kappa from notes)
 #  ':-diff' = ((f,dt) -> epsilon^(7/4)*':-diff'(f,dt)),
 #  sigma_Q = epsilon^(1/2)*sigma_Q
 #}):
