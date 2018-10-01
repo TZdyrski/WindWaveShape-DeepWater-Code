@@ -117,25 +117,25 @@
 #
 ## Put in factors of epsilon
 #PDEs := eval(convert(PDEs,diff), {
-#  n(X) = epsilon^(1/2)*n(X),
+#  n(X) = epsilon*n(X),
 #  u(X) = u(X), # Note: u_0(X) = u_0 ~ 1, but u_1(X) ~ epsilon as expected
-#  e(X) = epsilon^(0)*e(X),
-#  P(X) = epsilon^(0)*P(X),
+#  e(X) = epsilon^(3/4)*e(X),
+#  P(X) = epsilon^(3/4)*P(X),
 #  chempot_on_temp(X) = sqrt(epsilon)*chempot_on_temp(X),
-#  temp(X) = epsilon^(0)*temp(X),
-#  AA = epsilon^(-1)*AA, # O(AA) = O(d_i)*O(AA=4\pi/\kappa from notes)
-#  phi(X) = epsilon^(-1/2)*phi(X), # O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(AA=4\pi/\kappa from notes)
-#  ':-diff' = ((f,dt) -> epsilon^(2)*':-diff'(f,dt)),
-#  sigma_Q = epsilon^(0)*sigma_Q,
+#  temp(X) = epsilon^(1/4)*temp(X),
+#  AA = epsilon^(-5/4)*AA, # O(AA) = O(d_i)*O(AA=4\pi/\kappa from notes)
+#  phi(X) = epsilon^(-1/4)*phi(X), # O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(AA=4\pi/\kappa from notes)
+#  ':-diff' = ((f,dt) -> epsilon^(7/4)*':-diff'(f,dt)),
+#  sigma_Q = epsilon^(1/2)*sigma_Q,
 #  eta = epsilon^(0)*eta,
 #  zeta = epsilon^(0)*zeta
 #}):
 #
 ## Remove common factors of epsilon
 #PDEs := expand([
-#  PDEs[1]*epsilon^(-10/4),
-#  PDEs[2]*epsilon^(-4/2),
-#  PDEs[3]*epsilon^(-4/2)
+#  PDEs[1]*epsilon^(-11/4),
+#  PDEs[2]*epsilon^(-5/2),
+#  PDEs[3]*epsilon^(-5/2)
 #  ]):
 #
 ## Check that we've correctly remove common factors of epsilon
@@ -274,117 +274,118 @@ P(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*e(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*P(x,t)+dif
 
 # Dissipation
 PDEs :=
-[1/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),t),t)*Gamma(x,t)^2*temp(x,t)*sigma_Q+1/ee*epsilon*diff(Gamma(x,t),t)*u(x,t)*diff(phi(x,t),x)*sigma_Q
-+1/ee*epsilon*diff(u(x,t),t)*Gamma(x,t)*diff(phi(x,t),x)*sigma_Q+1/ee*epsilon*diff(diff(phi(x,t),t),x)*Gamma(x,t)*u(x,t)*sigma_Q+1/ee^2*epsilon^2*
-diff(temp(x,t),t)*Gamma(x,t)^2*diff(chempot_on_temp(x,t),t)*sigma_Q-1/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),t),t)*temp(x,t)*sigma_Q+1/ee^2*
-epsilon^2*diff(diff(chempot_on_temp(x,t),x),x)*temp(x,t)*sigma_Q-1/ee^2*epsilon^2*diff(temp(x,t),t)*diff(chempot_on_temp(x,t),t)*sigma_Q+1/ee^2*
-epsilon^2*diff(temp(x,t),x)*diff(chempot_on_temp(x,t),x)*sigma_Q+1/ee*epsilon*diff(Gamma(x,t),x)*diff(phi(x,t),x)*sigma_Q+1/ee*epsilon*diff(diff(phi(
-x,t),x),x)*Gamma(x,t)*sigma_Q+2/ee^2*epsilon^2*diff(Gamma(x,t),x)*Gamma(x,t)*u(x,t)^2*diff(chempot_on_temp(x,t),x)*temp(x,t)*sigma_Q+diff(n(x,t),x)*
-Gamma(x,t)*u(x,t)+n(x,t)*Gamma(x,t)*diff(u(x,t),x)+n(x,t)*diff(Gamma(x,t),x)*u(x,t)+2/ee^2*epsilon^2*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)*diff(
-chempot_on_temp(x,t),x)*temp(x,t)*sigma_Q+2/ee^2*epsilon^2*diff(Gamma(x,t),x)*Gamma(x,t)*u(x,t)*diff(chempot_on_temp(x,t),t)*temp(x,t)*sigma_Q+2/ee^2
-*epsilon^2*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*diff(chempot_on_temp(x,t),x)*temp(x,t)*sigma_Q+diff(n(x,t),t)*Gamma(x,t)+n(x,t)*diff(Gamma(x,t),t)+1/
-ee^2*epsilon^2*diff(temp(x,t),x)*Gamma(x,t)^2*u(x,t)*diff(chempot_on_temp(x,t),t)*sigma_Q+1/ee^2*epsilon^2*diff(u(x,t),t)*Gamma(x,t)^2*diff(
-chempot_on_temp(x,t),x)*temp(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(temp(x,t),t)*Gamma(x,t)^2*u(x,t)*diff(chempot_on_temp(x,t),x)*sigma_Q+2/ee^2*epsilon^
-2*diff(Gamma(x,t),t)*Gamma(x,t)*diff(chempot_on_temp(x,t),t)*temp(x,t)*sigma_Q+2/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),t),x)*Gamma(x,t)^2*u(x
-,t)*temp(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),x),x)*Gamma(x,t)^2*u(x,t)^2*temp(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(temp(x,t),x
-)*Gamma(x,t)^2*u(x,t)^2*diff(chempot_on_temp(x,t),x)*sigma_Q+1/ee^2*epsilon^2*diff(u(x,t),x)*Gamma(x,t)^2*diff(chempot_on_temp(x,t),t)*temp(x,t)*
-sigma_Q = 0, 3*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^2*eta-12*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^2*u(x,
-t)*eta-10*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*eta-5*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^2*u(x,t)*
-zeta-4*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*zeta-14*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)*eta+
-10*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)*eta-18*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^3*eta-16*
-epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-8*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)*eta-16*epsilon^2*
-diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,t)^3*eta+8/d*epsilon^2*Gamma(x,t)^2*u(x,t)*diff(diff(Gamma(x,t),t),x)*eta-2/d*epsilon^2*Gamma(
-x,t)^4*u(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta-4/d*epsilon^2*Gamma(x,t)^4*u(x,t)*diff(diff(Gamma(x,t),t),x)*eta+4/d*epsilon^2*Gamma(x,t)^3*u(x,t)*
-diff(diff(u(x,t),x),x)*eta+4/d*epsilon^2*Gamma(x,t)^2*u(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta+2/d*epsilon^2*Gamma(x,t)^5*u(x,t)^3*diff(diff(u(x,t),x)
-,x)*eta+2/d*epsilon^2*Gamma(x,t)^4*u(x,t)^4*diff(diff(Gamma(x,t),x),x)*eta+4/d*epsilon^2*Gamma(x,t)^4*u(x,t)^3*diff(diff(Gamma(x,t),t),x)*eta-2/d*
-epsilon^2*Gamma(x,t)^5*u(x,t)*diff(diff(u(x,t),x),x)*eta+2/d*epsilon^2*Gamma(x,t)^5*u(x,t)^2*diff(diff(u(x,t),t),x)*eta+2/d*epsilon^2*Gamma(x,t)^4*u(
-x,t)^2*diff(diff(Gamma(x,t),t),t)*eta-12/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta+16/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t)
-,t)*Gamma(x,t)^2*eta-2/d*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*
-eta+8/d*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^2*eta-8/d*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^2*eta+6/d*epsilon^2*diff(u(x,t)
-,x)^2*Gamma(x,t)^5*u(x,t)^2*eta+8/d*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^4*eta+8/d*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*u(x,t)^2
-*eta-16*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta+4*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)*eta+3
-*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*u(x,t)^2*eta+2*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*u(x,t)*eta+16*epsilon^2
-*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,t)*eta+2*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)^3*eta-6*epsilon^2*
-diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^2*eta-2*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^2*zeta-8*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*
-u(x,t)^2*eta+4*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)*u(x,t)^2*eta-4*epsilon^2*Gamma(x,t)^5*u(x,t)^2*diff(diff(u(x,t),t),x)*eta-4*epsilon^2*Gamma(
-x,t)^4*u(x,t)^3*diff(diff(Gamma(x,t),t),x)*eta+2*epsilon^2*Gamma(x,t)^4*u(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta+4*epsilon^2*Gamma(x,t)^4*u(x,t)*diff(
-diff(Gamma(x,t),t),x)*eta+epsilon^2*Gamma(x,t)^3*u(x,t)^2*diff(diff(u(x,t),t),x)*eta+epsilon^2*Gamma(x,t)^2*u(x,t)^3*diff(diff(Gamma(x,t),t),x)*eta-2
-*epsilon^2*Gamma(x,t)^3*u(x,t)*diff(diff(u(x,t),x),x)*eta-3*epsilon^2*Gamma(x,t)^2*u(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta-5*epsilon^2*Gamma(x,t)^2*u
-(x,t)*diff(diff(Gamma(x,t),t),x)*eta-epsilon^2*Gamma(x,t)^3*u(x,t)*diff(diff(u(x,t),x),x)*zeta-epsilon^2*Gamma(x,t)^2*u(x,t)^2*diff(diff(Gamma(x,t),x
-),x)*zeta-2*epsilon^2*Gamma(x,t)^2*u(x,t)*diff(diff(Gamma(x,t),t),x)*zeta-2*epsilon^2*Gamma(x,t)^5*u(x,t)*diff(diff(u(x,t),t),t)*eta-2*epsilon^2*
-Gamma(x,t)^4*u(x,t)^2*diff(diff(Gamma(x,t),t),t)*eta+2*epsilon^2*Gamma(x,t)^3*u(x,t)*diff(diff(u(x,t),t),t)*eta+2*epsilon^2*Gamma(x,t)^2*u(x,t)^2*
-diff(diff(Gamma(x,t),t),t)*eta-2*epsilon^2*Gamma(x,t)^5*u(x,t)^3*diff(diff(u(x,t),x),x)*eta-2*epsilon^2*Gamma(x,t)^4*u(x,t)^4*diff(diff(Gamma(x,t),x)
-,x)*eta-4*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*zeta+2*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta-epsilon^2*diff
-(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*zeta+2*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta-3*epsilon^2*diff(u(x,t),x)*diff(Gamma(
-x,t),t)*Gamma(x,t)^2*eta-5*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*eta-2/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta-2/d*
-epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*eta-2/d*epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^5*eta+4/d*epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^3*eta-8/d*
-epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*eta+8/d*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-2/d*epsilon^2*u(x,t)*diff(diff(Gamma(x,t),t),x)*eta
--2/d*epsilon^2*Gamma(x,t)^5*diff(diff(u(x,t),t),x)*eta-2/d*epsilon^2*Gamma(x,t)^4*diff(diff(Gamma(x,t),t),t)*eta+4/d*epsilon^2*Gamma(x,t)^3*diff(diff
-(u(x,t),t),x)*eta+4/d*epsilon^2*Gamma(x,t)^2*diff(diff(Gamma(x,t),t),t)*eta-2/d*epsilon^2*Gamma(x,t)*diff(diff(u(x,t),t),x)*eta-6*epsilon^2*diff(u(x,
-t),x)^2*Gamma(x,t)^5*u(x,t)^2*eta-8*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^4*eta+8*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^2*
-eta+8*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*eta+2*epsilon^2*diff(u(x,t),t)^2*Gamma(x,t)^3*eta-2*epsilon^2*diff(u(x,t),t)^2*Gamma(x,t)^5*eta-
-epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^3*zeta-diff(P(x,t),t)+diff(u(x,t),x)*e(x,t)*Gamma(x,t)^2-epsilon^2*diff(diff(Gamma(x,t),x),x)*eta+diff(e(x,t),x
-)*Gamma(x,t)^2*u(x,t)+diff(u(x,t),x)*P(x,t)*Gamma(x,t)^2+Gamma(x,t)^2*u(x,t)*diff(P(x,t),x)+2*diff(Gamma(x,t),t)*e(x,t)*Gamma(x,t)+2*diff(Gamma(x,t),
-t)*P(x,t)*Gamma(x,t)+2*epsilon^2*diff(diff(Gamma(x,t),t),t)*eta+epsilon^2*diff(diff(Gamma(x,t),t),t)*zeta-2/d*epsilon^2*diff(diff(Gamma(x,t),t),t)*
-eta+2*diff(Gamma(x,t),x)*e(x,t)*Gamma(x,t)*u(x,t)+2*diff(Gamma(x,t),x)*P(x,t)*Gamma(x,t)*u(x,t)+epsilon^2*Gamma(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta
--epsilon^2*Gamma(x,t)^3*diff(diff(u(x,t),t),x)*eta+epsilon^2*Gamma(x,t)*diff(diff(u(x,t),t),x)*zeta+epsilon^2*u(x,t)*diff(diff(Gamma(x,t),t),x)*zeta-\
-4*epsilon^2*Gamma(x,t)^2*diff(diff(Gamma(x,t),t),t)*eta-epsilon^2*Gamma(x,t)^3*diff(diff(u(x,t),t),x)*zeta-epsilon^2*Gamma(x,t)^2*diff(diff(Gamma(x,t
-),t),t)*zeta+2*epsilon^2*Gamma(x,t)^4*diff(diff(Gamma(x,t),t),t)*eta+epsilon^2*Gamma(x,t)*diff(diff(u(x,t),t),x)*eta+epsilon^2*u(x,t)*diff(diff(Gamma
-(x,t),t),x)*eta+epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta+epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*eta+epsilon^2*diff(u(x,t),x)*diff(Gamma(x
-,t),t)*zeta+epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*zeta+2*epsilon^2*diff(Gamma(x,t),x)^2*Gamma(x,t)*eta-2*epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^
-3*eta-8*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-2*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)*zeta+Gamma(x,t)^2*diff(e(x,t),t)+Gamma(x,t)^2*diff(
-P(x,t),t)+4/d*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)*eta+6/d*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*
-eta+4/d*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)*eta+18/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^3*
-eta+16/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta+16/d*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,
-t)^3*eta-14/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)*eta-16/d*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u
-(x,t)*eta+20/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^2*u(x,t)*eta+16/d*epsilon^2*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(
-x,t)*eta = 1/ee*epsilon^2*diff(phi(x,t),x)*diff(chempot_on_temp(x,t),x)*u(x,t)^2*Gamma(x,t)^2*temp(x,t)*sigma_Q+1/ee*epsilon^2*diff(phi(x,t),x)*
-sigma_Q*Gamma(x,t)^2*u(x,t)*temp(x,t)*diff(chempot_on_temp(x,t),t)+ee*diff(phi(x,t),x)*n(x,t)*Gamma(x,t)*u(x,t)+epsilon*diff(phi(x,t),x)^2*sigma_Q*
-Gamma(x,t)+1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(chempot_on_temp(x,t),x), 2/d*epsilon^2*u(x,t)*Gamma(x,t)*diff(diff(u(x,t),t),x)*eta
--2/d*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*eta-2/d*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon^2*diff(u(x
-,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*eta+4/d*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*eta+2/d*epsilon^2*u(x,t)*diff(u(x,t),x)*diff(
-Gamma(x,t),t)*eta+2/d*epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*eta-2/d*epsilon^2*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^5*eta+4/d*epsilon^2*u(x
-,t)*diff(u(x,t),x)^2*Gamma(x,t)^3*eta+2/d*epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)^3*eta-2*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,
-t)^4*u(x,t)^2*eta-4*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^2*eta+2*epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(
-x,t)^4*eta-7*epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*eta-7*epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*
-eta-epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*zeta+2*epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta-
-epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*zeta-2*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^4*eta-2*
-epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^3*eta-4*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)^2*eta-2*epsilon^2
-*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^3*eta+2*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^2*eta-3*epsilon^2*diff
-(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*u(x,t)^3*eta-2*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*u(x,t)^2*eta-2*epsilon^2*diff(Gamma(x,
-t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)^4*eta-3*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^3*eta-12*epsilon^2*diff(u(x,t),x)*
-diff(Gamma(x,t),x)*Gamma(x,t)^2*u(x,t)^2*eta-epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^2*u(x,t)^2*zeta-epsilon^2*u(x,t)*diff(Gamma(x,t),
-x)*diff(u(x,t),t)*eta-epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*zeta-epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*zeta-2*epsilon^2*
-diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^3*eta-2*epsilon^2*diff(Gamma(x,t),t)^2*Gamma(x,t)*u(x,t)^3*eta-2*epsilon^2*u(x,t)*diff(u(x,t),t)^2*Gamma(x,t)^
-5*eta+2*epsilon^2*u(x,t)*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-2*epsilon^2*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)^3*eta-6*epsilon^2*u(x,t)*diff(u(x,t),x)
-^2*Gamma(x,t)^3*eta+2*epsilon^2*u(x,t)*diff(Gamma(x,t),x)^2*Gamma(x,t)*eta-epsilon^2*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^3*zeta-epsilon^2*Gamma(x,t)^2
-*u(x,t)^3*diff(diff(Gamma(x,t),t),t)*eta-epsilon^2*Gamma(x,t)^3*u(x,t)^3*diff(diff(u(x,t),t),x)*eta-epsilon^2*Gamma(x,t)^2*u(x,t)^4*diff(diff(Gamma(x
-,t),t),x)*eta-2*epsilon^2*Gamma(x,t)^3*u(x,t)^2*diff(diff(u(x,t),x),x)*eta-epsilon^2*Gamma(x,t)^2*u(x,t)^3*diff(diff(Gamma(x,t),x),x)*eta-epsilon^2*
-Gamma(x,t)^3*u(x,t)^2*diff(diff(u(x,t),t),t)*eta+epsilon^2*u(x,t)*Gamma(x,t)^2*diff(diff(Gamma(x,t),t),t)*eta+2/d*epsilon^2*u(x,t)*diff(diff(Gamma(x,
-t),t),t)*eta+2/d*epsilon^2*u(x,t)^2*diff(diff(Gamma(x,t),t),x)*eta+2/d*epsilon^2*Gamma(x,t)*diff(diff(u(x,t),x),x)*eta+2/d*epsilon^2*u(x,t)*diff(diff
-(Gamma(x,t),x),x)*eta+4/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*eta-epsilon^2*u(x,t)*Gamma(x,t)*diff(diff(u(x,t),t),x)*zeta-3*epsilon^2*u(x,t)*
-Gamma(x,t)^3*diff(diff(u(x,t),t),x)*eta+epsilon^2*u(x,t)*Gamma(x,t)^2*diff(diff(Gamma(x,t),x),x)*eta-epsilon^2*u(x,t)*Gamma(x,t)*diff(diff(u(x,t),t),
-x)*eta-4*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*eta+2*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^2*eta+2*epsilon^2*diff(
-Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*eta-6*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*eta+2*epsilon^2*diff(Gamma(x,t),x)*diff(
-Gamma(x,t),t)*Gamma(x,t)*eta-epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*zeta-epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*zeta-
-epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta+epsilon^2*Gamma(x,t)*diff(diff(u(x,t),t),t)*eta-epsilon^2*u(x,t)^2*diff(diff(Gamma(x,t),t),x)*
-eta-epsilon^2*u(x,t)^2*diff(diff(Gamma(x,t),t),x)*zeta-epsilon^2*Gamma(x,t)*diff(diff(u(x,t),x),x)*zeta-epsilon^2*u(x,t)*diff(diff(Gamma(x,t),x),x)*
-zeta-2*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*zeta+2*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*eta-4*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),
-x)*eta+2/d*epsilon^2*diff(diff(Gamma(x,t),t),x)*eta+Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*P(x,t)+Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*e(x,t)-2*epsilon^2*
-Gamma(x,t)*diff(diff(u(x,t),x),x)*eta-epsilon^2*u(x,t)*diff(diff(Gamma(x,t),x),x)*eta-epsilon^2*u(x,t)*diff(diff(Gamma(x,t),t),t)*eta-epsilon^2*u(x,t
-)*diff(diff(Gamma(x,t),t),t)*zeta-epsilon^2*Gamma(x,t)^3*diff(diff(u(x,t),t),t)*eta+epsilon^2*Gamma(x,t)^2*diff(diff(Gamma(x,t),t),x)*eta+diff(P(x,t)
-,x)-epsilon^2*diff(diff(Gamma(x,t),t),x)*eta-epsilon^2*diff(diff(Gamma(x,t),t),x)*zeta+Gamma(x,t)^2*diff(u(x,t),t)*P(x,t)+Gamma(x,t)^2*diff(u(x,t),t)
-*e(x,t)+u(x,t)*diff(P(x,t),t)-2/d*epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon^2*u(x,t)*diff(u(x,t),x)*diff(Gamma(
-x,t),t)*Gamma(x,t)^2*eta-2/d*epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon^2*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),
-t)*Gamma(x,t)^2*eta+2/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^4*eta+2/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x
-,t)^4*u(x,t)^3*eta-2/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,t)^4*u(x,t)^2*eta+4/d*epsilon^2*diff(u(x,t),x)*diff(Gamma(x,t),x)*Gamma(x,
-t)^2*u(x,t)^2*eta+2/d*epsilon^2*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)^2*eta+2/d*epsilon^2*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*
-u(x,t)^3*eta+2/d*epsilon^2*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta = 1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*Gamma(x,t)^2*u(x,t)*
-temp(x,t)*diff(chempot_on_temp(x,t),x)+1/ee*epsilon^2*diff(phi(x,t),x)*diff(chempot_on_temp(x,t),t)*Gamma(x,t)^2*temp(x,t)*sigma_Q+ee*diff(phi(x,t),x
-)*n(x,t)*Gamma(x,t)-1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(chempot_on_temp(x,t),t)-1/ee*epsilon^2*diff(phi(x,t),x)*diff(
-chempot_on_temp(x,t),x)*u(x,t)^3*Gamma(x,t)^2*temp(x,t)*sigma_Q-1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*Gamma(x,t)^2*u(x,t)^2*temp(x,t)*diff(
-chempot_on_temp(x,t),t)-ee*diff(phi(x,t),x)*n(x,t)*Gamma(x,t)*u(x,t)^2-1/ee*epsilon^2*u(x,t)*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(chempot_on_temp(
-x,t),x)]:
+[2/ee^2*epsilon^2*diff(Gamma(x,t),t)*diff(chempot_on_temp(x,t),x)*temp(x,t)*Gamma(x,t)*u(x,t)*sigma_Q+2/ee^2*epsilon^2*diff(Gamma(x,t),x)*diff(
+chempot_on_temp(x,t),x)*temp(x,t)*Gamma(x,t)*u(x,t)^2*sigma_Q+2/ee^2*epsilon^2*diff(u(x,t),x)*diff(chempot_on_temp(x,t),x)*temp(x,t)*Gamma(x,t)^2*u(x
+,t)*sigma_Q+2/ee^2*epsilon^2*diff(Gamma(x,t),x)*diff(chempot_on_temp(x,t),t)*temp(x,t)*Gamma(x,t)*u(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(diff(
+chempot_on_temp(x,t),t),t)*temp(x,t)*Gamma(x,t)^2*sigma_Q+1/ee*epsilon*diff(diff(phi(x,t),t),x)*Gamma(x,t)*u(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(
+chempot_on_temp(x,t),t)*diff(temp(x,t),t)*Gamma(x,t)^2*sigma_Q+1/ee*epsilon*diff(Gamma(x,t),t)*diff(phi(x,t),x)*u(x,t)*sigma_Q+1/ee*epsilon*diff(u(x,
+t),t)*diff(phi(x,t),x)*Gamma(x,t)*sigma_Q+n(x,t)*diff(Gamma(x,t),x)*u(x,t)+diff(n(x,t),x)*Gamma(x,t)*u(x,t)+n(x,t)*Gamma(x,t)*diff(u(x,t),x)+diff(n(x
+,t),t)*Gamma(x,t)+n(x,t)*diff(Gamma(x,t),t)+1/ee^2*epsilon^2*diff(u(x,t),x)*diff(chempot_on_temp(x,t),t)*temp(x,t)*Gamma(x,t)^2*sigma_Q+1/ee^2*
+epsilon^2*diff(u(x,t),t)*diff(chempot_on_temp(x,t),x)*temp(x,t)*Gamma(x,t)^2*sigma_Q+2/ee^2*epsilon^2*diff(Gamma(x,t),t)*diff(chempot_on_temp(x,t),t)
+*temp(x,t)*Gamma(x,t)*sigma_Q+2/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),t),x)*temp(x,t)*Gamma(x,t)^2*u(x,t)*sigma_Q+1/ee^2*epsilon^2*diff(diff(
+chempot_on_temp(x,t),x),x)*temp(x,t)*Gamma(x,t)^2*u(x,t)^2*sigma_Q+1/ee^2*epsilon^2*diff(chempot_on_temp(x,t),x)*diff(temp(x,t),t)*Gamma(x,t)^2*u(x,t
+)*sigma_Q+1/ee^2*epsilon^2*diff(chempot_on_temp(x,t),x)*diff(temp(x,t),x)*Gamma(x,t)^2*u(x,t)^2*sigma_Q+1/ee^2*epsilon^2*diff(chempot_on_temp(x,t),t)
+*diff(temp(x,t),x)*Gamma(x,t)^2*u(x,t)*sigma_Q+1/ee*epsilon*diff(Gamma(x,t),x)*diff(phi(x,t),x)*sigma_Q+1/ee^2*epsilon^2*diff(chempot_on_temp(x,t),x)
+*diff(temp(x,t),x)*sigma_Q-1/ee^2*epsilon^2*diff(chempot_on_temp(x,t),t)*diff(temp(x,t),t)*sigma_Q+1/ee*epsilon*diff(diff(phi(x,t),x),x)*Gamma(x,t)*
+sigma_Q+1/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),x),x)*temp(x,t)*sigma_Q-1/ee^2*epsilon^2*diff(diff(chempot_on_temp(x,t),t),t)*temp(x,t)*
+sigma_Q = 0,
+-epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^2*zeta-epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)^3*eta+epsilon*diff(diff(Gamma(x,t),t),x)
+*u(x,t)*zeta+epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)*zeta+epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^2*eta-epsilon*diff(u(x,t),x)^2*Gamma(x,t)^3
+*zeta-2*epsilon*diff(u(x,t),t)^2*Gamma(x,t)^5*eta+8*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*eta+2*epsilon*diff(u(x,t),t)^2*Gamma(x,t)^3*eta-8*
+epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-2*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)*zeta-2*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^3*eta+2*epsilon*diff
+(Gamma(x,t),x)^2*Gamma(x,t)*eta+2*diff(Gamma(x,t),x)*e(x,t)*Gamma(x,t)*u(x,t)+2*diff(Gamma(x,t),x)*P(x,t)*Gamma(x,t)*u(x,t)-2/d*epsilon*diff(diff(
+Gamma(x,t),t),t)*eta+epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*zeta+epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*zeta+epsilon*diff(Gamma(x,t),x)*diff(u(
+x,t),t)*eta+epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta+epsilon*diff(diff(Gamma(x,t),t),x)*u(x,t)*eta+epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)*eta
++2*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^4*eta-4*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^2*eta-epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t
+)^3*zeta-12/d*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta+16/d*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*eta-2/d*epsilon*
+diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*eta+2/d*epsilon*diff(diff(u(x,t),t),x)*
+Gamma(x,t)^5*u(x,t)^2*eta+2/d*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^4*u(x,t)^2*eta+2/d*epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^4*u(x,t)
+^4*eta+2/d*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^5*u(x,t)^3*eta+4/d*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^4*u(x,t)^3*eta-2/d*epsilon*diff
+(diff(Gamma(x,t),x),x)*Gamma(x,t)^4*u(x,t)^2*eta-2/d*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^5*u(x,t)*eta-4/d*epsilon*diff(diff(Gamma(x,t),t),x)*
+Gamma(x,t)^4*u(x,t)*eta+4/d*epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^2*u(x,t)^2*eta+4/d*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^3*u(x,t)*eta+8
+/d*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^2*u(x,t)*eta+8/d*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*u(x,t)^2*eta+8/d*epsilon*diff(Gamma(x,t),
+x)^2*Gamma(x,t)^3*u(x,t)^4*eta+6/d*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)^2*eta-8/d*epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^2*eta+8/d*
+epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^2*eta-16*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-16*epsilon*diff(u(x,t),x)
+*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-8*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)*eta+4*epsilon*diff(Gamma(x,t),x)*diff(u(x,t
+),x)*Gamma(x,t)^4*u(x,t)*eta+16*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,t)*eta+2*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)
+*Gamma(x,t)*u(x,t)^3*eta+3*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^2*eta+3*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)
+^2*u(x,t)^2*eta+2*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*u(x,t)*eta-12*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)*eta-\
+10*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*eta-5*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)*zeta-4*epsilon
+*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*zeta-14*epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)*eta+10*epsilon*diff(
+Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)*eta-18*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u(x,t)^3*eta-16*epsilon*diff(Gamma(x,t
+),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,t)^3*eta-diff(P(x,t),t)+2*diff(Gamma(x,t),t)*e(x,t)*Gamma(x,t)+diff(e(x,t),x)*Gamma(x,t)^2*u(x,t)+diff(P(x,t
+),x)*Gamma(x,t)^2*u(x,t)+2*diff(Gamma(x,t),t)*P(x,t)*Gamma(x,t)+diff(u(x,t),x)*e(x,t)*Gamma(x,t)^2+diff(u(x,t),x)*P(x,t)*Gamma(x,t)^2+epsilon*diff(
+diff(Gamma(x,t),t),t)*zeta-epsilon*diff(diff(Gamma(x,t),x),x)*eta+2*epsilon*diff(diff(Gamma(x,t),t),t)*eta+diff(P(x,t),t)*Gamma(x,t)^2+diff(e(x,t),t)
+*Gamma(x,t)^2+18/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u(x,t)^3*eta+16/d*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^
+3*u(x,t)^3*eta+16/d*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-14/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u
+(x,t)*eta-16/d*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^3*u(x,t)*eta+20/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,
+t)*eta+16/d*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)*eta+6/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*
+eta+4/d*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)*eta+4/d*epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)*eta-2/d*
+epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta-8*epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^4*eta-6*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)
+^2*eta+8*epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)^3*u(x,t)^2*eta-6*epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^2*eta-2*epsilon*diff(Gamma(x,t),x)^2
+*Gamma(x,t)*u(x,t)^2*zeta-8*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)^3*u(x,t)^2*eta+4*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)*u(x,t)^2*eta+2*epsilon*
+diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta-5*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*eta-3*epsilon*diff(u(x,t),x)*diff(Gamma(x
+,t),t)*Gamma(x,t)^2*eta-4*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*zeta+2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta-
+epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*zeta-2*epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^4*u(x,t)^4*eta-2*epsilon*diff(diff(u(x,t)
+,x),x)*Gamma(x,t)^5*u(x,t)^3*eta-4*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^4*u(x,t)^3*eta-4*epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)^5*u(x,t)^
+2*eta+2*epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^4*u(x,t)^2*eta+4*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^4*u(x,t)*eta+epsilon*diff(diff(
+Gamma(x,t),t),x)*Gamma(x,t)^2*u(x,t)^3*eta+epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)^3*u(x,t)^2*eta-3*epsilon*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^2
+*u(x,t)^2*eta-2*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^3*u(x,t)*eta-5*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^2*u(x,t)*eta-epsilon*diff(diff
+(Gamma(x,t),x),x)*Gamma(x,t)^2*u(x,t)^2*zeta-epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^3*u(x,t)*zeta-2*epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^
+2*u(x,t)*zeta-2*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^4*u(x,t)^2*eta-2*epsilon*diff(diff(u(x,t),t),t)*Gamma(x,t)^5*u(x,t)*eta+2*epsilon*diff(
+diff(Gamma(x,t),t),t)*Gamma(x,t)^2*u(x,t)^2*eta+2*epsilon*diff(diff(u(x,t),t),t)*Gamma(x,t)^3*u(x,t)*eta-8/d*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)^
+3*eta+8/d*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-2/d*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^5*eta+4/d*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^3*eta-2/d
+*epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)^5*eta-2/d*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^4*eta+4/d*epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t
+)^3*eta+4/d*epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^2*eta-2/d*epsilon*diff(diff(Gamma(x,t),t),x)*u(x,t)*eta-2/d*epsilon*diff(diff(u(x,t),t),x)*
+Gamma(x,t)*eta-2/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*eta =
+1/ee*epsilon^2*diff(phi(x,t),x)*Gamma(x,t)^2*u(x,t)^2*diff(chempot_on_temp(x,t),x)
+*temp(x,t)*sigma_Q+1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*Gamma(x,t)^2*u(x,t)*temp(x,t)*diff(chempot_on_temp(x,t),t)+ee*diff(phi(x,t),x)*n(x,t)*
+Gamma(x,t)*u(x,t)+epsilon*diff(phi(x,t),x)^2*sigma_Q*Gamma(x,t)+1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(chempot_on_temp(x,t),x),
+Gamma
+(x,t)^2*u(x,t)*diff(u(x,t),x)*e(x,t)+Gamma(x,t)^2*u(x,t)*diff(u(x,t),x)*P(x,t)+2/d*epsilon*diff(diff(Gamma(x,t),t),x)*eta-4*epsilon*diff(Gamma(x,t),x
+)*diff(u(x,t),x)*eta-2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*zeta+2*epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*eta-epsilon*u(x,t)*diff(diff(Gamma(
+x,t),t),t)*eta-epsilon*u(x,t)*diff(diff(Gamma(x,t),t),t)*zeta+epsilon*diff(diff(u(x,t),t),t)*Gamma(x,t)*eta-epsilon*u(x,t)*diff(diff(Gamma(x,t),x),x)
+*eta-epsilon*diff(diff(Gamma(x,t),t),x)*u(x,t)^2*zeta-epsilon*diff(diff(Gamma(x,t),t),x)*u(x,t)^2*eta-2*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)*eta
+-epsilon*diff(diff(Gamma(x,t),x),x)*u(x,t)*zeta-epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)*zeta-epsilon*diff(diff(u(x,t),t),t)*Gamma(x,t)^3*eta+
+epsilon*diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^2*eta-epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*zeta+2/d*epsilon*u(x,t)*diff(Gamma(
+x,t),x)*diff(u(x,t),t)*eta+2/d*epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta-2/d*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*eta-2/d*
+epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*eta+4/d*epsilon*diff(Gamma(x,t),t)*
+diff(u(x,t),t)*Gamma(x,t)^2*eta+2/d*epsilon*u(x,t)*diff(diff(u(x,t),t),x)*Gamma(x,t)*eta-2/d*epsilon*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^5*eta+4/d*
+epsilon*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^3*eta+2/d*epsilon*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)^3*eta-2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*
+Gamma(x,t)^4*u(x,t)^4*eta-2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^3*eta-2*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t
+)^4*u(x,t)^3*eta-4*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)^2*eta+2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u(x,t)^2*
+eta-2*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*u(x,t)^4*eta-3*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^3*eta-3*
+epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*u(x,t)^3*eta-2*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*u(x,t)^2*eta-12*epsilon*diff
+(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)^2*eta-epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)^2*zeta-2*epsilon*diff(Gamma(x,t
+),t)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-4*epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*u(x,t)^2*eta+2*epsilon*u(x,t)*diff(u(x,t),x)*
+diff(Gamma(x,t),t)*Gamma(x,t)^4*eta-7*epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^2*eta-7*epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,
+t),t)*Gamma(x,t)^2*eta-epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^2*zeta+2*epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,
+t)^4*eta+diff(P(x,t),x)-2*epsilon*diff(Gamma(x,t),t)^2*Gamma(x,t)*u(x,t)^3*eta-6*epsilon*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^3*eta+2*epsilon*u(x,t)*
+diff(Gamma(x,t),x)^2*Gamma(x,t)*eta-epsilon*u(x,t)*diff(u(x,t),x)^2*Gamma(x,t)^3*zeta-2*epsilon*u(x,t)*diff(u(x,t),t)^2*Gamma(x,t)^5*eta+2*epsilon*u(
+x,t)*diff(Gamma(x,t),t)^2*Gamma(x,t)*eta-epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*zeta-epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*zeta-
+epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*eta-epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*eta-4*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*
+Gamma(x,t)^3*eta+2*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*eta+2*epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^4*eta-6*epsilon*
+diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*eta+2*epsilon*diff(Gamma(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)*eta-epsilon*diff(diff(Gamma(x,t),t),x)*
+zeta-epsilon*diff(diff(Gamma(x,t),t),x)*eta+Gamma(x,t)^2*diff(u(x,t),t)*e(x,t)+Gamma(x,t)^2*diff(u(x,t),t)*P(x,t)+u(x,t)*diff(P(x,t),t)+2/d*epsilon*
+diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u(x,t)^4*eta+2/d*epsilon*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*u(x,t)^3*eta-2/d*epsilon*diff(
+Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^4*u(x,t)^2*eta+4/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*Gamma(x,t)^2*u(x,t)^2*eta+2/d*epsilon*diff(Gamma
+(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^3*eta+2/d*epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^5*u(x,t)^2*eta+2/d*epsilon*diff(Gamma(x,t),t)*
+diff(u(x,t),t)*Gamma(x,t)^4*u(x,t)^2*eta-2/d*epsilon*u(x,t)*diff(u(x,t),x)*diff(Gamma(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon*u(x,t)*diff(u(x,t),x)*diff
+(Gamma(x,t),t)*Gamma(x,t)^2*eta-2/d*epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^4*eta+4/d*epsilon*u(x,t)*diff(Gamma(x,t),x)*diff(u(x,
+t),t)*Gamma(x,t)^2*eta-epsilon*diff(u(x,t),x)*diff(u(x,t),t)*Gamma(x,t)^3*zeta-epsilon*diff(Gamma(x,t),t)*diff(u(x,t),t)*Gamma(x,t)^2*zeta-epsilon*
+diff(diff(Gamma(x,t),t),x)*Gamma(x,t)^2*u(x,t)^4*eta-epsilon*diff(diff(u(x,t),t),x)*Gamma(x,t)^3*u(x,t)^3*eta-epsilon*diff(diff(Gamma(x,t),x),x)*
+Gamma(x,t)^2*u(x,t)^3*eta-2*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)^3*u(x,t)^2*eta-epsilon*diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^2*u(x,t)^3*eta-
+epsilon*diff(diff(u(x,t),t),t)*Gamma(x,t)^3*u(x,t)^2*eta-epsilon*u(x,t)*diff(diff(u(x,t),t),x)*Gamma(x,t)*zeta-3*epsilon*u(x,t)*diff(diff(u(x,t),t),x
+)*Gamma(x,t)^3*eta+epsilon*u(x,t)*diff(diff(Gamma(x,t),x),x)*Gamma(x,t)^2*eta-epsilon*u(x,t)*diff(diff(u(x,t),t),x)*Gamma(x,t)*eta+epsilon*u(x,t)*
+diff(diff(Gamma(x,t),t),t)*Gamma(x,t)^2*eta+2/d*epsilon*diff(diff(Gamma(x,t),t),x)*u(x,t)^2*eta+2/d*epsilon*u(x,t)*diff(diff(Gamma(x,t),t),t)*eta+2/d
+*epsilon*diff(diff(Gamma(x,t),x),x)*u(x,t)*eta+2/d*epsilon*diff(diff(u(x,t),x),x)*Gamma(x,t)*eta+4/d*epsilon*diff(Gamma(x,t),x)*diff(u(x,t),x)*eta-2*
+epsilon*diff(u(x,t),x)^2*Gamma(x,t)^5*u(x,t)^3*eta-2*epsilon*diff(Gamma(x,t),x)^2*Gamma(x,t)*u(x,t)^3*eta
+= 1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*
+Gamma(x,t)^2*u(x,t)*temp(x,t)*diff(chempot_on_temp(x,t),x)+1/ee*epsilon^2*diff(phi(x,t),x)*Gamma(x,t)^2*diff(chempot_on_temp(x,t),t)*temp(x,t)*
+sigma_Q+ee*diff(phi(x,t),x)*n(x,t)*Gamma(x,t)-1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(chempot_on_temp(x,t),t)-1/ee*epsilon^2*diff(phi(
+x,t),x)*Gamma(x,t)^2*u(x,t)^3*diff(chempot_on_temp(x,t),x)*temp(x,t)*sigma_Q-1/ee*epsilon^2*diff(phi(x,t),x)*sigma_Q*Gamma(x,t)^2*u(x,t)^2*temp(x,t)*
+diff(chempot_on_temp(x,t),t)-ee*diff(phi(x,t),x)*n(x,t)*Gamma(x,t)*u(x,t)^2-1/ee*epsilon^2*u(x,t)*diff(phi(x,t),x)*sigma_Q*temp(x,t)*diff(
+chempot_on_temp(x,t),x)]:
 
 cleaner_PDES := [
 diff(n(x,t)*Gamma(x,t),t)+diff(n(x,t)*u(x,t)*Gamma(x,t),x) = 0,
@@ -612,7 +613,7 @@ A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v
 B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
 C = AA*d*d1*d2*Gamma*n0*(u0+v0),
 F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0,
-G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*0*(zeta+2*eta*(1-1/d)))
+G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
 
 0=A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
