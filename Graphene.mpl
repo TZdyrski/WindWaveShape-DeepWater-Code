@@ -578,7 +578,66 @@ simplify(%):
 
 CodeTools:-Test(%,[0=0,0=0,0=0],label="Check cleaner form of first-order solutions", quiet=true):
 
-## Verify cleaner form is equivalent
+## Verify cleaner form is equivalent (with derivatives)
+
+# Only consider third-order equation
+pdes[2]:
+
+# Combine equations assuming travelling waves
+Gamma*AA*n0*d*diff(%[1],x) + diff(%[2],x)+u0*diff(%[2],t__0)
+  -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(1+d)*diff(%[3],x)):
+
+# Insert first-order solutions
+eval['recurse'](%, {
+  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
+  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)),
+  u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
+):
+
+## Replace argument with right-moving coordinate
+result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
+AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
+
+## Cleaner form of KdV
+coefficients:=
+{
+A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
+B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
+C = AA*d*d1*d2*Gamma*n0*(u0+v0),
+F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0,
+G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
+}:
+
+# Define KdV-Burgers eq
+KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+# Define for conventience
+U2 := u__2(x,t__0,t__1):
+# Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
+# terms), cleaner compat equations
+(d-u0^2)*Gamma^4*(d+1)*P0*(-v0p*v0m*diff(U2,x,x)+(v0p+v0m)*diff(U2,x,t__0)-diff(U2,t__0,t__0))=diff(KdVB,X):
+convert(%,D):
+eval['recurse'](%, coefficients):
+
+compat := %:
+
+# Compare to cleaner equations
+result - compat:
+lhs(%)-rhs(%)=0:
+
+# We need the definitions for both left and right moving waves
+eval(%, {
+v0p = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+v0m = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) - 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)}):
+
+eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/ derivatives)", quiet=true):
+
+## Verify cleaner form is equivalent (without derivatives)
 
 # Only consider third-order equation
 pdes[2]:
@@ -607,15 +666,6 @@ result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/
 AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
 ## Cleaner form of KdV
-coefficients:=
-{
-A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
-B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
-C = AA*d*d1*d2*Gamma*n0*(u0+v0),
-F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0,
-G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
-}:
-
 0=A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
 eval['recurse'](%, coefficients):
 
@@ -630,7 +680,7 @@ eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
 expand(%):
-CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV", quiet=true):
+CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o derivatives)", quiet=true):
 
 ## Generate solution
 
