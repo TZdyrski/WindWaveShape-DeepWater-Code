@@ -58,6 +58,36 @@
 ## Display different times on a single plot
 #plots[display]({p1,p2,p3,p4}, title=`Density profile at t=0,0.2,0.4,0.6`);
 #
+#
+## Define number of points per unit length
+#ppu:=5:
+#
+## Generate function n and sample entropy divergence ($\partial_{\mu}s^{\mu} = (\partial_x n)^2$)
+#N := subs(pds:-value(output = listprocedure), n1(r,t)):
+#entropy_div := ((r,t) -> (256*(N(r+1/125,t) - N(r-1/125,t)))^2)/350:
+#int_entropy_div := (t -> add(entropy_div(1/(ppu+0.01)*j, t),
+#  j=ppu*(-10)..ppu*(10))):
+#
+## Plot entropy divergence vs x and t surface plot
+#A := Array([seq([seq(entropy_div(1/(ppu+0.01)*j, (1/20)*k), j =
+#  ppu*(-10)..ppu*10)], k = 0 ..  20)],datatype=float[8]):
+#plots[surfdata](A, axes=box);
+#
+## Plot density and entropy divergence at different times
+#plot_list := []:
+#for time_t in [0.1,0.6,1.2] do
+#  plot(entropy_div(r,time_t),r=-10..10, color="green"):
+#  plot_list := [op(plot_list), %]:
+#  plot(N(r,time_t),r=-10..10, color="red"):
+#  plot_list := [op(plot_list), %]:
+#end do:
+#
+#plots[display](plot_list);
+#
+## Plot integrated entropy divergence
+#plot(int_entropy_div(t),t=0.1..2):
+#plots[display](%);
+#
 #quit:
 
 #with(Physics):
