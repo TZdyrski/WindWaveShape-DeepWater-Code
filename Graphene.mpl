@@ -696,7 +696,7 @@ eval['recurse'](%, {
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
-## Replace argument with right-moving coordinate
+## Replace argument with left-moving coordinate
 result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
 AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
@@ -762,7 +762,7 @@ eval['recurse'](%, {
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
-# Replace argument with right-moving coordinate
+# Replace argument with left-moving coordinate
 result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
 AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
