@@ -615,6 +615,15 @@ end proc:
 Graphene:-Graphene(2, 't_num'=2):
 pdes := %:
 
+# Fermi-regime?
+fermi := false:
+
+if fermi then
+  Fermi := 1:
+else
+  Fermi := 0:
+end if:
+
 # Remove extra factors of Gamma
 pdes := map(x -> [x[1]/Gamma,x[2],x[3]*Gamma,x[4]], pdes):
 pdes := eval(pdes, Gamma = 1/sqrt(1-u__0(x,t__0,t__1)^2)):
@@ -656,14 +665,13 @@ CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
 
 # Move to lhs
 # Thermodynamic Relations
-eval(pdes, {
+eval['recurse'](pdes, {
   e0 = P0*d,
   e__1 =       ((x,t0,t1) -> P__1(x,t0,t1)*d),
-  chempot__1 = ((x,t0,t1) -> n__1(x,t0,t1)*Pi/4/ln(2)/T0),
-  temp__1 =    ((x,t0,t1) -> n__1(x,t0,t1)*Pi*P0*(d+1)/9/d/n0/Zeta(3)/T0^2),
+  chempot__1 = ((x,t0,t1) -> mu0*(n__1(x,t0,t1)/n0-P__1(x,t0,t1)/P0*(d-1)/(d+1))),
+  temp__1 =    ((x,t0,t1) -> T0*(chempot__1(x,t0,t1)/mu0-1/2*C__0/C__1*(mu0/T0)^2*(n__2(x,t0,t1)/n0*(d+1)-P__2(x,t0,t1)/P0*d+chempot__1(x,t0,t1)^2/mu0^2*d*(d+1)/2+2*C__1/C__0*d*(T0/mu0)^2*(chempot__1(x,t0,t1)/mu0)+3*C__2/C__0*(T0/mu0)^4))),
   e__2 =       ((x,t0,t1) -> P__2(x,t0,t1)*d)
 }):
-
 pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 {Gamma = 1/sqrt(1-u0^2),
@@ -679,73 +687,21 @@ simplify(%):
 
 CodeTools:-Test(%,[0=0,0=0,0=0],label="Check cleaner form of first-order solutions", quiet=true):
 
-## Verify cleaner form is equivalent (with derivatives)
+## Verify cleaner form is equivalent (assuming n__2,u__2,P__2 right moving waves at speed v0)
 
 # Only consider third-order equation
 pdes[2]:
 
 # Combine equations assuming travelling waves
-Gamma*AA*n0*d*diff(%[1],x) + diff(%[2],x)+u0*diff(%[2],t__0)
-  -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(1+d)*diff(%[3],x)):
+DiracEq:=
+Gamma*AA*n0*d*%[1]+%[2]*(1+u0*v0)
+  -Gamma*%[3]*(v0*(u0^2+d) + u0*(d+1)):
 
-# Insert first-order solutions
-eval['recurse'](%, {
-  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
-  n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)),
-  u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
-):
-
-## Replace argument with left-moving coordinate
-result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
-AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
-
-## Cleaner form of KdV
-coefficients:=
-{
-A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
-B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
-C = AA*d*d1*d2*Gamma*n0*(u0+v0),
-F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0,
-G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
-}:
-
-# Define KdV-Burgers eq
-KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
-# Define for conventience
-U2 := u__2(x,t__0,t__1):
-# Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
-# terms), cleaner compat equations
-(d-u0^2)*Gamma^4*(d+1)*P0*(-v0p*v0m*diff(U2,x,x)+(v0p+v0m)*diff(U2,x,t__0)-diff(U2,t__0,t__0))=diff(KdVB,X):
-convert(%,D):
-eval['recurse'](%, coefficients):
-
-compat := %:
-
-# Compare to cleaner equations
-result - compat:
-lhs(%)-rhs(%)=0:
-
-# We need the definitions for both left and right moving waves
-eval(%, {
-v0p = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
-v0m = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) - 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)}):
-
-eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
-eval(%, Gamma = 1/sqrt(1-u0^2)):
-
-radnormal(%):
-expand(%):
-CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/ derivatives)", quiet=true):
-
-## Verify cleaner form is equivalent (without derivatives)
-
-# Only consider third-order equation
 pdes[2]:
+FermiTerms:=-Gamma*%[2]*(1+u0*v0)+Gamma^2*%[3]*(v0*(u0^2+d)+u0*(d+1))
+  +AA*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 
-# Combine equations assuming travelling waves
-Gamma*AA*n0*d*%[1] + %[2]*(1+v0*u0) -
-  Gamma*%[3]*(v0*(u0^2+d) + u0*(1+d)):
+(u0+v0)*DiracEq+Fermi/2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
 
 # Travelling wave solutions
 eval(%, {
@@ -758,22 +714,40 @@ eval(%, {
 eval['recurse'](%, {
   v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)),
+  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 # Replace argument with left-moving coordinate
-result := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
+result_assume := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
 AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
 ## Cleaner form of KdV
-0=A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+coefficients:=
+{
+A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
+B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
+C = AA*d*d1*d2*Gamma*n0*(u0+v0),
+F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0+Fermi*((d+1)/n0*Gamma^2*(u0+v0)/(1+u0*v0)*((1+u0*v0)*(2*u0*v0+1+u0^2)-(u0+v0)*(v0*(u0^2+d)+u0*(1+d)))*C__1/C__0*(T0/mu0)^2*P0/d),
+G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
+}:
+
+# Define KdV-Burgers eq
+KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+# Don't add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
+# terms), cleaner compat equations: these terms drop out automatically
+# since we assumed u2,n2,etc were right moving waves at the correct
+# phase speed
+0=(u0+v0)*KdVB-(1+u0*v0)^2*Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB,X)
+  +(1+u0*v0)^3*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*AA^2*d*n0*sigma_Q/ee^2:
+
+convert(%,D):
 eval['recurse'](%, coefficients):
 
-compat := %:
+compat_assume := %:
 
 # Compare to cleaner equations
-result - compat:
+result_assume - compat_assume:
 lhs(%)-rhs(%)=0:
 
 eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
@@ -781,7 +755,72 @@ eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
 expand(%):
-CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o derivatives)", quiet=true):
+CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (assuming right-moving)", quiet=true):
+
+# Verify cleaner form is equivalent (w/o assuming n__2,u__2,P__2 right moving waves at speed v0)
+
+# Only consider third-order equation
+pdes[2]:
+
+# Combine equations assuming travelling waves
+DiracEq:=
+Gamma*AA*n0*d*diff(%[1],x) +diff(%[2],x)+u0*diff(%[2],t__0)
+  -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(d+1)*diff(%[3],x)):
+
+pdes[2]:
+FermiTerms:=-Gamma*(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma^2*((u0^2+d)*diff(%[3],t__0)+u0*(d+1)*diff(%[3],x))
+  +AA*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
+
+diff(DiracEq,t__0) + u0*diff(DiracEq,x)
+  +Fermi/2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
+  +2*u0*diff(FermiTerms,x,t__0)+u0^2*diff(FermiTerms,t__0$2)):
+
+# Insert first-order solutions
+eval['recurse'](%, {
+  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
+  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
+):
+
+## Replace argument with left-moving coordinate
+result_gen := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
+AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
+
+## Cleaner form of KdV
+# Define KdV-Burgers eq
+KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+KdVB__deriv := diff(KdVB,X):
+# Define for conventience
+U2 := u__2(x,t__0,t__1):
+# Define eqn for higher order terms
+HOT := Gamma^4*(d+1)*P0*(d-u0^2)*(-v0p*v0m*diff(U2,x$2)+(v0p+v0m)*diff(U2,x,t__0)-diff(U2,t__0$2)):
+# Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
+# terms), cleaner compat equations
+diff(HOT,t__0)+u0*diff(HOT,x)-Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
+  =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB__deriv,X$2)
+  +(1+u0*v0)^3*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*AA^2*d*n0*sigma_Q/ee^2:
+
+convert(%,D):
+eval['recurse'](%, coefficients):
+
+compat_gen := %:
+
+# Compare to cleaner equations
+result_gen - compat_gen:
+lhs(%)-rhs(%)=0:
+
+# We need the definitions for both left and right moving waves
+eval(%, {
+v0p = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+v0m = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) - 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)}):
+
+eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o assuming right-moving)", quiet=true):
 
 ## Generate solution
 
@@ -803,7 +842,7 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o derivatives)", qui
 
 ## Dissipationless
 #sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - (v+F/A)*t__1))^2, %):
-#compat := eval(compat, {sigma_Q=0,eta=0,zeta=0}):
+#coefficients := eval(coefficients, {sigma_Q=0,eta=0,zeta=0}):
 
 # Dissipative
 ## Plus
@@ -864,8 +903,8 @@ eval['recurse'](%, {
 #print(evalf(%)):
 
 # Verify solution
-eval(compat,n1 = unapply(sol,X,t__1)):
-lhs(%)-rhs(%):
+eval(KdVB,n1 = unapply(sol,X,t__1)):
+eval(%, coefficients):
 verify(%,0,simplify):
 CodeTools:-Test(%, true, label="Verify Soliton Solution", quiet=true):
 
