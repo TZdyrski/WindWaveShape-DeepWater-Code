@@ -727,15 +727,15 @@ AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 ## Cleaner form of KdV
 coefficients:=
 {
-A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
-B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
-C = 1/3*AA*d*d1*d2*Gamma*n0*(u0+v0),
-F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0+Fermi*((d+1)/n0*Gamma^2*(u0+v0)/(1+u0*v0)*((1+u0*v0)*(2*u0*v0+1+u0^2)-(u0+v0)*(v0*(u0^2+d)+u0*(1+d)))*C__1/C__0*(T0/mu0)^2*P0/d),
-G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
+A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(2-u0*(u0-v0))-u0*(1+u0*v0)^2),
+B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(-AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)+Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
+C = -1/3*AA*d*d1*d2*Gamma*n0*(u0+v0),
+F = Gamma^3*(v0+u0)*((u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA-P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0-Fermi*((d+1)/n0*Gamma^2*(u0+v0)/(1+u0*v0)*((1+u0*v0)*(2*u0*v0+1+u0^2)-(u0+v0)*(v0*(u0^2+d)+u0*(1+d)))*C__1/C__0*(T0/mu0)^2*P0/d),
+G = -d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
 
 # Define KdV-Burgers eq
-KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1)):
 # Don't add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations: these terms drop out automatically
 # since we assumed u2,n2,etc were right moving waves at the correct
@@ -791,7 +791,7 @@ AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
 
 ## Cleaner form of KdV
 # Define KdV-Burgers eq
-KdVB := A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1):
+KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C*D[1,1,1](n1)(X,t__1) + G*D[1,1](n1)(X,t__1)):
 KdVB__deriv := diff(KdVB,X):
 # Define for conventience
 U2 := u__2(x,t__0,t__1):
