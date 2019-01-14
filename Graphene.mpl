@@ -665,6 +665,12 @@ CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
 
 ## Check cleaner form of first-order solutions
 
+# Define thermodynamic expansion of pressure P in terms of mu and T
+# P = abs(mu_0)^(d+1)*(C__0+eps*C__1*(T/mu)^2+eps^2*C__2*(T/mu)^4)
+C__0 := 8*surfNsphere__dMinus1/(2*Pi*hbar*v__F)*(1/(2*(d+1)*d)):
+C__1 := 8*surfNsphere__dMinus1/(2*Pi*hbar*v__F)*(Pi^2/12):
+C__2 := 8*surfNsphere__dMinus1/(2*Pi*hbar*v__F)*(7*Pi^4/720):
+
 # Move to lhs
 # Thermodynamic Relations
 eval['recurse'](pdes, {
