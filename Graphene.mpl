@@ -484,7 +484,7 @@ Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
 PDEs := eval(PDEs,%):
 
 # Insert electric potential
-phi = unapply(AA/(-ee)*(n(x,t) + epsilon*d1*d2*diff(n(x,t),x,x)),x,t):
+phi = unapply(AA/(-ee)*(n(x,t) + 1/3*epsilon*d1*d2*diff(n(x,t),x,x)),x,t):
 PDEs := eval(PDEs,%):
 
 # Insert definition of chempot_on_temp
@@ -727,7 +727,7 @@ coefficients:=
 {
 A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(u0*(u0-v0)-2)+u0*(1+u0*v0)^2),
 B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)-Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
-C = AA*d*d1*d2*Gamma*n0*(u0+v0),
+C = 1/3*AA*d*d1*d2*Gamma*n0*(u0+v0),
 F = Gamma^3*(v0+u0)*(-(u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA+P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0+Fermi*((d+1)/n0*Gamma^2*(u0+v0)/(1+u0*v0)*((1+u0*v0)*(2*u0*v0+1+u0^2)-(u0+v0)*(v0*(u0^2+d)+u0*(1+d)))*C__1/C__0*(T0/mu0)^2*P0/d),
 G = d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
