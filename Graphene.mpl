@@ -479,12 +479,12 @@ expand(% - cleaner_PDES):
 
 CodeTools:-Test(%, [0,0,0], label="Verify form of PDEs", quiet=true):
 
-# Insert definition of Gamma
-Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
+# Insert electric potential
+phi = unapply(AA/(-ee)*(Gamma(x,t)*n(x,t) + 1/3*epsilon*d1*d2*diff(Gamma(x,t)*n(x,t),x,x)),x,t):
 PDEs := eval(PDEs,%):
 
-# Insert electric potential
-phi = unapply(AA/(-ee)*(n(x,t) + 1/3*epsilon*d1*d2*diff(n(x,t),x,x)),x,t):
+# Insert definition of Gamma
+Gamma = unapply(1/sqrt(1-u(x,t)^2),x,t):
 PDEs := eval(PDEs,%):
 
 # Insert definition of chempot_on_temp
@@ -675,9 +675,9 @@ eval['recurse'](pdes, {
 pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 {Gamma = 1/sqrt(1-u0^2),
-v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
 n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)+_F3(t__1)+_F4(x-u0*t__0,t__1)),
-P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma*_F4(x-u0*t__0,t__1)),
+P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma^2*_F4(x-u0*t__0,t__1)),
 u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+_F1(t__1))}:
 
 eval['recurse'](pdes[1],%):
@@ -694,12 +694,12 @@ pdes[2]:
 
 # Combine equations assuming travelling waves
 DiracEq:=
-Gamma*AA*n0*d*%[1]+%[2]*(1+u0*v0)
+Gamma^2*AA*n0*d*%[1]+%[2]*(1+u0*v0)
   -Gamma*%[3]*(v0*(u0^2+d) + u0*(d+1)):
 
 pdes[2]:
 FermiTerms:=-Gamma*%[2]*(1+u0*v0)+Gamma^2*%[3]*(v0*(u0^2+d)+u0*(d+1))
-  +AA*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
+  +AA*Gamma*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 
 (u0+v0)*DiracEq+Fermi/2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
 
@@ -712,24 +712,23 @@ eval(%, {
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 # Replace argument with left-moving coordinate
-result_assume := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
-AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
+result_assume := subs((u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
 
 ## Cleaner form of KdV
 coefficients:=
 {
-A = (u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)^2*(d*(u0+v0)*(2-u0*(u0-v0))-u0*(1+u0*v0)^2),
-B = (u0+v0)*Gamma/(1+u0*v0)^3/n0^2*(-AA*(1+u0*v0)*n0^2*(d^2*(u0+v0)^2+d*(u0*v0*(1-3*u0^2)+(1+v0^2)*(1-2*u0^2))-(1+u0*v0)^2)+Gamma*(u0+v0)*(d+1)*P0*(3*u0*(1+u0*v0)^3+d^2*(u0+v0)^3-d*(u0+v0)*(3*(1+u0*v0)^2+(u0+v0)*(u0*(1+3*u0*v0)-2*v0)))),
-C = -1/3*AA*d*d1*d2*Gamma*n0*(u0+v0),
-F = Gamma^3*(v0+u0)*((u0*v0+1)*((d+1)*(u0+v0)-3*u0*(1+u0*v0))*d*n0^2*AA-P0*(d+1)*Gamma*(d^2*(v0+u0)^3-(v0+u0)*((6*u0^2-2)*v0^2+(3*u0^3+5*u0)*v0+u0^2+3)*d+3*u0*(u0*v0+1)^3))*U1/(u0*v0+1)^2/n0-Fermi*((d+1)/n0*Gamma^2*(u0+v0)/(1+u0*v0)*((1+u0*v0)*(2*u0*v0+1+u0^2)-(u0+v0)*(v0*(u0^2+d)+u0*(1+d)))*C__1/C__0*(T0/mu0)^2*P0/d),
-G = -d*Gamma*(1+u0*v0)/n0*(AA^2*n0^2*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
+A = 2*(u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)*(v0*(d-u0^2)+u0*(d-1)),
+B = Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*((1+u0*v0)^2-3*d*(u0+v0)^2),
+C = -1/3*AA*d*d1*d2*n0*(u0+v0)/(1+u0*v0),
+F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +Fermi/d*C__1/C__0*(T0/mu0)^2*(v0^2*(d-u0^2)+2*u0*v0*(d-1)+d*u0^2-1)),
+G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
 }:
 
 # Define KdV-Burgers eq
@@ -739,7 +738,7 @@ KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C
 # since we assumed u2,n2,etc were right moving waves at the correct
 # phase speed
 0=(u0+v0)*KdVB-(1+u0*v0)^2*Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB,X)
-  +(1+u0*v0)^3*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*AA^2*d*n0*sigma_Q/ee^2:
+  +(1+u0*v0)^2*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*n0^2*AA^2*d/n0*sigma_Q/ee^2:
 
 convert(%,D):
 eval['recurse'](%, coefficients):
@@ -750,7 +749,7 @@ compat_assume := %:
 result_assume - compat_assume:
 lhs(%)-rhs(%)=0:
 
-eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
+eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
@@ -764,12 +763,12 @@ pdes[2]:
 
 # Combine equations assuming travelling waves
 DiracEq:=
-Gamma*AA*n0*d*diff(%[1],x) +diff(%[2],x)+u0*diff(%[2],t__0)
+Gamma^2*AA*n0*d*diff(%[1],x) +diff(%[2],x)+u0*diff(%[2],t__0)
   -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(d+1)*diff(%[3],x)):
 
 pdes[2]:
 FermiTerms:=-Gamma*(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma^2*((u0^2+d)*diff(%[3],t__0)+u0*(d+1)*diff(%[3],x))
-  +AA*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
+  +AA*Gamma*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
 
 diff(DiracEq,t__0) + u0*diff(DiracEq,x)
   +Fermi/2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
@@ -777,15 +776,14 @@ diff(DiracEq,t__0) + u0*diff(DiracEq,x)
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
+  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(1+d)/n0*(u0+v0)^2/(1+u0*v0)^2 - AA*n0/Gamma/(1+u0*v0))*n__1(x,t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 ## Replace argument with left-moving coordinate
-result_gen := subs((-u0*(d-1)/(-u0^2+d)+1/2*AA*n0^2*u0/Gamma/P0/ (d+1)/(1-u0^2/d)+1/2/(1-u0^2/d)/Gamma^2/d^(1/2)*(4+4*AA*d*Gamma*n0^2/P0/(d+1)+
-AA^2*d*Gamma^2*n0^4*u0^2/P0^2/(d+1)^2)^(1/2))*t__0+x=X,%):
+result_gen := subs((u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
 
 ## Cleaner form of KdV
 # Define KdV-Burgers eq
@@ -799,7 +797,7 @@ HOT := Gamma^4*(d+1)*P0*(u0^2-d)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__0)
 # terms), cleaner compat equations
 diff(HOT,t__0)+u0*diff(HOT,x)-Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
   =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB__deriv,X$2)
-  +(1+u0*v0)^3*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*AA^2*d*n0*sigma_Q/ee^2:
+  +(1+u0*v0)^2*Fermi/2*Gamma^2*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*n0^2*AA^2*d/n0*sigma_Q/ee^2:
 
 convert(%,D):
 eval['recurse'](%, coefficients):
@@ -812,10 +810,10 @@ lhs(%)-rhs(%)=0:
 
 # We need the definitions for both left and right moving waves
 eval(%, {
-v0p = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2),
-v0m = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) - 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)}):
+v0p = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
+v0m = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))}):
 
-eval(%, v0 = -u0*(d-1)/(d-u0^2) +AA*n0^2*u0/(2*Gamma*P0*(d+1)*(1-u0^2/d)) + 1/(1-u0^2/d)/Gamma^2/sqrt(d)*sqrt(1+AA*d*Gamma*n0^2/P0/(d+1) + AA^2*d*Gamma^2*n0^4*u0^2/4/P0^2/(d+1)^2)):
+eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
