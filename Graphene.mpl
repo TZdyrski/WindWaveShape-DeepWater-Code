@@ -794,7 +794,7 @@ KdVB__deriv := diff(KdVB,X):
 # Define for conventience
 U2 := u__2(x,t__0,t__1):
 # Define eqn for higher order terms
-HOT := Gamma^4*(d+1)*P0*(d-u0^2)*(-v0p*v0m*diff(U2,x$2)+(v0p+v0m)*diff(U2,x,t__0)-diff(U2,t__0$2)):
+HOT := Gamma^4*(d+1)*P0*(u0^2-d)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__0)+diff(U2,t__0$2)):
 # Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations
 diff(HOT,t__0)+u0*diff(HOT,x)-Fermi/2*Gamma*C__0/C__1*sigma_Q/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
