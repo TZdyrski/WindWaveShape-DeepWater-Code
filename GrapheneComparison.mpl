@@ -748,6 +748,17 @@ expand(%):
 
 CodeTools:-Test(%,0):
 
+# Double check cleaner form of U0=0 KdV equation
+S0Lin^2-BBeta0^2+eps*NuTrav(x-v*t)*(1-Xi)*(2*S0Lin^2-4/3*Xi+4*BBeta0^2):
+% - FLin:
+
+eval(%, {d=2,a=5,b=3}):
+eval(%, U0=0):
+
+expand(%):
+
+CodeTools:-Test(%,0):
+
 # Simplify form of KdV
 A := (S0Lin^2-BBeta0^2)/eps:
 B := N0^2*2*(1-Xi)*AA/3/P0 +BBeta0^2*(1+(2*d+a)/(d+1)-2*Xi*(d+1+b)/(d+1)):
