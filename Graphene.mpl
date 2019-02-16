@@ -862,7 +862,7 @@ eval(%, {u0=0,
 #  u0=1/sqrt(d)*sqrt(1-lambda^2*d/2 + lambda*d*sqrt(1-1/d + lambda^2/4)),
 #  lambda=AA*n0^2/P0/(d+1)
 #}):
-eval(%, AA=4*Pi*alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
+eval(%, AA=alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 eval(%, u0 = 0):
 # Calculate values of nondimensional parameters (denoted by primes in comments)
