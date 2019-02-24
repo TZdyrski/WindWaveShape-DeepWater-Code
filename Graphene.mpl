@@ -616,7 +616,7 @@ Graphene:-Graphene(2, 't_num'=2):
 pdes := %:
 
 # Fermi-regime?
-fermi := true:
+fermi := false:
 
 if fermi then
   Fermi := 1:
@@ -851,56 +851,159 @@ sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*
 # Apply coefficients
 sol := eval['recurse'](sol, coefficients):
 
-# Print -G to match notation in paper
-{A_ = A, B_ = B, C_ = C, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
-T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha}:
-eval(%, coefficients):
-eval(%, {u0=0,
-  v0 = 1/sqrt(d)*sqrt(1+d*AA*n0^2/P0/(d+1))
-}):
-#eval['recurse'](%, {v0=0,
-#  u0=1/sqrt(d)*sqrt(1-lambda^2*d/2 + lambda*d*sqrt(1-1/d + lambda^2/4)),
-#  lambda=AA*n0^2/P0/(d+1)
-#}):
-eval(%, AA=alpha*hbar*cc*d1*d2/kappa/(d1+d2)):
-eval(%, Gamma = 1/sqrt(1-u0^2)):
-eval(%, u0 = 0):
-# Calculate values of nondimensional parameters (denoted by primes in comments)
-eval['recurse'](%, {
-  # Define units
-  l__ee = 1, # normalize electron mean-free path 100 nm (Lucas2018hydrodynamics)
-  v__F = 1, # normalize Fermi velocity 1e8cm/s
-  k__B = 1, # normalize boltzmann constant
-  hbar = 1, # normalize planck's constant
-  # Define conversion factors
-  l__conv = 1e-5, # (100  nm)/(1 cm) = 1e-5 convert cm to l__ee
-  K__conv = 4.37, # k_B/(hbar*c) = 437/K/cm
-  # Define other physical constants
-  epsilon0 = 8.85e-14/l__conv, # vacuum permitivity in F/cm
-  k__e = 1/4/Pi/epsilon0,  # Coulomb constant in SI units
-  cc=300*v__F, # speed of light 3e10 cm/s = 300*v_F
-  alpha=4/(4/alpha0+ln(10^4/T0kelvin)), # renormalized (screened) electromagnetic coupling
-  alpha0=1, # bare electromagnetic coupling constant
-  ee=sqrt(hbar*cc*alpha/k__e), # e = sqrt(alpha hbar c/k__e)
-  # Dimensionless parameters
-  d=2, # dimension
-  epsilon_var=0.01, # magnitude of perturbation
+
+## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ee = hbar = v__F = k__B = 1
+
+# Define values of independent variables we can choose
+nondim_vars :=
+{
+  d = 2,
+  epsilon_var = 0.01,
+  T0 = 1.243,
+  n0 = 1.0,
+  d1 = 0.95,
+  d2 = 0.95,
   kappa=66.5, # dielectric constant (dimensioneless)
-  # Specify parameters
-  d1=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
-  d2=3e-3/l__conv*epsilon_var^(5/4), # 3e-3cm = 30um gate distance (usually 3um: https://doi.org/10.1103/PhysRevLett.114.016603)
-  n0=1e8*l__conv^2*epsilon_var^(-1),  # 1e8 cm^-2 (10.1088/1361-648X/aaa274)
-  T0kelvin=30, # T0 in kelvin
-  T0=T0kelvin*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4), # 30 K: T0' = (k__B T0)/(hbar v__F)*l__ee = (k__B T0)/(hbar c)*(c/v__F)*(1 cm)*l_ee/(1 cm) = T0*K__conv*l__conv*(c/v__F)
-  # Parameters in terms of other parameters
-  P0=T0^3*3*Zeta(3)/Pi,  # P0' = (k_B T0)^3/(hbar v_F)^3*l__ee^3*3*Zeta(3)/Pi = T0'^3*3*Zeta(3)/Pi
-  mu0=Pi*n0/4/ln(2)/T0, # mu0' = n0/(k_B T0)*(hbar v__F)^2*Pi/4/ln(2)/(hbar v__F)*l__ee = n0'/T0'*Pi/4/ln(2)
-  sigma_Q = ee^2*0.76/32/Pi*ln(1e4*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4)/T0)^2*epsilon_var^(-1/2), # sigma_Q' = sigma_Q*hbar/ee^2 = 0.76/32/Pi*ln(1e4 K/T0)^2 = 0.76/32/Pi*ln(1e4*cc/v__F*K__conv*l__conv*epsilon_var^(-1/4)/T0)^2 (https://doi.org/10.1103/PhysRevB.78.085416)
-  zeta=0,
-  eta=0
-}):
+  u0 = 0,
+#  u0 = (d*(AA*n0^2+P0*d+P0)*(AA*d*n0^2+P0*d+P0))^(1/2)/d/(AA*n0^2+P0*d+P0), # This gives v0=0
+  U1 = 0
+}:
+
+# Define values of independent variable set by nature; note: T0__cutoff is dependent on
+# epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
+{
+  T0__cutoff = 131/epsilon_var^(1/4), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ee / k__B
+  cc = 300, # speed of light c = 300 v_F
+  alpha0 = 1 # bare coupling constant for graphene
+}:
+eval(%, nondim_vars):
+nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+
+# Calculate values of dependent variables; note: sigma_Q is a another
+# dimensionless parameter, so we needed to choose its relation to epsilon_var
+# (see paper for discussion)
+{
+  alpha = 4/(4/alpha0+ln(T0__cutoff/T0)), # renormalized (screened) electromagnetic coupling
+  P0 = T0^3*3*Zeta(3)/Pi,
+  mu0 = Pi*n0/4/ln(2)/T0,
+  Gamma = 1/sqrt(1-u0^2),
+  sigma_Q = ee^2*0.76/32/Pi*ln(T0__cutoff/T0)^2*epsilon_var^(-1/2), # https://doi.org/10.1103/PhysRevB.78.085416
+  zeta = 0, # Ignore these
+  eta = 0 # Ignore these
+}:
+eval(%, nondim_vars):
+nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+
+# Calculate variables of common groupings
+{
+  AA=alpha*cc*d1*d2/kappa/(d1+d2)
+}:
+eval(%, nondim_vars):
+nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+
+# Calculate speed (of soliton or background flow, depending on whether we chose v0=0 or u0=0)
+{
+  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))
+}:
+eval(%, nondim_vars):
+nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+
+## Calculate values of coefficients and quantities of interest
+# Display -G to match notation in paper
+{A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
+T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff}:
+
+eval(%, coefficients):
+eval(%, nondim_vars): # give nondimensional, order-1 results
+
 #print(%):
 #print(evalf(%)):
+
+
+## Specify values of dimesionful variables
+{
+  d = d,
+  epsilon_var = epsilon_var,
+  T0 = T0/k__B*hbar*v__F/l__ee*epsilon_var^(1/4),
+  n0 = n0/l__ee^d*epsilon_var^((d+2)/4),
+  d1 = d1*l__ee*epsilon_var^(-(d+3)/4),
+  d2 = d2*l__ee*epsilon_var^(-(d+3)/4),
+  kappa=kappa,
+  u0 = u0*v__F,
+  U1 = U1*v__F*epsilon_var,
+  T0__cutoff = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(1/4),
+  cc = cc*v__F,
+  alpha0 = alpha0,
+  alpha = alpha,
+  P0 = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^((d+1)/4),
+  mu0 = mu0*hbar*v__F/l__ee*epsilon_var^(3/4),
+  Gamma = Gamma,
+  sigma_Q = sigma_Q/hbar*epsilon_var^(1/2),
+  zeta = zeta*hbar/l__ee^d,
+  eta = eta*hbar/l__ee^d,
+  AA = AA*hbar*v__F*l__ee*epsilon_var^(-(d+3)/4),
+  v0 = v0*v__F,
+  xi = l__ee*epsilon_var^(-(d+5)/4) # characteristic length, inverse of partial_x
+}:
+dim_vars := map(x->lhs(x) = eval(rhs(x), nondim_vars), %):
+
+## Display variables in units of (meters, seconds, kilograms, kelvin)
+physical_units := {
+  l__ee = 1e-7, # electron-electron mean-free path 100 nm = 1e-7 m
+  v__F = 1e6, # Fermi velocity 1e8 m / s
+  k__B = 1.38e-23, # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
+  hbar = 1.05e-34 # Planck's constant 6.6e-30 cm^2 kg / s
+}:
+
+#eval(dim_vars, physical_units): # express answers in terms of (m, s, kg, K)
+#print(%):
+#print(evalf(%)):
+
+## Convert nondim, order-1 vars to dimensionful, non-order-1 vars
+nondim_to_dim := {
+  d = d,
+  epsilon_var = epsilon_var,
+  T0 = T0__dim*k__B/hbar/v__F*l__ee/epsilon_var^(1/4),
+  n0 = n0__dim*l__ee^d/epsilon_var^((d+2)/4),
+  d1 = d1__dim/l__ee/epsilon_var^(-(d+3)/4),
+  d2 = d2__dim/l__ee/epsilon_var^(-(d+3)/4),
+  kappa=kappa,
+  u0 = u0__dim/v__F,
+  U1 = U1__dim/v__F/epsilon_var,
+  T0__cutoff = T0__cutoff__dim*k__B/hbar/v__F*l__ee/epsilon_var^(1/4),
+  cc = cc__dim/v__F,
+  alpha0 = alpha0,
+  alpha = alpha,
+  P0 = P0__dim/hbar/v__F*l__ee^(d+1)/epsilon_var^((d+1)/4),
+  mu0 = mu0__dim/hbar/v__F*l__ee/epsilon_var^(3/4),
+  Gamma = Gamma,
+  sigma_Q = sigma_Q__dim*hbar/epsilon_var^(1/2),
+  zeta = zeta__dim/hbar*l__ee^d,
+  eta = eta__dim/hbar*l__ee^d,
+  AA=AA__dim/hbar/v__F/l__ee/epsilon_var^(-(d+3)/4),
+  v0 = v0__dim/v__F,
+  xi__dim = l__ee*epsilon_var^(-(d+5)/4) # characteristic length, inverse of partial_x
+}:
+
+## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
+# $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
+{width = sqrt(12*C/B/c1)*xi__dim, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A),
+decay_time = 1/epsilon_var*45/4*A*C/G/B/c1*xi__dim/v__F,
+v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)) }:
+
+# Write observables in terms of amplitude
+eval(%, c1 = amplitude/n0_*n0/epsilon_var):
+
+eval(%, coefficients):
+eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
+#eval(%, nondim_vars): # eval any remaining nondim quantities like $d$ or $kappa$
+#eval(%, physical_units): # express answers in terms of (m, s, kg, K)
+eval(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0:
+
+# Simplify the epsilon_var powers
+frontend(simplify, [%], [{`+`,`*`},{epsilon_var}]) assuming epsilon_var>0,d>0,d::integer:
+
+#print(%):
 
 # Verify solution
 eval(KdVB,n1 = unapply(sol,X,t__1)):
