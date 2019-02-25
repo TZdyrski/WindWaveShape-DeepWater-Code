@@ -7,6 +7,35 @@
 # 15 January 2019
 
 #############
+### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0
+Fermi := 1:
+
+coefficients:=
+{
+A = 2*(u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)*(v0*(d-u0^2)+u0*(d-1)),
+B = Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*((1+u0*v0)^2-3*d*(u0+v0)^2),
+C = -1/3*AA*d*d1*d2*n0*(u0+v0)/(1+u0*v0),
+F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +Fermi/d*C__1/C__0*(T0/mu0)^2*(v0^2*(d-u0^2)+2*u0*v0*(d-1)+d*u0^2-1)),
+G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q/ee^2+Gamma^2*(u0+v0)^2*(zeta+2*eta*(1-1/d)))
+}:
+
+v0 - eps*F/A:
+
+eval(%, coefficients):
+eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+eval(%, {u0 = U__B - eps*U1, P0 = P0 - eps*Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)}):
+v0__1 := convert(taylor(%, eps=0,2),polynom):
+v0__0 := convert(taylor(%, eps=0,1),polynom):
+
+v0__1 - v0__0:
+
+expand(%):
+simplify(%):
+
+CodeTools:-Test(%,0):
+
+#############
 ### Verify KdV coefficients are positive
 
 ### Verify KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is positive
