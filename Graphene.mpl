@@ -648,9 +648,9 @@ eval(entropy_div[2], Gamma = 1/sqrt(1-u0^2)):
 eval(%,u0=0):
 
 # Known form of entropy divergence for u0=0
-D[1](s__1)(x,t__0,t__1) = 1/T0*AA^2/ee^2*D[1](n__1)(x,t__0,t__1)^2*sigma_Q+2/ee^2*(D[1](chempot__1)(x,t__0,t__1)/T0-mu0/T0^2*D[1](temp__1)(x,t__0,
-t__1))*sigma_Q*AA*D[1](n__1)(x,t__0,t__1)-2/T0/d*D[1](u__1)(x,t__0,t__1)^2*eta+2/T0*D[1](u__1)(x,t__0,t__1)^2*eta+T0/ee^2*(D[1](chempot__1)(x,t__0,
-t__1)/T0-mu0/T0^2*D[1](temp__1)(x,t__0,t__1))^2*sigma_Q+1/T0*D[1](u__1)(x,t__0,t__1)^2*zeta:
+D[1](s__1)(x,t__0,t__1) =
+(D[1](chempot__1)(x,t__0,t__1)-mu0/T0*D[1](temp__1)(x,t__0,t__1)+AA*D[1](n__1)(x,t__0,t__1))^2*sigma_Q/ee^2/T0
++1/T0*D[1](u__1)(x,t__0,t__1)^2*(zeta+2*eta*(1-1/d)):
 
 verify(%,%%,simplify):
 CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
