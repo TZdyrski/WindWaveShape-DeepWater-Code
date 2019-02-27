@@ -677,7 +677,7 @@ pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 {Gamma = 1/sqrt(1-u0^2),
 v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
 n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)+_F3(t__1)+_F4(x-u0*t__0,t__1)),
-P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma^2*_F4(x-u0*t__0,t__1)),
+P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma^2*_F4(x-u0*t__0,t__1)),
 u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+_F1(t__1))}:
 
 eval['recurse'](pdes[1],%):
@@ -714,7 +714,7 @@ eval(%, {
 eval['recurse'](%, {
   v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
@@ -778,7 +778,7 @@ diff(DiracEq,t__0) + u0*diff(DiracEq,x)
 eval['recurse'](%, {
   v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/Gamma^2)/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
