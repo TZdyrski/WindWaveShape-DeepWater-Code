@@ -3525,7 +3525,6 @@ CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
 #C__1 := 8*surfNsphere__dMinus1/(2*Pi*hbar*v__F)*(Pi^2/12):
 #C__2 := 8*surfNsphere__dMinus1/(2*Pi*hbar*v__F)*(7*Pi^4/720):
 
-# Move to lhs
 # Thermodynamic Relations
 eval['recurse'](pdes, {
   e0 = P0*d,
@@ -3537,6 +3536,8 @@ eval['recurse'](pdes, {
   e__2 =       ((x,t0,t1) -> P__2(x,t0,t1)*d)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
+
+# Move to lhs
 pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 {Gamma = 1/sqrt(1-u0^2),
