@@ -74,6 +74,31 @@ convert(%, signum):
 
 CodeTools:-Test(%,{0}):
 
+# Verify expansion of P(n) for isothermal (dT = 0) case
+{
+  mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0/C__0),
+  mu0 = P0/n0*(d+1),
+  mu1 = mu0/d*(n1/n0 - C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-1)),
+  mu2 = mu0/d*(n2/n0 - mu1^2/mu0^2*(d)*(d-1)/2 - C__1/C__0*(d-1)/(d+1)*(d-2)*mu1/mu0*(T0/mu0)^2*delta(m,-1) - C__2/C__0*(d-3)/(d+1)*(T0/mu0)^4*delta(m,-1) - C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-2)),
+  P0 = abs(n0)^(1+1/d)/(d+1)^(1+1/d)/abs(C__0)^(1/d)*signum(C__0),
+  P1 = P0*(n1/n0*(d+1)/d + C__1/C__0/d*(T0/mu0)^2*delta(m,-1)),
+  P2 = P0*(n2/n0*(d+1)/d + n1^2/n0^2*(d+1)/2/d^2 + C__1/C__0*(d-1)/d^2*(T0/mu0)^2*(n1/n0 - 3/2*C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2)*delta(m,-1) + 3*C__2/C__0/d*(T0/mu0)^4*delta(m,-1) + 1/d*C__1/C__0*(T0/mu0)^2*delta(m,-2))
+}:
+
+eval['recurse'](%, FermiExpansion):
+
+eval(%, {T1=0,T2=0}): # Isothermal implies dynamic temperature T1=0, T2=0
+
+eval(%, m=-1):
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+combine(%, powers):
+simplify(%) assuming mu0::real, d::integer, d>0:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
 ## Dirac Regime abs(mu) << T
 
 # Expansion of P(mu,T) and n(mu,T) in terms of mu0, mu1, T0, T1, etc
@@ -125,6 +150,30 @@ map(x->lhs(x)-rhs(x),%):
 expand(%):
 convert(%, signum):
 simplify(%) assuming mu0::real, d::integer, d>0, T0::positive:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
+# Verify expansion of P(n) for isothermal (dT = 0) case
+{
+  mu0 = n0/2/C__1/T0^(d-1),
+  mu1 = mu0*(n1/n0 - 2*C__2/C__1*(mu0/T0)^2*delta(m,1)),
+  mu2 = mu0*(n2/n0 - 2*C__2/C__1*3*mu1/mu0*(mu0/T0)^2*delta(m,1) - 3*C__3/C__1*(mu0/T0)^4*delta(m,1) - 2*C__2/C__1*(mu0/T0)^2*delta(m,2)),
+  P0 = P0,
+  P1 = P0*(n0^2/4/C__0/C__1/T0^(2*d)*delta(m,1)),
+  P2 = P0*(n0*n1/2/C__0/C__1/T0^(2*d)*delta(m,1) - 3/16*C__2/C__0/C__1^4/T0^(4*d)*n0^4*delta(m,1) + n0^2/4/C__0/C__1/T0^(2*d)*delta(m,2))
+}:
+
+eval['recurse'](%, DiracExpansion):
+
+eval(%, {T1=0,T2=0}): # Isothermal implies dynamic temperature T1=0, T2=0
+
+eval(%, m=1):
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+combine(%, powers):
+simplify(%) assuming T0::positive, d::integer, d>0:
 convert(%, signum):
 
 CodeTools:-Test(%,{0}):
