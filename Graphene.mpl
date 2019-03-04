@@ -3529,10 +3529,10 @@ CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
 eval['recurse'](pdes, {
   e0 = P0*d,
   e__1 =       ((x,t0,t1) -> P__1(x,t0,t1)*d),
-  chempot__1 = ((x,t0,t1) -> mu0*(n__1(x,t0,t1)/n0-P__1(x,t0,t1)/P0*(d-1)/(d+1)
-                               -2/(d+1)*C__1/C__0*(mu0/T0)^2*delta(m,1))*delta(abs(m),1)),
-  temp__1 =    ((x,t0,t1) -> T0*((chempot__1(x,t0,t1)/mu0-1/2*C__0/C__1*(mu0/T0)^2*(n__2(x,t0,t1)/n0*(d+1)-P__2(x,t0,t1)/P0*d+chempot__1(x,t0,t1)^2/mu0^2*d*(d+1)/2+2*C__1/C__0*d*(T0/mu0)^2*(chempot__1(x,t0,t1)/mu0)+3*C__2/C__0*(T0/mu0)^4))*delta(m,-1)
-                               + 1/(d+1)*(P__1(x,t0,t1)/P0-C__1/C__0*(m0/T0)^2)*delta(m,1))*delta(abs(m),1)),
+  chempot__1 = ((x,t0,t1) -> mu0*(n__1(x,t0,t1)/n0/d*(1+delta(m,-1)*(d-1)) - P__1(x,t0,t1)/P0*(d-1)/(d+1)*delta(m,-1))*Heaviside(-m)
+                            +mu0*(n__1(x,t0,t1)/n0 - P__1(x,t0,t1)/P0*(d-1)/(d+1) + (mu0/T0)^2*(C__1/C__0*(d-1)/(d+1)-2*C__2/C__1)*delta(m,1))*Heaviside(m)),
+  temp__1 =    ((x,t0,t1) -> T0*(-(d-1)*chempot__1(x,t0,t1)/mu0+d/2*C__0/C__1*(mu0/T0)^2*(P__2(x,t0,t1)/P0-n__2(x,t0,t1)/n0*(d+1)/d-chempot__1(x,t0,t1)^2/mu0^2*(d+1)/2-3/d*C__2/C__0*(T0/mu0)^4))*delta(m,-1)*Heaviside(-m)
+                            +T0/(d+1)*(P__1(x,t0,t1)/P0-C__1/C__0*(mu0/T0)^2*delta(m,1))*Heaviside(m)),
   e__2 =       ((x,t0,t1) -> P__2(x,t0,t1)*d)
 }):
 eval(%, nondim_orders): # Apply nondim_orders

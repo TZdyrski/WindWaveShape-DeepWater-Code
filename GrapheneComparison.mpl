@@ -6,6 +6,129 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 15 January 2019
 
+######
+### Check Thermo expansion
+
+# Define a Kronecker delta function
+# Source: https://stackoverflow.com/questions/15389034/is-there-a-kronecker-symbol-in-maple
+delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be compared
+  `if`(m=n,1,0), # if they can be compared, check for equality
+  'procname'(m,n)): # otherwise, return delta(m,n)
+
+## Fermi Regime abs(mu) >> T
+
+# Expansion of P(mu,T) and n(mu,T) in terms of mu0, mu1, T0, T1, etc
+FermiExpansion := {
+  P0 = abs(mu0)^(d+1)*C__0,
+  n0 = abs(mu0)^d*signum(mu0)*C__0*(d+1),
+  P1 = P0*(mu1/mu0*(d+1) + C__1/C__0*(T0/mu0)^2*delta(m,-1)),
+  n1 = n0*(mu1/mu0*(d) + C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-1)),
+  P2 = P0*(mu2/mu0*(d+1) + mu1^2/mu0^2*(d+1)*d/2 + C__1/C__0*(2*T1/T0 + (d-1)*mu1/mu0)*(T0/mu0)^2*delta(m,-1) + C__2/C__0*(T0/mu0)^4*delta(m,-1) + C__1/C__0*(T0/mu0)^2*delta(m,-2)),
+  n2 = n0*(mu2/mu0*(d) + mu1^2/mu0^2*(d)*(d-1)/2 + C__1/C__0*(d-1)/(d+1)*(2*T1/T0 + (d-2)*mu1/mu0)*(T0/mu0)^2*delta(m,-1) + C__2/C__0*(d-3)/(d+1)*(T0/mu0)^4*delta(m,-1) + C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-2))
+}:
+
+# Verify expansion of P(mu,T) and n(mu,T) in terms of mu0, mu1, T0, T1, etc
+{P = abs(mu)^(d+1)*(C__0+epsilon^(-m)*C__1*(T/mu)^2+epsilon^(-2*m)*C__2*(T/mu)^4+epsilon^(-3*m)*C__3*(T/mu)^6)}:
+% union {n = diff(rhs(%[1]), mu)} assuming mu <> 0, mu::real:
+
+convert(%, signum) assuming mu::real:
+
+eval(%, {
+  signum(mu) = signum(mu0), # abs(mu) > abs(epsilon*mu1+epsilon^2*mu2), so simplify this first
+  P = P0 + epsilon*P1 + epsilon^2*P2,
+  n = n0 + epsilon*n1 + epsilon^2*n2,
+  mu = mu0 + epsilon*mu1 + epsilon^2*mu2,
+  T = T0 + epsilon*T1 + epsilon^2*T2
+}):
+
+eval['recurse'](%, FermiExpansion):
+
+eval(%, m=-1):
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+map(taylor, %, epsilon=0, 3):
+map(convert, %, polynom):
+convert(%, signum):
+simplify(%) assuming mu0::real, d::integer:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
+# Test inversion of expansion, mu(n,P) and T(n,P)
+{
+  mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0/C__0),
+  T0 = abs(mu0)*sqrt(C__0/C__1*(P1/P0*d-n1/n0*(d+1)))*delta(m,-1) +abs(mu0)*sqrt(C__0/C__1*(P2/P0*d-n2/n0*(d+1)-n1^2/n0^2*(d+1)/d/2))*delta(m,-2),
+  mu1 = mu0*(n1/n0/d*(1+delta(m,-1)*(d-1)) - P1/P0*(d-1)/(d+1)*delta(m,-1)),
+  T1 = T0*(-(d-1)*mu1/mu0+d/2*C__0/C__1*(mu0/T0)^2*(P2/P0-n2/n0*(d+1)/d-mu1^2/mu0^2*(d+1)/2-3/d*C__2/C__0*(T0/mu0)^4))*delta(m,-1)+T1*delta(m,-2),
+  mu2 = mu0/d*(n2/n0 - mu1^2/mu0^2*d*(d-1)/2 - C__1/C__0*(d-1)/(d+1)*(2*T1/T0 + (d-2)*mu1/mu0)*(T0/mu0)^2*delta(m,-1) - C__2/C__0*(d-3)/(d+1)*(T0/mu0)^4*delta(m,-1) - C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-2))
+}:
+
+eval['recurse'](%, FermiExpansion):
+
+eval(%, m=-1): # Valid for m<0 integer
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+simplify(%) assuming mu0::real, d::integer, d>0, T0::positive:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
+## Dirac Regime abs(mu) << T
+
+# Expansion of P(mu,T) and n(mu,T) in terms of mu0, mu1, T0, T1, etc
+DiracExpansion := {
+  P0 = T0^(d+1)*C__0,
+  n0 = 2*T0^(d-1)*mu0*C__1,
+  P1 = P0*(T1/T0*(d+1) + C__1/C__0*(mu0/T0)^2*delta(m,1)),
+  n1 = n0*(mu1/mu0 + T1/T0*(d-1) + 2*C__2/C__1*(mu0/T0)^2*delta(m,1)),
+  P2 = P0*(T2/T0*(d+1) + T1^2/T0^2*(d+1)*d/2 + C__1/C__0*(2*mu1/mu0 + (d-1)*T1/T0)*(mu0/T0)^2*delta(m,1) + C__2/C__0*(mu0/T0)^4*delta(m,1) + C__1/C__0*(mu0/T0)^2*delta(m,2)),
+  n2 = n0*(mu2/mu0 + T2/T0*(d-1) + T1^2/T0^2*(d-1)*(d-2)/2 + mu1/mu0*T1/T0*(d-1) + 2*C__2/C__1*(3*mu1/mu0 + (d-3)*T1/T0)*(mu0/T0)^2*delta(m,1) + 3*C__3/C__1*(mu0/T0)^4*delta(m,1) + 2*C__2/C__1*(mu0/T0)^2*delta(m,2))
+}:
+
+# Verify expansion of P(mu,T) and n(mu,T) in terms of mu0, mu1, T0, T1, etc
+{P = T^(d+1)*(C__0+epsilon^m*C__1*(mu/T)^2+epsilon^(2*m)*C__2*(mu/T)^4+epsilon^(3*m)*C__3*(mu/T)^6)}:
+% union {n = diff(rhs(%[1]), mu)/epsilon^(m)}:
+
+eval(%, {
+  P = P0 + epsilon*P1 + epsilon^2*P2,
+  n = n0 + epsilon*n1 + epsilon^2*n2,
+  mu = mu0 + epsilon*mu1 + epsilon^2*mu2,
+  T = T0 + epsilon*T1 + epsilon^2*T2
+}):
+
+eval['recurse'](%, DiracExpansion):
+
+eval(%, m=1): # Valid for m>0 integer
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+map(taylor, %, epsilon=0, 3):
+map(convert, %, polynom):
+convert(%, signum):
+simplify(%) assuming d::integer:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
+# Test inversion of expansion, mu(n,P) and T(n,P)
+{
+  T0 = (P0/C__0)^(1/(d+1)),
+  mu0 = n0/2/C__1/T0^(d-1),
+  T1 = T0/(d+1)*(P1/P0-C__1/C__0*(mu0/T0)^2*delta(m,1)),
+  mu1 = mu0*(n1/n0 - P1/P0*(d-1)/(d+1) + (mu0/T0)^2*(C__1/C__0*(d-1)/(d+1)-2*C__2/C__1)*delta(m,1))
+}:
+
+eval['recurse'](%, DiracExpansion):
+
+eval(%, m=1):
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+simplify(%) assuming mu0::real, d::integer, d>0, T0::positive:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
 #############
 ### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0
 Fermi := 1:
