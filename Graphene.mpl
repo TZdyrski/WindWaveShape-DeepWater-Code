@@ -3451,17 +3451,17 @@ delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be 
 # If in the Fermi-regime with m=-1, the thermodynamics requires P__1 depends on (T0/mu0)^2, which changes additional equations
 eval(m, nondim_orders):
 if % = -1 then
-  FermiThermo_delta := 1:
+  P1_corrections_delta := 1:
 else
-  FermiThermo_delta := 0:
+  P1_corrections_delta := 0:
 end if:
 
-# If in the Fermi-regime, we have to deal with the fact that T__1 depends on higher-order terms like P__2 and n__2
+# If in the Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
 eval(m, nondim_orders):
 if % < 0 then
-  FermiTerms_delta := 1:
+  T1_corrections_delta := 1:
 else
-  FermiTerms_delta := 0:
+  T1_corrections_delta := 0:
 end if:
 
 # Define nondim_orders dependent dissipative parameters
@@ -3567,7 +3567,7 @@ pdes[2]:
 FermiTerms:=-Gamma*%[2]*(1+u0*v0)+Gamma^2*%[3]*(v0*(u0^2+d)+u0*(d+1))
   +AA*Gamma*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 
-(u0+v0)*DiracEq+FermiTerms_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
+(u0+v0)*DiracEq+T1_corrections_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
 
 # Travelling wave solutions
 eval(%, {
@@ -3580,7 +3580,7 @@ eval(%, {
 eval['recurse'](%, {
   v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+FermiThermo_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
@@ -3593,7 +3593,7 @@ coefficients:=
 A = 2*(u0+v0)*Gamma^2*(d+1)*P0/n0/(1+u0*v0)*(v0*(d-u0^2)+u0*(d-1)),
 B = Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*((1+u0*v0)^2-3*d*(u0+v0)^2),
 C = -1/3*AA*d*d1*d2*n0*(u0+v0)/(1+u0*v0),
-F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +FermiThermo_delta/d*C__1/C__0*(T0/mu0)^2*(v0^2*(d-u0^2)+2*u0*v0*(d-1)+d*u0^2-1)),
+F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(v0^2*(d-u0^2)+2*u0*v0*(d-1)+d*u0^2-1)),
 G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 }:
 coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
@@ -3604,8 +3604,8 @@ KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C
 # terms), cleaner compat equations: these terms drop out automatically
 # since we assumed u2,n2,etc were right moving waves at the correct
 # phase speed
-0=(u0+v0)*KdVB-(1+u0*v0)^2*FermiTerms_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB,X)
-  +(1+u0*v0)^2*FermiTerms_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
+0=(u0+v0)*KdVB-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB,X)
+  +(1+u0*v0)^2*T1_corrections_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
 
 convert(%,D):
 eval['recurse'](%, coefficients):
@@ -3638,14 +3638,14 @@ FermiTerms:=-Gamma*(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma^2*((u0^2+d)*diff(%[3]
   +AA*Gamma*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
 
 diff(DiracEq,t__0) + u0*diff(DiracEq,x)
-  +FermiTerms_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
+  +T1_corrections_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
   +2*u0*diff(FermiTerms,x,t__0)+u0^2*diff(FermiTerms,t__0$2)):
 
 # Insert first-order solutions
 eval['recurse'](%, {
   v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
-  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+FermiThermo_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
+  P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
@@ -3662,9 +3662,9 @@ U2 := u__2(x,t__0,t__1):
 HOT := Gamma^4*(d+1)*P0*(u0^2-d)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__0)+diff(U2,t__0$2)):
 # Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations
-diff(HOT,t__0)+u0*diff(HOT,x)-FermiTerms_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
-  =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*FermiTerms_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB__deriv,X$2)
-  +(1+u0*v0)^2*FermiTerms_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
+diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
+  =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB__deriv,X$2)
+  +(1+u0*v0)^2*T1_corrections_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
 
 convert(%,D):
 eval['recurse'](%, coefficients):
