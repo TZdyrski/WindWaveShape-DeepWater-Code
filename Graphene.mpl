@@ -3572,7 +3572,7 @@ eval(%, nondim_orders): # Apply nondim_orders
 pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 {Gamma = 1/sqrt(1-u0^2),
-v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
+v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
 n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)+_F3(t__1)+_F4(x-u0*t__0,t__1)),
 P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma^2*_F4(x-u0*t__0,t__1)),
 u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+_F1(t__1))}:
@@ -3609,14 +3609,14 @@ eval(%, {
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
+  v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 # Replace argument with left-moving coordinate
-result_assume := subs((u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
+result_assume := subs((-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
 
 ## Cleaner form of KdV
 coefficients:=
@@ -3647,7 +3647,7 @@ compat_assume := %:
 result_assume - compat_assume:
 lhs(%)-rhs(%)=0:
 
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
+eval(%, v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
@@ -3674,14 +3674,14 @@ diff(DiracEq,t__0) + u0*diff(DiracEq,x)
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
+  v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)),
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
 
 ## Replace argument with left-moving coordinate
-result_gen := subs((u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
+result_gen := subs((-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*t__0+x=X,%):
 
 ## Cleaner form of KdV
 # Define KdV-Burgers eq
@@ -3708,10 +3708,10 @@ lhs(%)-rhs(%)=0:
 
 # We need the definitions for both left and right moving waves
 eval(%, {
-v0p = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
-v0m = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))}):
+v0p = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)),
+v0m = -u0*(d-1)/(d-u0^2)-sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))}):
 
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
+eval(%, v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
@@ -3801,7 +3801,7 @@ nondim_vars := nondim_vars union %: # Append to list of nondim_vars
 
 # Calculate speed (of soliton or background flow, depending on whether we chose v0=0 or u0=0)
 {
-  v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))
+  v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))
 }:
 eval(%, nondim_vars):
 nondim_vars := nondim_vars union %: # Append to list of nondim_vars
@@ -3887,7 +3887,7 @@ nondim_to_dim := eval(nondim_to_dim, nondim_orders): # Apply nondim_orders
 ## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
 {width = sqrt(12*C/B/c1)*xi__dim, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A),
-v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)) }:
+v0 = -u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)) }:
 
 # As long as p or q is 0, then decay G is non-zero and decay_time is finite
 if eval(p,nondim_orders) = 0 or eval(q,nondim_orders) = 0 then
