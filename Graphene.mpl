@@ -3456,6 +3456,14 @@ else
   P1_corrections_delta := 0:
 end if:
 
+# If in the Fermi-regime, the sigma_Q*chempot and sigma_Q*temp terms are the same order as the sigma_Q*AA term and must be included
+eval(m, nondim_orders):
+if % < 0 then
+  Thermo_sigma_Q_delta := 1:
+else
+  Thermo_sigma_Q_delta := 0:
+end if:
+
 # If in the Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
 eval(m, nondim_orders):
 if % < 0 then
@@ -3487,6 +3495,29 @@ pdes := eval(pdes, {
   temp__0 = ((x,t0,t1) -> T0),
   s__0 = ((x,t0,t1) -> s0)
 }):
+
+# Check form of equations
+[[
+diff(n__1(x,t__0,t__1),t__0)+Gamma^2*n0*u0*diff(u__1(x,t__0,t__1),t__0)+u0*diff(n__1(x,t__0,t__1),x)+n0*Gamma^2*diff(u__1(x,t__0,t__1),x)=0,
+Gamma^2*diff(e__1(x,t__0,t__1),t__0)+Gamma^2*u0^2*diff(P__1(x,t__0,t__1),t__0)+2*u0*(e0+P0)*Gamma^4*diff(u__1(x,t__0,t__1),t__0)+(1+u0^2)*(e0+P0)*Gamma^4*diff(u__1(x,t__0,t__1),x)+u0*Gamma^2*diff(e__1(x,t__0,t__1)+P__1(x,t__0,t__1),x)+AA*n0*u0*Gamma^2*diff(n__1(x,t__0,t__1),x)+AA*n0^2*u0^2*Gamma^4*diff(u__1(x,t__0,t__1),x)=0,
+Gamma^3*(e0+P0)*diff(u__1(x,t__0,t__1),t__0)+Gamma*u0*diff(P__1(x,t__0,t__1),t__0)+u0*Gamma^3*(e0+P0)*diff(u__1(x,t__0,t__1),x)+Gamma*diff(P__1(x,t__0,t__1),x)+AA*n0*Gamma*diff(n__1(x,t__0,t__1),x)+AA*n0^2*u0*Gamma^3*diff(u__1(x,t__0,t__1),x)=0
+],
+[
+diff(n__2(x,t__0,t__1),t__0)+Gamma^2*n0*u0*diff(u__2(x,t__0,t__1),t__0)+u0*diff(n__2(x,t__0,t__1),x)+n0*Gamma^2*diff(u__2(x,t__0,t__1),x)
+=-diff(n__1(x,t__0,t__1),t__1)-n0*u0*Gamma^2*diff(u__1(x,t__0,t__1),t__1)-u0*u__1(x,t__0,t__1)*Gamma^2*diff(n__1(x,t__0,t__1),t__0)-Gamma^2*(Gamma^2*(1+2*u0^2)*n0*u__1(x,t__0,t__1)+u0*n__1(x,t__0,t__1))*diff(u__1(x,t__0,t__1),t__0)-Gamma^2*(u0*Gamma^2*(2+u0^2)*n0*u__1(x,t__0,t__1)+n__1(x,t__0,t__1)+n0*u0*u__1(x,t__0,t__1))*diff(u__1(x,t__0,t__1),x)-Gamma^2*u__1(x,t__0,t__1)*diff(n__1(x,t__0,t__1),x)+Gamma*u0*AA*sigma_Q_delta/ee^2*diff(n__1(x,t__0,t__1),t__0,x)+Gamma*AA*sigma_Q_delta/ee^2*diff(n__1(x,t__0,t__1),x,x)+Gamma^3*u0*AA*sigma_Q_delta/ee^2*n0*(diff(u__1(x,t__0,t__1),x,x)+u0*diff(u__1(x,t__0,t__1),t__0,x))+Thermo_sigma_Q_delta*Gamma*sigma_Q_delta/ee^2*(u0^2*diff(chempot__1(x,t__0,t__1),t__0,t__0)+2*u0*diff(chempot__1(x,t__0,t__1),t__0,x)+diff(chempot__1(x,t__0,t__1),x,x))-Thermo_sigma_Q_delta*Gamma*sigma_Q_delta/ee^2*mu0/T0*(u0^2*diff(temp__1(x,t__0,t__1),t__0,t__0)+2*u0*diff(temp__1(x,t__0,t__1),t__0,x)+diff(temp__1(x,t__0,t__1),x,x)),
+Gamma^2*diff(e__2(x,t__0,t__1),t__0)+Gamma^2*u0^2*diff(P__2(x,t__0,t__1),t__0)+2*u0*(e0+P0)*Gamma^4*diff(u__2(x,t__0,t__1),t__0)+(1+u0^2)*(e0+P0)*Gamma^4*diff(u__2(x,t__0,t__1),x)+u0*Gamma^2*diff(e__2(x,t__0,t__1)+P__2(x,t__0,t__1),x)+AA*n0*u0*Gamma^2*diff(n__2(x,t__0,t__1),x)+AA*n0^2*u0^2*Gamma^4*diff(u__2(x,t__0,t__1),x)
+=-2*(e0+P0)*u0*Gamma^4*diff(u__1(x,t__0,t__1),t__1)-Gamma^2*diff(e__1(x,t__0,t__1),t__1)-Gamma^2*u0^2*diff(P__1(x,t__0,t__1),t__1)-2*(e0+P0)*Gamma^6*(1+3*u0^2)*u__1(x,t__0,t__1)*diff(u__1(x,t__0,t__1),t__0)-2*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*Gamma^4*u0*diff(u__1(x,t__0,t__1),t__0)-2*u0*u__1(x,t__0,t__1)*Gamma^4*diff(e__1(x,t__0,t__1)+P__1(x,t__0,t__1),t__0)-2*(3+u0^2)*u0*u__1(x,t__0,t__1)*Gamma^6*(e0+P0)*diff(u__1(x,t__0,t__1),x)-Gamma^4*(1+u0^2)*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))*diff(u__1(x,t__0,t__1),x)-(1+u0^2)*u__1(x,t__0,t__1)*Gamma^4*diff(e__1(x,t__0,t__1)+P__1(x,t__0,t__1),x)+Gamma^5*u0*(zeta_delta+2*eta_delta*(1-1/d))*(u0^2*diff(u__1(x,t__0,t__1),t__0,t__0)+2*u0*diff(u__1(x,t__0,t__1),t__0,x)+diff(u__1(x,t__0,t__1),x,x))-AA*n0*u__1(x,t__0,t__1)*Gamma^4*diff(n__1(x,t__0,t__1),x)-AA*u0*n__1(x,t__0,t__1)*Gamma^2*diff(n__1(x,t__0,t__1),x)-AA*n0*u0*Gamma^2*d1*d2/3*diff(n__1(x,t__0,t__1),x,x,x)-2*AA*n0^2*u0*(1+u0^2)*u__1(x,t__0,t__1)*Gamma^6*diff(u__1(x,t__0,t__1),x)-2*AA*n0*u0^2*n__1(x,t__0,t__1)*Gamma^4*diff(u__1(x,t__0,t__1),x)-AA*n0^2*u0^2*Gamma^4*d1*d2/3*diff(u__1(x,t__0,t__1),x,x,x)-AA*n0*u0^2*u__1(x,t__0,t__1)*Gamma^4*diff(n__1(x,t__0,t__1),x),
+Gamma^3*(e0+P0)*diff(u__2(x,t__0,t__1),t__0)+Gamma*u0*diff(P__2(x,t__0,t__1),t__0)+u0*Gamma^3*(e0+P0)*diff(u__2(x,t__0,t__1),x)+Gamma*diff(P__2(x,t__0,t__1),x)+AA*n0*Gamma*diff(n__2(x,t__0,t__1),x)+AA*n0^2*u0*Gamma^3*diff(u__2(x,t__0,t__1),x)
+=-(e0+P0)*Gamma^3*diff(u__1(x,t__0,t__1),t__1)-u0*Gamma*diff(P__1(x,t__0,t__1),t__1)-Gamma^3*(2*u0*u__1(x,t__0,t__1)*Gamma^2*(e0+P0)+(e__1(x,t__0,t__1)+P__1(x,t__0,t__1)))*diff(u__1(x,t__0,t__1),t__0)-u__1(x,t__0,t__1)*Gamma*diff(P__1(x,t__0,t__1),t__0)-Gamma^3*(u0*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))+(1+u0^2)*u__1(x,t__0,t__1)*Gamma^2*(e0+P0))*diff(u__1(x,t__0,t__1),x)-AA*n__1(x,t__0,t__1)*Gamma*diff(n__1(x,t__0,t__1),x)-AA*n0*Gamma*d1*d2/3*diff(n__1(x,t__0,t__1),x,x,x)-AA*n0^2*(1+u0^2)*u__1(x,t__0,t__1)*Gamma^5*diff(u__1(x,t__0,t__1),x)-AA*n0^2*u0*Gamma^3*d1*d2/3*diff(u__1(x,t__0,t__1),x,x,x)-2*AA*n0*u0*n__1(x,t__0,t__1)*Gamma^3*diff(u__1(x,t__0,t__1),x)+Gamma^4*(zeta_delta+2*eta_delta*(1-1/d))*(u0^2*diff(u__1(x,t__0,t__1),t__0,t__0)+2*u0*diff(u__1(x,t__0,t__1),t__0,x)+diff(u__1(x,t__0,t__1),x,x))
+]]:
+
+[pdes[1,1..3],pdes[2,1..3]] - %:
+
+convert(%,diff):
+eval(%, Gamma=1/sqrt(1-u0^2)):
+map2(map, x->lhs(x)-rhs(x), %):
+radnormal(%):
+CodeTools:-Test(%, [[0,0,0],[0,0,0]], label="Check Form of Equations", quiet=true):
 
 # Separate entropy divergence from pdes
 entropy_div := [pdes[1,4],pdes[2,4]]:
