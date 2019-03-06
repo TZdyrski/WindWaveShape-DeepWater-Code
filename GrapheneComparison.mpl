@@ -321,7 +321,8 @@ CodeTools:-Test(%, [0,0]):
 
 #############
 
-## Verify charge and energy eqns are proportional for $T=0$
+## Verify leading order charge and energy eqns are proportional for $T=0$ and $u0=0$ (aka, the first case Svintsov considers)
+# However, they are inequivalent for $u0!=0$ or first-order corrections
 
 # For the special case that $T=0$, we have $P = Pcoeff n^(2*Xi)$ with Svintsov's notation (see below)
 # From the thermodnaymics alone, it can be shown (again, see Svintsov)
@@ -336,7 +337,7 @@ CodeTools:-Test(%, [0,0]):
 #
 # Here, we will show that these two are proportional
 
-## Check charge eqn and energy eqn are equivalent for leading order equations for u0!=0
+## Show charge eqn and energy eqn are equivalent for leading order equations for u0=0
 PDEs1 :=
 [(-u0^2+1)^(1/2)*(n0/(-u0^2+1)^(1/2)*D[1](u__1)(x,t__0,t__1)+D[1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)*u0+n0/(-u0^2+1)^(3/2)*u0^2*D[1](u__1)(x,t__0,
 t__1)+n0/(-u0^2+1)^(3/2)*u0*D[2](u__1)(x,t__0,t__1)+D[2](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)) = 0, 2/(u0^2-1)^2*u0^2*D[1](u__1)(x,t__0,t__1)*P0+2/(u0^
@@ -348,15 +349,45 @@ u__1)(x,t__0,t__1)*P0*d+1/(-u0^2+1)*u0*D[1](u__1)(x,t__0,t__1)*P0*d+1/(-u0^2+1)*
 /2)*(-AA*(D[1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1](u__1)(x,t__0,t__1))*n0/(-u0^2+1)^(1/2)+AA*(D[1](n__1)(x,t__0,t__1)/(-u0^
 2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1](u__1)(x,t__0,t__1))*n0/(-u0^2+1)^(1/2)*u0^2) = 0]:
 
-eval(%, u__1 = ((x,t0,t1) -> -1/n0/GGamma0^2*(v0+u0)/(1+u0*v0)*n__1(x,t0,t1))):
-eval(%, P__1 = ((x,t0,t1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/GGamma0^2)/n0*n__1(x,t0,t1))):
-eval(%, n__1 = ((x,t0,t1) -> n__1Trav(x+v0*t0,t1))):
+# Use T=0 thermo relation
+eval(%, P__1 = ((x,t0,t1) -> P0*(d+1)/d/n0*n__1(x,t0,t1))):
 
 PDEs1Simp := %:
 
 GGamma0 := 1/sqrt(1-u0^2):
 
-PDEs1Simp[1]*(GGamma0^2*AA*n0*u0+P0/n0*(d+1)/d*GGamma0^2*(v0*(u0^2+d)+(d+1)*u0))-PDEs1Simp[2]*(u0+v0):
+PDEs1Simp[1]*P0/n0*(d+1)/d*(d+u0^2)*GGamma0^2-PDEs1Simp[2]:
+lhs(%)-rhs(%):
+
+eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
+
+eval(%,u0=0):
+expand(%):
+radnormal(%):
+simplify(%):
+
+CodeTools:-Test(%, 0):
+
+## Show charge eqn and energy eqn are *inequivalent* for leading order equations for u0!=0
+PDEs1 :=
+[(-u0^2+1)^(1/2)*(n0/(-u0^2+1)^(1/2)*D[1](u__1)(x,t__0,t__1)+D[1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)*u0+n0/(-u0^2+1)^(3/2)*u0^2*D[1](u__1)(x,t__0,
+t__1)+n0/(-u0^2+1)^(3/2)*u0*D[2](u__1)(x,t__0,t__1)+D[2](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)) = 0, 2/(u0^2-1)^2*u0^2*D[1](u__1)(x,t__0,t__1)*P0+2/(u0^
+2-1)^2*u0^2*D[1](u__1)(x,t__0,t__1)*P0*d+D[1](u__1)(x,t__0,t__1)*P0/(-u0^2+1)+2/(u0^2-1)^2*u0*D[2](u__1)(x,t__0,t__1)*P0+D[1](P__1)(x,t__0,t__1)*u0/(
+-u0^2+1)+D[1](u__1)(x,t__0,t__1)*P0*d/(-u0^2+1)+D[1](P__1)(x,t__0,t__1)*d*u0/(-u0^2+1)+2/(u0^2-1)^2*u0*D[2](u__1)(x,t__0,t__1)*P0*d+D[2](P__1)(x,t__0
+,t__1)*d/(-u0^2+1)+D[2](P__1)(x,t__0,t__1)/(-u0^2+1)-D[2](P__1)(x,t__0,t__1)+AA*(D[1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1](
+u__1)(x,t__0,t__1))*n0/(-u0^2+1)^(1/2)*u0 = 0, 1/(-u0^2+1)^(1/2)*(1/(-u0^2+1)*D[2](u__1)(x,t__0,t__1)*P0+u0*D[2](P__1)(x,t__0,t__1)+1/(-u0^2+1)*D[2](
+u__1)(x,t__0,t__1)*P0*d+1/(-u0^2+1)*u0*D[1](u__1)(x,t__0,t__1)*P0*d+1/(-u0^2+1)*u0*D[1](u__1)(x,t__0,t__1)*P0+D[1](P__1)(x,t__0,t__1))-1/(-u0^2+1)^(1
+/2)*(-AA*(D[1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1](u__1)(x,t__0,t__1))*n0/(-u0^2+1)^(1/2)+AA*(D[1](n__1)(x,t__0,t__1)/(-u0^
+2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1](u__1)(x,t__0,t__1))*n0/(-u0^2+1)^(1/2)*u0^2) = 0]:
+
+# Use T=0 thermo relation
+eval(%, P__1 = ((x,t0,t1) -> P0*(d+1)/d/n0*n__1(x,t0,t1))):
+
+PDEs1Simp := %:
+
+GGamma0 := 1/sqrt(1-u0^2):
+
+PDEs1Simp[1]*P0/n0*(d+1)/d*(d+u0^2)*GGamma0^2-PDEs1Simp[2]:
 lhs(%)-rhs(%):
 
 eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
@@ -365,9 +396,10 @@ expand(%):
 radnormal(%):
 simplify(%):
 
-CodeTools:-Test(%,0):
+verify(%, 0):
+CodeTools:-Test(%, false):
 
-## Check charge eqn and energy eqn are equivalent for first-order correction equations for u0=0
+## Show charge eqn and energy eqn are *inequivalent* for first-order correction equations for u0=0
 PDEs2 :=
 [(-u0^2+1)^(1/2)*(-1/ee^2*u0/(-u0^2+1)^(1/2)*AA*(D[1,2](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1,2](u__1)(x,t__0,t__1))*sigma_Q-2
 /ee^2*T0*u0/(-u0^2+1)*(mu0*(D[1,2](n__1)(x,t__0,t__1)/n0-D[1,2](P__1)(x,t__0,t__1)/P0*(d-1)/(d+1))/T0-mu0/T0*(D[1,2](n__1)(x,t__0,t__1)/n0-D[1,2](
@@ -458,24 +490,23 @@ u0*D[1](u__1)(x,t__0,t__1))*n__1(x,t__0,t__1)+AA*(D[1](n__1)(x,t__0,t__1)/(-u0^2
 u0^2+1)^(3/2))*u0)*D[1](u__1)(x,t__0,t__1)+1/3*d1*d2*(D[1,1,1](n__1)(x,t__0,t__1)/(-u0^2+1)^(1/2)+n0/(-u0^2+1)^(3/2)*u0*D[1,1,1](u__1)(x,t__0,t__1)))
 *n0)/(-u0^2+1)^(1/2))*u0^2) = 0]:
 
-eval(%, u__1 = ((x,t0,t1) -> -v0*n__1(x,t0,t1)/n0)):
-
+# Use T=0 thermo relation
 eval(%, P__1 = ((x,t0,t1) -> P0*(d+1)/d/n0*n__1(x,t0,t1))):
-eval(%, P__2 = ((x,t0,t1) -> P0*(d+1)/d/n0*(n__2(x,t0,t1)+1/d/2*n__1(x,t0,t1)^2/n0))):
-eval(%, n__1 = ((x,t0,t1) -> n__1Trav(x+v0*t0,t1))):
-eval(%, n__2 = ((x,t0,t1) -> n__2Trav(x+v0*t0,t1))):
 
-PDEs2Simp := eval(%,sigma_Q=0):
+# Remove higher-order terms
+eval(%, P__2 = ((x,t0,t1) -> P0*(d+1)/d/n0*(n__2(x,t0,t1)+1/d/2*n__1(x,t0,t1)^2/n0))):
+eval(%, n__2 = ((x,t0,t1) -> n__2Trav(x+v0*t0,t1))):
 
 P0*(d+1)/n0*%[1]-%[2]:
 lhs(%)-rhs(%):
 
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%,u0=0):
 expand(%):
+radnormal(%):
 simplify(%):
 
-CodeTools:-Test(%,0):
+verify(%, 0):
+CodeTools:-Test(%,false):
 
 ## Check cleaner form of Svintsov's (linearized) solution to charge conservation eqn
 SvintsovChargeDensity := n0*sqrt((1-uTrav(x+v0*t__0,t__1)^2)/(1-u0^2))^b*(u0+v)/(uTrav(x+v0*t__0,t__1)+v):
