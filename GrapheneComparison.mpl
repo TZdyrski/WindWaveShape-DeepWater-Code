@@ -6,7 +6,8 @@
 # Thomas Zdyrski (tzdyrski@ucsd.edu)
 # 15 January 2019
 
-######
+#############
+
 ### Check Thermo expansion
 
 # Define a Kronecker delta function
@@ -179,7 +180,9 @@ convert(%, signum):
 CodeTools:-Test(%,{0}):
 
 #############
+
 ### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0
+
 Fermi := 1:
 
 coefficients:=
@@ -208,9 +211,10 @@ simplify(%):
 CodeTools:-Test(%,0):
 
 #############
+
 ### Verify KdV coefficients are positive
 
-### Verify KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is positive
+## Verify KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is positive
 BC := (3*d*(u0+v0p)^2-(1+u0*v0p)^2): # either works
 BC := (3*d*(u0+v0m)^2-(1+u0*v0m)^2):
 
@@ -370,8 +374,8 @@ CodeTools:-Test(%, [0,0]):
 
 #############
 
-## Verify leading order charge and energy eqns are proportional for $T=0$ and $u0=0$ (aka, the first case Svintsov considers)
-# However, they are inequivalent for $u0!=0$ or first-order corrections
+### Verify leading order charge and energy eqns are proportional for $T=0$ and $u0=0$ (aka, the first case Svintsov considers)
+### However, they are inequivalent for $u0!=0$ or first-order corrections
 
 # For the special case that $T=0$, we have $P = Pcoeff n^(2*Xi)$ with Svintsov's notation (see below)
 # From the thermodnaymics alone, it can be shown (again, see Svintsov)
@@ -556,6 +560,10 @@ simplify(%):
 
 verify(%, 0):
 CodeTools:-Test(%,false):
+
+#############
+
+### Compare my results to Svintsovs's
 
 ## Check cleaner form of Svintsov's (linearized) solution to charge conservation eqn
 SvintsovChargeDensity := n0*sqrt((1-uTrav(x+v0*t__0,t__1)^2)/(1-u0^2))^b*(u0+v)/(uTrav(x+v0*t__0,t__1)+v):
@@ -787,7 +795,7 @@ CodeTools:-Test(%,0):
 
 #############
 
-## Re-do Svintsov's analysis
+### Re-do Svintsov's analysis
 assume(d::integer,d>0):
 Gamma := 1/sqrt(1-u(x,t)^2):
 
@@ -1139,7 +1147,7 @@ CodeTools:-Test(%,0):
 #############
 
 restart:
-## Re-do Akbari's Bernoulli Pseudo-potential method
+### Re-do Akbari's Bernoulli Pseudo-potential method
 # u(x,t) = u(x+vt)
 u := (x) -> -v*(1-1/n(x)):
 P := (x) -> Pcoeff*n(x)^((d+1)/d):
