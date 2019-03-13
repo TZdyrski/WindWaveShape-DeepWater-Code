@@ -615,9 +615,10 @@ eval(%, u__1 = ((x,t0,t1) -> u1Trav(x+v0*t0,t__1))):
 MomEqInU := %/D[1](u1Trav)(x+v0*t__0,t__1):
 
 # Apply my dispersion relation
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
+eval(%, v0 = (u0*(PPFermi-(d+1))+1/GGamma0*sqrt(PPFermi*(d+1)/GGamma0^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)):
 
 eval(%, b=1): # My equations use b=1
+eval(%, PPFermi=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
 eval(%, d=2): # Svintsov's thermo only valid for $d=2$
 eval(%, Xi=3/4): # Our equations only overlap for $T=0$
 
@@ -703,7 +704,7 @@ CodeTools:-Test(%,0):
 ## Check Svintsov's solution, my dispersion, and Svintsov's thermo satisfy Svintsov's mom eqn
 
 # My dispersion relation: change v0 -> -v0 to match right-moving waves x-v0*t
-v0LinCurrentMe := -U0*(d-1)/(U0^2-d)-sqrt(d)/GGamma0^2/(U0^2-d)*sqrt(1+AA*GGamma0^2*(N0*GGamma0^(-b))^2/(P0*GGamma0^(-2*b*Xi))/(d+1)*(d-U0^2)):
+v0LinCurrentMe := -(U0*(PPFermi-(d+1))+1/GGamma0*sqrt(PPFermi*(d+1)/GGamma0^2+AA*(N0*GGamma0^(-b))^2/(P0*GGamma0^(-2*b*Xi))*(d+1-PPFermi*U0^2)))/(d+1-U0^2*PPFermi):
 
 # Apply to Svintsov' solution with Svintsov's thermo in Svintsov's mom eqn
 eval(linUNot0,v=v0LinCurrentMe):
@@ -713,6 +714,7 @@ eval(%, u0=U0): # To account for GGamma0=1/sqrt(1-u0^2) rather than GGamma0=1/sq
 eval(%, Gamma0 = U0^2/(1-U0^2)*(a-2*b*Xi)):
 eval(%, {a=2,b=1}): # My equations use a=2, b=1
 eval(%, Xi=3/4): # Our equations only overlap for $T=0$
+eval(%, PPFermi=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
 eval(%, d=2): # Svintsov's thermo only valid for $d=2$
 
 expand(%):
