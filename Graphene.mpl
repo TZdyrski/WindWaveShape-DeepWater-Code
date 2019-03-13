@@ -3699,11 +3699,11 @@ KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C
 # terms), cleaner compat equations: these terms drop out automatically
 # since we assumed u2,n2,etc were right moving waves at the correct
 # phase speed
-0=(u0+v0)*KdVB-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB,X)
-  +(1+u0*v0)^2*T1_corrections_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$3)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
+0=(u0+v0)*KdVB-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(Eval(KdVB,sigma_Q=0),X):
 
-convert(%,D):
 eval['recurse'](%, coefficients):
+convert(%,D):
+value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
 compat_assume := %:
 
@@ -3721,6 +3721,7 @@ eval(%, Gamma = 1/sqrt(1-u0^2)):
 
 radnormal(%):
 expand(%):
+simplify(%):
 CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (assuming right-moving)", quiet=true):
 
 # Verify cleaner form is equivalent (w/o assuming n__2,u__2,P__2 right moving waves at speed v0)
@@ -3781,11 +3782,11 @@ HOT := -Gamma^4*P0*d*(d+1-u0^2*PPFermi)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,
 # Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations
 diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
-  =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(KdVB__deriv,X$2)
-  +(1+u0*v0)^2*T1_corrections_delta/2*Gamma^2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(n1(X,t__1),X$5)*n0^2*AA^2*d/n0*sigma_Q_delta/ee^2:
+  =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*Eval(diff(KdVB__deriv,X$2),sigma_Q=0):
 
-convert(%,D):
 eval['recurse'](%, coefficients):
+convert(%,D):
+value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
 compat_gen := %:
 
