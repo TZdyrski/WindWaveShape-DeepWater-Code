@@ -3627,8 +3627,8 @@ if adiabatic then
     -Gamma*%[3]*(v0*(u0^2+d) + u0*(d+1)):
 
   pdes[2]:
-  FermiTerms:=-Gamma*%[2]*(1+u0*v0)+Gamma^2*%[3]*(v0*(u0^2+d)+u0*(d+1))
-    +AA*Gamma*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
+  FermiTerms:=-%[2]*(1+u0*v0)+Gamma*%[3]*(v0*(u0^2+d)+u0*(d+1))
+    +AA*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 else
   Gamma^2*d*(AA*n0+P0/n0*PPFermi*(1+u0*v0))*%[1]-Gamma*d*(u0+v0)*%[2]:
   DiracEq:=eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
@@ -3637,7 +3637,7 @@ else
   FermiTerms:=0:
 end if:
 
-(u0+v0)*DiracEq+T1_corrections_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
+(u0+v0)*DiracEq+T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
 
 # Travelling wave solutions
 eval(%, {
@@ -3735,8 +3735,8 @@ if adiabatic then
     -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(d+1)*diff(%[3],x)):
 
   pdes[2]:
-  FermiTerms:=-Gamma*(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma^2*((u0^2+d)*diff(%[3],t__0)+u0*(d+1)*diff(%[3],x))
-    +AA*Gamma*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
+  FermiTerms:=-(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma*((u0^2+d)*diff(%[3],t__0)+u0*(d+1)*diff(%[3],x))
+    +AA*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
 else
   Gamma^2*d*(AA*n0*diff(%[1],x)+P0/n0*PPFermi*(u0*diff(%[1],t__0)+diff(%[1],x)))-Gamma*d*(diff(%[2],t__0)+u0*diff(%[2],x)):
   DiracEq:=eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
@@ -3746,7 +3746,7 @@ else
 end if:
 
 diff(DiracEq,t__0) + u0*diff(DiracEq,x)
-  +T1_corrections_delta/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
+  +T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
   +2*u0*diff(FermiTerms,x,t__0)+u0^2*diff(FermiTerms,t__0$2)):
 
 # Insert first-order solutions
