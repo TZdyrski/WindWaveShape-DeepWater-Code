@@ -3818,6 +3818,42 @@ simplify(%):
 
 CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o assuming right-moving)", quiet=true):
 
+## Check diff eq for HOT in terms of left and right moving coordinates, chi_0^(+) and chi_0^(-)
+diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2)):
+
+result_HOT := %:
+
+Gamma^4*P0*d*(d+1-u0^2*PPFermi)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
+(u0+v0p)*diff(%,chi0p)+(u0+v0m)*diff(%,chi0m)
+  -T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*((1+u0*v0p)^2*diff(%,chi0p,chi0p)+2*(1+u0*v0p)*(1+u0*v0m)*diff(%,chi0p,chi0m)+(1+u0*v0m)^2*diff(%,chi0m,chi0m)):
+
+PDEtools:-dchange({chi0p=x+v0p*t__0,chi0m=x+v0m*t__0}, % , [x,t__0], params={v0m,v0p}):
+cleaner_HOT := %:
+
+# Compare to cleaner equations
+result_HOT - cleaner_HOT:
+
+# We need the definitions for both left and right moving waves
+eval['recurse'](%, {
+  PPFermi = (d+1)/d*Heaviside(-m),
+  v0p = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
+          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+  v0m = (-u0*(d-1)/(d-u0^2)-sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
+          + (u0*(PPFermi-(d+1))-1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+}):
+
+eval['recurse'](%, {
+  PPFermi = (d+1)/d*Heaviside(-m),
+  v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
+          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+}):
+eval(%, nondim_orders): # Apply nondim_orders
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0, label="Check diff eq for HOT in terms of left and right moving coordinates", quiet=true):
+
 ## Generate solution
 
 ## General form of solution to KdV in co-moving frame
