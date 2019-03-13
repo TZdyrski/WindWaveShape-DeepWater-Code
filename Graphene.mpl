@@ -3837,14 +3837,14 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o assuming right-mov
 #verify(pdetest(%, KdVBurgers),0);
 
 ## Dissipationless
-#sol := eval(3*v*A/B*sech(sqrt(v*A/C)/2*(X - (v+F/A)*t__1))^2, %):
+#sol := 3*v*A/B*sech(sqrt(v*A/C)/2*(X - (v+F/A)*t__1))^2:
 #coefficients := eval(coefficients, {sigma_Q=0,eta=0,zeta=0}):
 
 # Dissipative
-## Plus
-#sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)+2),%):
-# Minus
-sol := eval(3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)-2),%):
+# Plus
+sol := 3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)+2):
+## Minus
+#sol := 3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)-2):
 
 # Apply coefficients
 sol := eval['recurse'](sol, coefficients):
