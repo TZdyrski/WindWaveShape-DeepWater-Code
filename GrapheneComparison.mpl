@@ -412,8 +412,6 @@ GGamma0 := 1/sqrt(1-u0^2):
 PDEs1Simp[1]*P0/n0*(d+1)/d*(d+u0^2)*GGamma0^2-PDEs1Simp[2]:
 lhs(%)-rhs(%):
 
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
-
 eval(%,u0=0):
 expand(%):
 radnormal(%):
@@ -442,8 +440,6 @@ GGamma0 := 1/sqrt(1-u0^2):
 
 PDEs1Simp[1]*P0/n0*(d+1)/d*(d+u0^2)*GGamma0^2-PDEs1Simp[2]:
 lhs(%)-rhs(%):
-
-eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/GGamma0^2/(u0^2-d)*sqrt(1+AA*GGamma0^2*n0^2/P0/(d+1)*(d-u0^2))):
 
 expand(%):
 radnormal(%):
