@@ -374,6 +374,33 @@ CodeTools:-Test(%, [0,0]):
 
 #############
 
+### Check MMS simplifications of diff(c__1(t0,t1),t1)
+
+## Verify diff(c__1)(t0,t1),t1) = diff(c__1(0,t1),t1)*(c__1(t0,t1)/c__1(t0,t1))^2
+
+td := (t1 -> 45*A*C/4/G/B/c1(t1)):
+c__1 := ((t0,t1) -> c1(t1)/(1+t0/td(t1))): # Note: c1(t1) is c__1(0,t1)
+
+diff(c__1(t0,t1),t1) - diff(c1(t1),t1)*(c__1(t0,t1)/c1(t1))^2:
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0):
+
+## Verify diff(c__1(0,t1),t1) = -c(0,t1)^2/(1+t1/t__d) (see writeup)
+
+# Given this equation for c__1(t0,t1) (resulting from discussion of adjoints: see writeup)
+diff(c__1(t0,t1),t1) = -c__1(t0,t1)^2*B*G/C/A*4/45:
+
+# Show it is equivalent to the same equation with c__1(t0,t1) replaced by c__1(0,t1)
+c1(t1)^2/c__1(t0,t1)^2*% - (diff(c1(t1),t1) = -c1(t1)^2*B*G/C/A*4/45):
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%, 0=0):
+
+#############
+
 ### Verify leading order charge and energy eqns are proportional for $T=0$ and $u0=0$ (aka, the first case Svintsov considers)
 ### However, they are inequivalent for $u0!=0$ or first-order corrections
 
