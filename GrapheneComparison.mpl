@@ -656,7 +656,7 @@ CodeTools:-Test(%,true):
 ## Equivalently, check Svintsov's solution, Svintsov's dispersion, and my thermo satisfy my energy eqn
 
 # Apply my thermo relation
-eval(PDEs1[2], P__1 = ((x,t0,t1) -> (P0*(d+1)*(u0+v0)^2/(1+u0*v0)^2 - AA*n0^2/(1+u0*v0)^2/GGamma0^2)/n0*n__1(x,t0,t1))):
+eval(PDEs1[2], P__1 = ((x,t0,t1) -> P0*(d+1)/d*n__1(x,t0,t1)/n0)):
 
 # Apply Svintsov's solution
 eval(%, n__1 = unapply((SvintsovChargeDensityLin-n0)/eps,x,t__0,t__1)):
