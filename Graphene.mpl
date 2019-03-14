@@ -3602,9 +3602,9 @@ eval(%, nondim_orders): # Apply nondim_orders
 pdes := map2(map,x -> lhs(x) - rhs(x) = 0, %):
 
 {Gamma = 1/sqrt(1-u0^2),
-PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-        + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+        + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic),
 n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)+_F3(t__1)+_F4(x-u0*t__0,t__1)*indicator(adiabatic)),
 P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+_F2(t__1)-AA*n0*Gamma^2*_F4(x-u0*t__0,t__1)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
 u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+_F1(t__1))}:
@@ -3633,8 +3633,8 @@ if adiabatic then
   FermiTerms:=-%[2]*(1+u0*v0)+Gamma*%[3]*(v0*(u0^2+d)+u0*(d+1))
     +AA*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 else
-  Gamma^2*d*(AA*n0+P0/n0*PPFermi*(1+u0*v0))*%[1]-Gamma*d*(u0+v0)*%[2]:
-  DiracEq:=eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
+  Gamma^2*d*(AA*n0+P0/n0*K0*(1+u0*v0))*%[1]-Gamma*d*(u0+v0)*%[2]:
+  DiracEq:=eval(%, K0 = (d+1)/d*Heaviside(-m)):
 
   pdes[2]:
   FermiTerms:=0:
@@ -3651,9 +3651,9 @@ eval(%, {
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
@@ -3663,9 +3663,9 @@ result_assume := eval(%, nondim_orders): # Apply nondim_orders
 # Replace argument with left-moving coordinate
 v0*t__0+x=X:
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
 result_assume := subs(%, result_assume):
@@ -3684,13 +3684,13 @@ if adiabatic then
 else
   coefficients:=
   {
-  A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*PPFermi)+u0*(d+1-PPFermi)),
-  B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(PPFermi*(d+3)-4*(d+1))+(1+u0*v0)^2*(PPFermi*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
+  A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*K0)+u0*(d+1-K0)),
+  B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(K0*(d+3)-4*(d+1))+(1+u0*v0)^2*(K0*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
-  F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-PPFermi)*U1
+  F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-K0)*U1
       +(u0+v0)/(1+u0*v0)*C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
                                                    -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
-  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-PPFermi*u0^2)+u0*(d+1-PPFermi))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-PPFermi*d/(d+1)))
+  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
   coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
@@ -3718,9 +3718,9 @@ result_assume - compat_assume:
 lhs(%)-rhs(%)=0:
 
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, Gamma = 1/sqrt(1-u0^2)):
@@ -3745,8 +3745,8 @@ if adiabatic then
   FermiTerms:=-(diff(%[2],x)+u0*diff(%[2],t__0))+Gamma*((u0^2+d)*diff(%[3],t__0)+u0*(d+1)*diff(%[3],x))
     +AA*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
 else
-  Gamma^2*d*(AA*n0*diff(%[1],x)+P0/n0*PPFermi*(u0*diff(%[1],t__0)+diff(%[1],x)))-Gamma*d*(diff(%[2],t__0)+u0*diff(%[2],x)):
-  DiracEq:=eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
+  Gamma^2*d*(AA*n0*diff(%[1],x)+P0/n0*K0*(u0*diff(%[1],t__0)+diff(%[1],x)))-Gamma*d*(diff(%[2],t__0)+u0*diff(%[2],x)):
+  DiracEq:=eval(%, K0 = (d+1)/d*Heaviside(-m)):
 
   pdes[2]:
   FermiTerms:=0:
@@ -3758,9 +3758,9 @@ diff(DiracEq,t__0) + u0*diff(DiracEq,x)
 
 # Insert first-order solutions
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic),
   n__1 = ((x,t__0,t__1) -> n1(x+v0*t__0,t__1)),
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
@@ -3770,9 +3770,9 @@ result_gen := eval(%, nondim_orders): # Apply nondim_orders
 # Replace argument with left-moving coordinate
 v0*t__0+x=X:
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
 result_gen := subs(%, result_gen):
@@ -3784,7 +3784,7 @@ KdVB__deriv := diff(KdVB,X):
 # Define for conventience
 U2 := u__2(x,t__0,t__1):
 # Define eqn for higher order terms
-HOT := -Gamma^4*P0*d*(d+1-u0^2*PPFermi)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__0)+diff(U2,t__0$2)):
+HOT := -Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__0)+diff(U2,t__0$2)):
 # Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations
 diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
@@ -3802,17 +3802,17 @@ lhs(%)-rhs(%)=0:
 
 # We need the definitions for both left and right moving waves
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0p = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic),
   v0m = (-u0*(d-1)/(d-u0^2)-sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))-1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))-1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
+  K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, Gamma = 1/sqrt(1-u0^2)):
@@ -3829,7 +3829,7 @@ diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_del
 
 result_HOT := %:
 
-Gamma^4*P0*d*(d+1-u0^2*PPFermi)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
+Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
 (u0+v0p)*diff(%,chi0p)+(u0+v0m)*diff(%,chi0m)
   -T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*((1+u0*v0p)^2*diff(%,chi0p,chi0p)+2*(1+u0*v0p)*(1+u0*v0m)*diff(%,chi0p,chi0m)+(1+u0*v0m)^2*diff(%,chi0m,chi0m)):
 
@@ -3841,17 +3841,17 @@ result_HOT - cleaner_HOT:
 
 # We need the definitions for both left and right moving waves
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*Heaviside(-m),
+  K0 = (d+1)/d*Heaviside(-m),
   v0p = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic),
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic),
   v0m = (-u0*(d-1)/(d-u0^2)-sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))-1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))-1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 
 eval['recurse'](%, {
-  PPFermi = (d+1)/d*Heaviside(-m),
+  K0 = (d+1)/d*Heaviside(-m),
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }):
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, Gamma = 1/sqrt(1-u0^2)):
@@ -3905,10 +3905,10 @@ nondim_vars :=
   d2 = 0.95,
   kappa=66.5, # dielectric constant (dimensioneless)
   u0 = 0,
-#  u0 = sqrt((PPFermi/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
+#  u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
   U1 = 0
 }:
-nondim_vars := eval(%, PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+nondim_vars := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
@@ -3945,9 +3945,9 @@ nondim_vars := nondim_vars union %: # Append to list of nondim_vars
 # Calculate speed (of soliton or background flow, depending on whether we chose v0=0 or u0=0)
 {
   v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-          + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(-u0^2*PPFermi+d+1)*indicator(not adiabatic)
+          + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(-u0^2*K0+d+1)*indicator(not adiabatic)
 }:
-eval(%, PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_vars):
 nondim_vars := nondim_vars union %: # Append to list of nondim_vars
 
@@ -4034,9 +4034,9 @@ nondim_to_dim := eval(nondim_to_dim, nondim_orders): # Apply nondim_orders
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
 {width = sqrt(12*C/B/c1)*xi__dim, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
-    + (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)*indicator(not adiabatic)
+    + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }:
-eval(%, PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_vars):
 
 # As long as p or q is 0, then decay G is non-zero and decay_time is finite
@@ -4061,7 +4061,7 @@ frontend(simplify, [%], [{`+`,`*`},{epsilon_var}]) assuming epsilon_var>0,d>0,d:
 # Verify solution
 eval(KdVB,n1 = unapply(sol,X,t__1)):
 eval(%, coefficients):
-eval(%, PPFermi = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_orders): # Apply nondim_orders
 verify(%,0,simplify):
 CodeTools:-Test(%, true, label="Verify Soliton Solution", quiet=true):

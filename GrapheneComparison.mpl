@@ -222,22 +222,22 @@ delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be 
 
 coefficients:=
 {
-A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*PPFermi)+u0*(d+1-PPFermi)),
-B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(PPFermi*(d+3)-4*(d+1))+(1+u0*v0)^2*(PPFermi*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
+A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*K0)+u0*(d+1-K0)),
+B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(K0*(d+3)-4*(d+1))+(1+u0*v0)^2*(K0*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
 C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
-F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-PPFermi)*U1
+F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-K0)*U1
     +(u0+v0)/(1+u0*v0)*C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
                                                  -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
-G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-PPFermi*u0^2)+u0*(d+1-PPFermi))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-PPFermi*d/(d+1)))
+G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
   +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 }:
 
 v0 - eps*F/A:
 
 eval(%, coefficients):
-eval(%, v0 = (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)):
+eval(%, v0 = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
-eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
+eval(%, K0 = (d+1)/d*Heaviside(-m)):
 
 temp := %:
 
@@ -700,10 +700,10 @@ eval(%, u__1 = ((x,t0,t1) -> u1Trav(x+v0*t0,t__1))):
 MomEqInU := %/D[1](u1Trav)(x+v0*t__0,t__1):
 
 # Apply my dispersion relation
-eval(%, v0 = (u0*(PPFermi-(d+1))+1/GGamma0*sqrt(PPFermi*(d+1)/GGamma0^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)):
+eval(%, v0 = (u0*(K0-(d+1))+1/GGamma0*sqrt(K0*(d+1)/GGamma0^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)):
 
 eval(%, b=1): # My equations use b=1
-eval(%, PPFermi=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
+eval(%, K0=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
 eval(%, d=2): # Svintsov's thermo only valid for $d=2$
 eval(%, Xi=3/4): # Our equations only overlap for $T=0$
 
@@ -789,7 +789,7 @@ CodeTools:-Test(%,0):
 ## Check Svintsov's solution, my dispersion, and Svintsov's thermo satisfy Svintsov's mom eqn
 
 # My dispersion relation: change v0 -> -v0 to match right-moving waves x-v0*t
-v0LinCurrentMe := -(U0*(PPFermi-(d+1))+1/GGamma0*sqrt(PPFermi*(d+1)/GGamma0^2+AA*(N0*GGamma0^(-b))^2/(P0*GGamma0^(-2*b*Xi))*(d+1-PPFermi*U0^2)))/(d+1-U0^2*PPFermi):
+v0LinCurrentMe := -(U0*(K0-(d+1))+1/GGamma0*sqrt(K0*(d+1)/GGamma0^2+AA*(N0*GGamma0^(-b))^2/(P0*GGamma0^(-2*b*Xi))*(d+1-K0*U0^2)))/(d+1-U0^2*K0):
 
 # Apply to Svintsov' solution with Svintsov's thermo in Svintsov's mom eqn
 eval(linUNot0,v=v0LinCurrentMe):
@@ -799,7 +799,7 @@ eval(%, u0=U0): # To account for GGamma0=1/sqrt(1-u0^2) rather than GGamma0=1/sq
 eval(%, Gamma0 = U0^2/(1-U0^2)*(a-2*b*Xi)):
 eval(%, {a=2,b=1}): # My equations use a=2, b=1
 eval(%, Xi=3/4): # Our equations only overlap for $T=0$
-eval(%, PPFermi=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
+eval(%, K0=(d+1)/d): # Svintsov's solutions are valid in Fermi regime
 eval(%, d=2): # Svintsov's thermo only valid for $d=2$
 
 expand(%):
