@@ -3587,10 +3587,13 @@ else
     chempot__1 = ((x,t0,t1) -> P0/n0*(d+1)/d*(n__1(x,t0,t1)/n0 - C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2*delta(m,-1))*Heaviside(-m)
                               +mu0*(n__1(x,t0,t1)/n0 - 2*C__2/C__1*(mu0/T0)^2*delta(m,1))*Heaviside(m)),
     P__1 =       ((x,t0,t1) -> P0*(n__1(x,t0,t1)/n0*(d+1)/d + C__1/C__0/d*(T0/mu0)^2*delta(m,-1))*Heaviside(-m)
-                              +P0*(n0^2/4/C__0/C__1/T0^(2*d)*delta(m,1))*Heaviside(m)),
+                              +P0*(C__1/C__0*(mu0/T0)^2*delta(m,1))*Heaviside(m)),
     P__2 =       ((x,t0,t1) -> P0*(n__2(x,t0,t1)/n0*(d+1)/d + n__1(x,t0,t1)^2/n0^2*(d+1)/2/d^2 + C__1/C__0*(d-1)/d^2*(T0/mu0)^2*(n__1(x,t0,t1)/n0 - 3/2*C__1/C__0*(d-1)/(d+1)*(T0/mu0)^2)*delta(m,-1) + 3*C__2/C__0/d*(T0/mu0)^4*delta(m,-1) + 1/d*C__1/C__0*(T0/mu0)^2*delta(m,-2))*Heaviside(-m)
-                              +P0*(n0*n__1(x,t0,t1)/2/C__0/C__1/T0^(2*d)*delta(m,1) - 3/16*C__2/C__0/C__1^4/T0^(4*d)*n0^4*delta(m,1) + n0^2/4/C__0/C__1/T0^(2*d)*delta(m,2))*Heaviside(m))
+                              +P0*(2*n__1(x,t0,t1)/n0*C__1/C__0*(mu0/T0)^2*delta(m,1) - 3*C__2/C__0*(mu0/T0)^4*delta(m,1) + C__1/C__0*(mu0/T0)^2*delta(m,2))*Heaviside(m))
   }):
+  if eval(m,nondim_orders)>0 then
+    eval(%, mu0 = n0/2/C__1/T0^(d-1)):
+  end if:
 end if:
 
 eval(%, nondim_orders): # Apply nondim_orders
@@ -3685,12 +3688,15 @@ else
   B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(PPFermi*(d+3)-4*(d+1))+(1+u0*v0)^2*(PPFermi*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
   F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-PPFermi)*U1
-      +(u0+v0)/(1+u0*v0)*((d+1)*(u0+v0)^2*(C__1/C__0/d*(T0/mu0)^2*delta(m,-1)+n0^2/4/C__0/C__1/T0^(2*d)*delta(m,1))
-                                           -(1+u0*v0)^2*(C__1/C__0*(d-1)/d^2*(T0/mu0)^2*delta(m,-1)+n0^2/2/C__0/C__1/T0^(2*d)*delta(m,1)))),
+      +(u0+v0)/(1+u0*v0)*C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
+                                                   -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
   G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-PPFermi*u0^2)+u0*(d+1-PPFermi))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-PPFermi*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
   coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
+  if eval(m,nondim_orders)>0 then
+    coefficients := eval(coefficients, mu0 = n0/2/C__1/T0^(d-1)):
+  end if:
 end if:
 
 # Define KdV-Burgers eq

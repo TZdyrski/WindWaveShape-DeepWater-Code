@@ -161,8 +161,8 @@ CodeTools:-Test(%,{0}):
   mu1 = mu0*(n1/n0 - 2*C__2/C__1*(mu0/T0)^2*delta(m,1)),
   mu2 = mu0*(n2/n0 - 2*C__2/C__1*3*mu1/mu0*(mu0/T0)^2*delta(m,1) - 3*C__3/C__1*(mu0/T0)^4*delta(m,1) - 2*C__2/C__1*(mu0/T0)^2*delta(m,2)),
   P0 = P0,
-  P1 = P0*(n0^2/4/C__0/C__1/T0^(2*d)*delta(m,1)),
-  P2 = P0*(n0*n1/2/C__0/C__1/T0^(2*d)*delta(m,1) - 3/16*C__2/C__0/C__1^4/T0^(4*d)*n0^4*delta(m,1) + n0^2/4/C__0/C__1/T0^(2*d)*delta(m,2))
+  P1 = P0*(C__1/C__0*(mu0/T0)^2*delta(m,1)),
+  P2 = P0*(2*n1/n0*C__1/C__0*(mu0/T0)^2*delta(m,1) - 3*C__2/C__0*(mu0/T0)^4*delta(m,1) + C__1/C__0*(mu0/T0)^2*delta(m,2))
 }:
 
 eval['recurse'](%, DiracExpansion):
