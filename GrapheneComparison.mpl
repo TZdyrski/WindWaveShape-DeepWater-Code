@@ -181,7 +181,7 @@ CodeTools:-Test(%,{0}):
 
 #############
 
-### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0
+### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0 for adiabatic
 
 Fermi := 1:
 
@@ -200,14 +200,76 @@ eval(%, coefficients):
 eval(%, v0 = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2))):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
 eval(%, {u0 = U__B - eps*U1, P0 = P0 - eps*Fermi*P0*(C__1/C__0/d*(T0/mu0)^2)}):
+
 v0__1 := convert(taylor(%, eps=0,2),polynom):
 v0__0 := convert(taylor(%, eps=0,1),polynom):
 
+# We only care that the order(epsilon) terms can be absored
 v0__1 - v0__0:
 
 expand(%):
 simplify(%):
 
+CodeTools:-Test(%,0):
+
+### Verify that \mathcal{F} terms can be absorbed by redefinitions of u_0 and P_0 for isothermal
+
+# Define a Kronecker delta function
+# Source: https://stackoverflow.com/questions/15389034/is-there-a-kronecker-symbol-in-maple
+delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be compared
+  `if`(m=n,1,0), # if they can be compared, check for equality
+  'procname'(m,n)): # otherwise, return delta(m,n)
+
+coefficients:=
+{
+A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*PPFermi)+u0*(d+1-PPFermi)),
+B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(PPFermi*(d+3)-4*(d+1))+(1+u0*v0)^2*(PPFermi*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
+C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
+F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-PPFermi)*U1
+    +(u0+v0)/(1+u0*v0)*C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
+                                                 -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
+G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-PPFermi*u0^2)+u0*(d+1-PPFermi))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-PPFermi*d/(d+1)))
+  +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
+}:
+
+v0 - eps*F/A:
+
+eval(%, coefficients):
+eval(%, v0 = (u0*(PPFermi-(d+1))+1/Gamma*sqrt(PPFermi*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-PPFermi*u0^2)))/(d+1-u0^2*PPFermi)):
+eval(%, Gamma = 1/sqrt(1-u0^2)):
+eval(%, PPFermi = (d+1)/d*Heaviside(-m)):
+
+temp := %:
+
+# Check for Fermi case
+temp:
+eval(%, {u0 = U__B - eps*U1 - eps*U__B*(T0/mu0)^2*C__1/C__0*2/(d+1)/(d-1)*(1-U__B^2)/(d+U__B^2), P0 = P0 - eps*delta(m,-1)*P0*C__1/C__0*(T0/mu0)^2*P0/AA/d/n0^2/(d+U__B^2)*(1-U__B^2)*(2+AA*n0^2/P0/(d+1)/(1-U__B^2)*(d^2+d*(1+U__B^2)-U__B^2))}):
+eval(%, m=-1):
+
+
+v0__1 := convert(taylor(%, eps=0,2),polynom):
+v0__0 := convert(taylor(%, eps=0,1),polynom):
+
+# We only care that the order(epsilon) terms can be absored
+v0__1 - v0__0:
+
+radnormal(%):
+expand(%):
+CodeTools:-Test(%,0):
+
+# Check for Dirac case
+temp:
+eval(%, {u0 = U__B - eps*U1 + eps*U__B*(mu0/T0)^2*C__1/C__0*2/(d+1)*(1-U__B^2), P0 = P0 + eps*delta(m,1)*P0*C__1/C__0*(mu0/T0)^2*P0/AA/n0^2*(1-U__B^2)*(2-AA*n0^2/P0/(1-U__B^2)/(d+1)*(1+2*U__B^2+d))}):
+eval(%, m=1):
+
+v0__1 := convert(taylor(%, eps=0,2),polynom):
+v0__0 := convert(taylor(%, eps=0,1),polynom):
+
+# We only care that the order(epsilon) terms can be absored
+v0__1 - v0__0:
+
+radnormal(%):
+expand(%):
 CodeTools:-Test(%,0):
 
 #############
