@@ -3618,6 +3618,41 @@ simplify(%):
 convert(%,set):
 CodeTools:-Test(%,{0=0},label="Check cleaner form of first-order solutions", quiet=true):
 
+## Check combination of first-order equations
+pdes[1]:
+
+if adiabatic then
+  Gamma^2*AA*n0*d*diff(%[1],x) +diff(%[2],x)+u0*diff(%[2],t__0)
+    -Gamma*((u0^2+d)*diff(%[3],t__0) + u0*(d+1)*diff(%[3],x)):
+else
+  Gamma^2*d*(AA*n0*diff(%[1],x)+P0/n0*K0*(u0*diff(%[1],t__0)+diff(%[1],x)))-Gamma*d*(diff(%[2],t__0)+u0*diff(%[2],x)):
+end if:
+diff(%, t__0) + u0*diff(%,x):
+lhs(%)-rhs(%):
+comb_result := %:
+
+# Check cleaner form
+u__1(x,t__0,t__1): # place this here for convience
+if adiabatic then
+  Gamma^2*(d+1)*P0*(u0^2-d)*diff(%, t__0$2)-2*Gamma^2*(d+1)*P0*u0*(d-1)*diff(%,x,t__0)+(AA*n0^2*d+Gamma^2*(d+1)*P0*(1-d*u0^2))*diff(%, x$2):
+  Gamma^2*(diff(%, t__0) + u0*diff(%, x)):
+else
+ Gamma^2*d*((AA*n0^2+Gamma^2*P0*(K0-u0^2*(d+1)))*diff(%,x$2)+2*Gamma^2*P0*u0*(K0-(d+1))*diff(%,x,t__0)+Gamma^2*P0*(K0*u0^2-(d+1))*diff(%,t__0$2)):
+ diff(%, t__0) + u0*diff(%, x):
+end if:
+comb_clean := %:
+
+comb_result - comb_clean:
+
+eval(%, Gamma=1/sqrt(1-u0^2)):
+eval(%, K0 = (d+1)/d*Heaviside(-m)):
+eval(%, nondim_orders):
+radnormal(%):
+expand(%):
+simplify(%):
+
+CodeTools:-Test(%,0,label="Check combination of first-order equations", quiet=true):
+
 ## Verify cleaner form is equivalent (assuming n__2,u__2,P__2 right moving waves at speed v0)
 
 # Only consider third-order equation
