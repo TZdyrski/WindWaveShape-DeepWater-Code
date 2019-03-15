@@ -3712,7 +3712,7 @@ if adiabatic then
   A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*(d+1)/n0*(v0*(d-u0^2)+u0*(d-1)),
   B = -Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*(3*d*(u0+v0)^2-(1+u0*v0)^2),
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
-  F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(v0^2*(d-u0^2)+2*u0*v0*(d-1)+d*u0^2-1)),
+  F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-(1+u0*v0)^2)),
   G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
   coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
@@ -3720,10 +3720,10 @@ else
   coefficients:=
   {
   A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*K0)+u0*(d+1-K0)),
-  B = Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(K0*(d+3)-4*(d+1))+(1+u0*v0)^2*(K0*d^2+(d+1)*(-1+Heaviside(m)))), # Heaviside comes from P__2 = Heaviside*n1^2 term
+  B = -Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(4*(d+1)-K0*(d+3))+(1+u0*v0)^2*((d+1)*Heaviside(-m)-K0*d^2)), # Heaviside comes from P__2 = Heaviside*n1^2 term
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
-  F = Gamma^2*d*P0/n0*(2*Gamma^2*(u0+v0)^2*(d+1-K0)*U1
-      +(u0+v0)/(1+u0*v0)*C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
+  F = Gamma^2*d*P0/n0*(u0+v0)/(1+u0*v0)*(2*Gamma^2*(u0+v0)*(1+u0*v0)*(d+1-K0)*U1
+      +C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
                                                    -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
   G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
