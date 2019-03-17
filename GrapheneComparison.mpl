@@ -274,22 +274,50 @@ CodeTools:-Test(%,0):
 
 #############
 
-### Verify KdV coefficients are positive
+#### Verify KdV coefficients are positive (for adiabatic or Fermi isothermal)
 
-## Verify KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is positive
-BC := (3*d*(u0+v0p)^2-(1+u0*v0p)^2): # either works
-BC := (3*d*(u0+v0m)^2-(1+u0*v0m)^2):
+### Verify KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is positive
 
+## First, verify that the true velocities are equivalent to the cleaner ones
 #lambda := AA*n0^2/P0/(d+1):
-eval(%, {
-v0p = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2)),
-v0m = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2))}):
+
+# Adiabatic velocities
+v0s := [
+v0p = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2)),
+v0m = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2))
+]:
+
+# Isothermal Fermi velocities
+v0s - [
+v0p = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0),
+v0m = (u0*(K0-(d+1))-1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)
+]:
+
+eval(%, {K0=(d+1)/d, lambda=AA*n0^2/P0/(d+1)}):
+eval(%, Gamma=1/sqrt(1-u0^2)):
+simplify(%) assuming d>0, u0^2<1:
+CodeTools:-Test(%, [0=0,0=0]):
+
+## Verify adiabatic BC is equivalent to isothermal Fermi BC
+adi_BC := (3*d*(u0+v0p)^2-(1+u0*v0p)^2): # either works
+adi_BC := (3*d*(u0+v0m)^2-(1+u0*v0m)^2):
+
+Fermi_BC := (d^2*(u0+v0p)^2*(4*(d+1)-K0*(d+3))+(1+u0*v0p)^2*((d+1)*Heaviside(-m)-K0*d^2))/(d+1)/(d-1): # either works
+Fermi_BC := (d^2*(u0+v0m)^2*(4*(d+1)-K0*(d+3))+(1+u0*v0m)^2*((d+1)*Heaviside(-m)-K0*d^2))/(d+1)/(d-1):
+
+adi_BC - Fermi_BC:
+eval(%, {K0=(d+1)/d,m=-1}):
+
+simplify(%):
+CodeTools:-Test(%, 0):
+
+## Check that BC is positive at u0=0
+eval(adi_BC, v0s):
 
 expr := eval(%, Gamma = 1/sqrt(1-u0^2)) assuming lambda>0:
 
 #plot(eval(expr,{d=2,lambda=1}),u0=-1..1);
 
-## Check that this expression is positive at u0=0
 eval(expr, u0=0):
 signum(%) assuming d>0, lambda>0:
 CodeTools:-Test(%,1):
@@ -368,13 +396,21 @@ CodeTools:-Test(%,1):
 
 ### Verify KdV coefficient $\mathcal{G}/\mathcal{A}$ is positive
 
-# Check that this expression is positive
-(u0+v0p)*(v0p*(d-u0^2)+u0*(d-1)): # either works
-(u0+v0m)*(v0m*(d-u0^2)+u0*(d-1)):
+## Verify adiabatic BC is equivalent to isothermal Fermi BC
+adi_GA := (u0+v0p)*(v0p*(d-u0^2)+u0*(d-1)): # either works
+adi_GA := (u0+v0m)*(v0m*(d-u0^2)+u0*(d-1)):
 
-eval(%, {
-v0p = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2)),
-v0m = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2))}):
+Fermi_GA := (u0+v0p)*(v0p*(d+1-u0^2*K0)+u0*(d+1-K0))/(d+1)*d: # either works
+Fermi_GA := (u0+v0m)*(v0m*(d+1-u0^2*K0)+u0*(d+1-K0))/(d+1)*d:
+
+adi_GA - Fermi_GA:
+eval(%, {K0=(d+1)/d,m=-1}):
+
+simplify(%):
+CodeTools:-Test(%, 0):
+
+## Check that this expression is positive
+eval(adi_GA, v0s):
 
 expr := eval(%, Gamma = 1/sqrt(1-u0^2)) assuming lambda>0:
 
@@ -408,9 +444,7 @@ CodeTools:-Test(%, [0,0,0]):
 1+u0*v0p: # either works
 1+u0*v0m:
 
-eval(%, {
-v0p = u0*(d-1)/(u0^2-d)+sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2)),
-v0m = u0*(d-1)/(u0^2-d)-sqrt(d)/Gamma^2/(u0^2-d)*sqrt(1+lambda*Gamma^2*(d-u0^2))}):
+eval(%, v0s):
 
 expr := eval(%, Gamma = 1/sqrt(1-u0^2)) assuming lambda>0:
 
@@ -433,6 +467,50 @@ CodeTools:-Test(limit(expr,u0=-1),0):
 % - [1/sqrt(1+lambda),-1/sqrt(1+lambda)]:
 
 CodeTools:-Test(%, [0,0]):
+
+#### Verify KdV coefficients are positive (for Dirac isothermal)
+
+### KdV coefficient $\mathcal{B}\mathcal{C}n_0$ is manifestly positive (all squared quantities)
+
+### Verify KdV coefficient $\mathcal{G}/\mathcal{A}$ is positive
+
+# First, verify that the true velocities are equivalent to the cleaner ones
+v0s := [
+v0p = -u0+1/Gamma*sqrt(lambda),
+v0m = -u0-1/Gamma*sqrt(lambda)
+]:
+
+v0s - [
+v0p = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0),
+v0m = (u0*(K0-(d+1))-1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)
+]:
+
+eval(%, {K0=0, lambda=AA*n0^2/P0/(d+1)}):
+simplify(%) assuming d>0:
+CodeTools:-Test(%, [0=0,0=0]):
+
+## The only questionable term for the Dirac regime is 1+u0*v0
+1+u0*v0p: # either works
+1+u0*v0m:
+
+eval(%, v0s):
+
+expr := eval(%, Gamma = 1/sqrt(1-u0^2)) assuming lambda>0:
+
+#plot(eval(expr,{d=2,lambda=1}),u0=-1..1);
+
+## Check that expr is positive for u0=0
+eval(expr, u0=0):
+
+signum(%) assuming d>0, lambda>0:
+CodeTools:-Test(%, 1):
+
+## Check cleaner form of other zero-crossings
+[solve(expr=0,u0)]:
+
+% - [1,-1,1/sqrt(1+lambda),-1/sqrt(1+lambda)]:
+
+CodeTools:-Test(%, [0,0,0,0]):
 
 #############
 
