@@ -3770,6 +3770,67 @@ expand(%):
 simplify(%):
 CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (assuming right-moving)", quiet=true):
 
+## Check relation between adiabatic and isothermal coefficients
+
+temp := P1_corrections_delta: # save P1_corrections value
+P1_corrections_delta := delta(m,-1): # unevaluate definition
+coefficients_adi :=
+[
+  A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*(d+1)/n0*(v0*(d-u0^2)+u0*(d-1)),
+  B = -Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*(3*d*(u0+v0)^2-(1+u0*v0)^2),
+  C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
+  F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-Correction*(1+u0*v0)^2)),
+  G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
+]:
+coefficients_adi := map(x->lhs(x)-rhs(x),%):
+coefficients_adi := eval(%, v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))):
+P1_corrections_delta := temp: # restore P1_corrections value
+
+temp := Thermo_sigma_Q_delta: # save Thermo_sigma_Q value
+Thermo_sigma_Q_delta := Heaviside(-m): # unevaluate definition
+coefficients_iso :=
+[
+  A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*K0)+u0*(d+1-K0)),
+  B = -Gamma^2*P0/n0^2/d*(u0+v0)/(1+u0*v0)*(d^2*(u0+v0)^2*(4*(d+1)-K0*(d+3))+(1+u0*v0)^2*((d+1)*Heaviside(-m)-K0*d^2)), # Heaviside comes from P__2 = Heaviside*n1^2 term
+  C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
+  F = Gamma^2*d*P0/n0*(u0+v0)/(1+u0*v0)*(2*Gamma^2*(u0+v0)*(1+u0*v0)*(d+1-K0)*U1
+      +C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
+                                                   -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
+  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
+    +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
+]:
+coefficients_iso := map(x->lhs(x)-rhs(x),%):
+coefficients_iso := eval(%, v0 = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)):
+coefficients_iso := eval(%, K0 = (d+1)/d*Heaviside(-m)):
+Thermo_sigma_Q_delta := temp: # restore Thermo_sigma_Q value
+
+# Apply Dirac m=1 to G's sigma_Q terms
+eval(coefficients_iso[5], sigma_Q_delta=0):
+coefficients_iso[5]-%:
+temp := eval(%, m=1):
+
+# Apply Fermi m=-1 to G's eta/zeta (ie, all other) terms
+eval(coefficients_iso[5], sigma_Q_delta=0):
+eval(%, m=-1):
+% + temp:
+coefficients_iso := [op(1..4,coefficients_iso), %]:
+
+coefficients_iso := eval(coefficients_iso, m=-1): # Apply Fermi m=-1 to all other coefficients
+
+coefficients_adi := eval(coefficients_adi, m=-1): # Apply Fermi m=-1 (\mathcal{F} term doesn't match for m=1 Dirac)
+
+# Compare
+coefficients_adi - coefficients_iso:
+
+eval(%, Correction = (d-1)/(d+1)):
+eval(%, Gamma=1/sqrt(1-u0^2)):
+radnormal(%):
+expand(%):
+simplify(%) assuming d>1, u0^2<1:
+convert(%, set):
+
+CodeTools:-Test(%, {0}, label="Check relation between adiabatic and isothermal coefficients", quiet=true):
+
 # Verify cleaner form is equivalent (w/o assuming n__2,u__2,P__2 right moving waves at speed v0)
 
 # Only consider third-order equation
