@@ -4019,8 +4019,8 @@ nondim_vars :=
   d1 = 0.95,
   d2 = 0.95,
   kappa=66.5, # dielectric constant (dimensioneless)
-  u0 = 0,
-#  u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
+#  u0 = 0,
+  u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
   U1 = 0
 }:
 nondim_vars := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
@@ -4072,8 +4072,15 @@ nondim_vars := nondim_vars union %: # Append to list of nondim_vars
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff}:
 
 eval(%, coefficients):
+eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+
+eval['recurse'](%, {
+  C__0 = 8*surfNsphere__dMinus1/(2*Pi)*(1/(2*(d+1)*d)),
+  C__1 = 8*surfNsphere__dMinus1/(2*Pi)*(Pi^2/12),
+  C__2 = 8*surfNsphere__dMinus1/(2*Pi)*(7*Pi^4/720),
+  surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2)
+}):
 eval['recurse'](%, nondim_vars): # give nondimensional, order-1 results
-eval(%, d=2):
 
 #print(%):
 #print(evalf(%)):
