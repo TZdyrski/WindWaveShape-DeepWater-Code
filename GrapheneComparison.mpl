@@ -237,15 +237,20 @@ v0 - eps*F/A:
 eval(%, coefficients):
 eval(%, v0 = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)):
 eval(%, Gamma = 1/sqrt(1-u0^2)):
-eval(%, K0 = (d+1)/d*Heaviside(-m)):
+
+# Substitute new u0 and P0
+eval(%, {
+  u0 = U__B - eps*U1 + eps*2*C__1/C__0*(mu0/T0)^(2*m)*U__B/Gamma0^2/(d+1)*(-1/((d-1)*(d+U__B^2))*delta(m,-1) + delta(m,1)),
+  P0 = P0 - eps*P0*C__1/C__0*(mu0/T0)^(2*m)/(d+1)*((d+1)*(U__B+v00)^2*(d^2*delta(m,-1)+delta(m,1))+(1+U__B*v00)^2*((U__B^2*(1-d)-2*d)*delta(m,-1)+2*delta(m,1))-2/Gamma0^2*(d*(d-1)*U__B*(U__B+v00)*delta(m,-1)+2*(1+U__B*v00)*delta(m,1))-d*(d-3)/Gamma0^4*delta(m,-1))/(d*(d+U__B^2)*(d*(U__B+v00)^2-(1+U__B*v00)^2)*delta(m,-1)+(U__B+v00)^2*delta(m,1))
+}):
+eval(%, v00= (U__B*(K0-(d+1))+1/Gamma0*sqrt(K0*(d+1)/Gamma0^2+AA*n0^2/P0*(d+1-K0*U__B^2)))/(d+1-U__B^2*K0)):
+eval(%, Gamma0=1/sqrt(1-U__B^2)):
+eval(%, K0=(d+1)/d*Heaviside(-m)):
 
 temp := %:
 
 # Check for Fermi case
-temp:
-eval(%, {u0 = U__B - eps*U1 - eps*U__B*(T0/mu0)^2*C__1/C__0*2/(d+1)/(d-1)*(1-U__B^2)/(d+U__B^2), P0 = P0 - eps*delta(m,-1)*P0*C__1/C__0*(T0/mu0)^2*P0/AA/d/n0^2/(d+U__B^2)*(1-U__B^2)*(2+AA*n0^2/P0/(d+1)/(1-U__B^2)*(d^2+d*(1+U__B^2)-U__B^2))}):
-eval(%, m=-1):
-
+eval(temp, m=1):
 
 v0__1 := convert(taylor(%, eps=0,2),polynom):
 v0__0 := convert(taylor(%, eps=0,1),polynom):
@@ -255,12 +260,11 @@ v0__1 - v0__0:
 
 radnormal(%):
 expand(%):
+
 CodeTools:-Test(%,0):
 
 # Check for Dirac case
-temp:
-eval(%, {u0 = U__B - eps*U1 + eps*U__B*(mu0/T0)^2*C__1/C__0*2/(d+1)*(1-U__B^2), P0 = P0 + eps*delta(m,1)*P0*C__1/C__0*(mu0/T0)^2*P0/AA/n0^2*(1-U__B^2)*(2-AA*n0^2/P0/(1-U__B^2)/(d+1)*(1+2*U__B^2+d))}):
-eval(%, m=1):
+eval(temp, m=-1):
 
 v0__1 := convert(taylor(%, eps=0,2),polynom):
 v0__0 := convert(taylor(%, eps=0,1),polynom):
@@ -270,6 +274,7 @@ v0__1 - v0__0:
 
 radnormal(%):
 expand(%):
+
 CodeTools:-Test(%,0):
 
 #############
