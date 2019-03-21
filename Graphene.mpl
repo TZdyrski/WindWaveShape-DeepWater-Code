@@ -1258,14 +1258,37 @@ nondim_to_dim := {
   P0 = P0__dim/hbar/v__F*l__ee^(d+1)/epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
   mu0 = mu0__dim/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma = Gamma,
-  sigma_Q = sigma_Q__dim*hbar/epsilon_var^(sigma_Q_order),
-  zeta = zeta__dim/hbar*l__ee^d/epsilon_var^(zeta_order),
-  eta = eta__dim/hbar*l__ee^d/epsilon_var^(eta_order),
+  sigma_Q_delta = sigma_Q__dim*hbar/epsilon_var^(sigma_Q_order)*delta(q,0),
+  zeta_delta = zeta__dim/hbar*l__ee^d/epsilon_var^(zeta_order)*delta(p,0),
+  eta_delta = eta__dim/hbar*l__ee^d/epsilon_var^(eta_order)*delta(p,0),
   AA=AA__dim/hbar/v__F/l__ee/epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
-  v0 = v0__dim/v__F,
-  xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
+  v0 = v0__dim/v__F
 }:
-nondim_to_dim := eval(nondim_to_dim, nondim_orders): # Apply nondim_orders
+
+# Define characteristic dimensions with both units and factors of epsilon
+char_units :=
+{
+  xi__char = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
+  n0__char = 1/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2)
+}:
+
+## Calculate dimensional coefficients
+
+# Absorb dimensional factors and epsilon factors from KdV equation into coefficients
+common_factor := 1/epsilon_var^(p/2-q/2-eta_order/2+sigma_Q_order/2): # Factor out common epsilon term
+{A_ = A/v__F*common_factor, B_ = B/n0__char*common_factor, C_ = C*xi__char^2*common_factor,
+  F_ = F*common_factor, G_ = -G*xi__char*common_factor, v0__dim_/v_F =
+(-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)+
+(u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)}:
+
+eval(%, coefficients):
+#eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+
+eval(%, nondim_to_dim):
+eval(%, char_units):
+simplify(%) assuming l__ee>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
+
+#print(%):
 
 ## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
