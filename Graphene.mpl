@@ -1214,31 +1214,32 @@ eval['recurse'](%, nondim_vals): # give nondimensional, order-1 results
 
 
 ## Specify values of dimesionful variables
-{
+dim_to_nondim := {
   d = d,
   epsilon_var = epsilon_var,
-  T0 = T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  n0 = n0/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
-  d1 = d1*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
-  d2 = d2*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  T0__dim = T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  n0__dim = n0/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
+  d1__dim = d1*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  d2__dim = d2*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
   kappa=kappa,
-  u0 = u0*v__F,
-  U1 = U1*v__F*epsilon_var,
-  T0__cutoff = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  cc = cc*v__F,
+  u0__dim = u0*v__F,
+  U1__dim = U1*v__F*epsilon_var,
+  T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  cc__dim = cc*v__F,
   alpha0 = alpha0,
   alpha = alpha,
-  P0 = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
-  mu0 = mu0*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  P0__dim = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
+  mu0__dim = mu0*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma = Gamma,
-  sigma_Q = sigma_Q/hbar*epsilon_var^(sigma_Q_order),
-  zeta = zeta*hbar/l__ee^d*epsilon_var^(zeta_order),
-  eta = eta*hbar/l__ee^d*epsilon_var^(eta_order),
-  AA = AA*hbar*v__F*l__ee*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
-  v0 = v0*v__F,
-  xi = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
+  sigma_Q__dim = sigma_Q/hbar*epsilon_var^(sigma_Q_order),
+  zeta__dim = zeta*hbar/l__ee^d*epsilon_var^(zeta_order),
+  eta__dim = eta*hbar/l__ee^d*epsilon_var^(eta_order),
+  AA__dim = AA*hbar*v__F*l__ee*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
+  v0__dim = v0*v__F,
+  xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
 }:
-dim_vars := map(x->lhs(x) = eval(rhs(x), nondim_vals), %):
+dim_to_nondim := eval['recurse'](%, nondim_vals):
+dim_to_nondim := eval(%, nondim_orders): # Apply nondim_orders
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin)
 physical_units := {
@@ -1248,7 +1249,7 @@ physical_units := {
   hbar = 1.05e-34 # Planck's constant 6.6e-30 cm^2 kg / s
 }:
 
-#eval(dim_vars, physical_units): # express answers in terms of (m, s, kg, K)
+eval(dim_to_nondim, physical_units): # express answers in terms of (m, s, kg, K)
 #print(%):
 #print(evalf(%)):
 
