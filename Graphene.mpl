@@ -1137,7 +1137,7 @@ sol := eval['recurse'](sol, coefficients):
 ## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ee = hbar = v__F = k__B = 1
 
 # Define values of independent variables we can choose
-nondim_vars :=
+nondim_vals :=
 {
   d = 2,
   epsilon_var = 0.01,
@@ -1150,7 +1150,7 @@ nondim_vars :=
   u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
   U1 = 0
 }:
-nondim_vars := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
@@ -1159,8 +1159,8 @@ nondim_vars := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)
   cc = 300, # speed of light c = 300 v_F
   alpha0 = 1 # bare coupling constant for graphene
 }:
-eval(%, nondim_vars):
-nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+eval(%, nondim_vals):
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
 # Calculate values of dependent variables; note: sigma_Q is a another
 # dimensionless parameter, so we needed to choose its relation to epsilon_var
@@ -1174,15 +1174,15 @@ nondim_vars := nondim_vars union %: # Append to list of nondim_vars
   zeta = 0, # Ignore these
   eta = 0 # Ignore these
 }:
-eval(%, nondim_vars):
-nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+eval(%, nondim_vals):
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
 # Calculate variables of common groupings
 {
   AA=alpha*cc*d1*d2/kappa/(d1+d2)
 }:
-eval(%, nondim_vars):
-nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+eval(%, nondim_vals):
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
 # Calculate speed (of soliton or background flow, depending on whether we chose v0=0 or u0=0)
 {
@@ -1190,8 +1190,8 @@ nondim_vars := nondim_vars union %: # Append to list of nondim_vars
           + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(-u0^2*K0+d+1)*indicator(not adiabatic)
 }:
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
-eval(%, nondim_vars):
-nondim_vars := nondim_vars union %: # Append to list of nondim_vars
+eval(%, nondim_vals):
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
 ## Calculate values of coefficients and quantities of interest
 # Display -G to match notation in paper
@@ -1207,7 +1207,7 @@ eval['recurse'](%, {
   C__2 = 8*surfNsphere__dMinus1/(2*Pi)*(7*Pi^4/720),
   surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2)
 }):
-eval['recurse'](%, nondim_vars): # give nondimensional, order-1 results
+eval['recurse'](%, nondim_vals): # give nondimensional, order-1 results
 
 #print(%):
 #print(evalf(%)):
@@ -1238,7 +1238,7 @@ eval['recurse'](%, nondim_vars): # give nondimensional, order-1 results
   v0 = v0*v__F,
   xi = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
 }:
-dim_vars := map(x->lhs(x) = eval(rhs(x), nondim_vars), %):
+dim_vars := map(x->lhs(x) = eval(rhs(x), nondim_vals), %):
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin)
 physical_units := {
@@ -1286,7 +1286,7 @@ v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1
     + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }:
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
-eval(%, nondim_vars):
+eval(%, nondim_vals):
 
 # As long as p or q is 0, then decay G is non-zero and decay_time is finite
 if eval(p,nondim_orders) = 0 or eval(q,nondim_orders) = 0 then
@@ -1298,7 +1298,7 @@ eval(%, c1 = amplitude/n0_*n0/epsilon_var):
 
 eval(%, coefficients):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
-#eval(%, nondim_vars): # eval any remaining nondim quantities like $d$ or $kappa$
+#eval(%, nondim_vals): # eval any remaining nondim quantities like $d$ or $kappa$
 #eval(%, physical_units): # express answers in terms of (m, s, kg, K)
 eval(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0:
 
