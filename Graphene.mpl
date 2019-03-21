@@ -3472,7 +3472,7 @@ end if:
 
 # If in the adiabatic Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
 eval(m, nondim_orders):
-if % < 0 and adiabatic then
+if % = -1 and adiabatic then
   T1_corrections_delta := 1:
 else
   T1_corrections_delta := 0:
