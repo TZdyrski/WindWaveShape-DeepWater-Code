@@ -1276,8 +1276,8 @@ char_units :=
 
 # Absorb dimensional factors and epsilon factors from KdV equation into coefficients
 common_factor := 1/epsilon_var^(p/2-q/2-eta_order/2+sigma_Q_order/2): # Factor out common epsilon term
-{A_ = A/v__F*common_factor, B_ = B/n0__char*common_factor, C_ = C*xi__char^2*common_factor,
-  F_ = F*common_factor, G_ = -G*xi__char*common_factor, v0__dim_/v_F =
+{A__dim = A/v__F*common_factor, B__dim = B/n0__char*common_factor, C__dim = C*xi__char^2*common_factor,
+  F__dim = F*common_factor, G__dim = -G*xi__char*common_factor, v0__dim_/v_F =
 (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)+
 (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)}:
 
