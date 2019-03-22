@@ -839,9 +839,6 @@ else
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
   coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
-  if eval(m,nondim_orders)>0 then
-    coefficients := eval(coefficients, mu0 = n0/2/C__1/T0^(d-1)):
-  end if:
 end if:
 
 # Define KdV-Burgers eq
@@ -858,6 +855,9 @@ end if:
 
 eval['recurse'](%, coefficients):
 eval(%, deltas): # Apply deltas
+if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
+  eval(%, mu0 = n0/2/C__1/T0^(d-1)):
+end if:
 convert(%,D):
 value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
@@ -1007,6 +1007,9 @@ end if:
 
 eval['recurse'](%, coefficients):
 eval(%, deltas): # Apply deltas
+if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
+  eval(%, mu0 = n0/2/C__1/T0^(d-1)):
+end if:
 convert(%,D):
 value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
