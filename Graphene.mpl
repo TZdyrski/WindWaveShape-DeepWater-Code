@@ -826,7 +826,6 @@ if adiabatic then
   F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-(1+u0*v0)^2)),
   G = -d*Gamma*(1+u0*v0)/n0*((n0^2*AA^2/(1+u0*v0)+mu0*AA*n0/d*Gamma^2*(1+u0*v0)*Heaviside(-m-1.5))*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
-  coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
 else
   coefficients:=
   {
@@ -839,7 +838,6 @@ else
   G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
-  coefficients := eval(coefficients, nondim_orders): # Apply nondim_orders
 end if:
 
 # Define KdV-Burgers eq
@@ -854,7 +852,7 @@ else
   0=KdVB:
 end if:
 
-eval['recurse'](%, coefficients):
+eval(%, eval(coefficients, nondim_orders)):
 eval['recurse'](%, deltas): # Apply deltas
 if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
   eval(%, mu0 = n0/2/C__1/T0^(d-1)):
@@ -1007,7 +1005,7 @@ else
   HOT=KdVB__deriv:
 end if:
 
-eval['recurse'](%, coefficients):
+eval(%, eval(coefficients, nondim_orders)):
 eval['recurse'](%, deltas): # Apply deltas
 if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
   eval(%, mu0 = n0/2/C__1/T0^(d-1)):
@@ -1120,7 +1118,7 @@ sol := 3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)^2-2*tanh(
 #sol := 3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)^2-2*tanh(-G/C/10*X+(F*G/10/C/A-3*G^3/125/A/C^2)*t__1)-2):
 
 # Apply coefficients
-sol := eval['recurse'](sol, coefficients):
+sol := eval(sol, eval(coefficients, nondim_orders)):
 
 
 ## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ee = hbar = v__F = k__B = 1
@@ -1187,7 +1185,7 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff}:
 
-eval(%, coefficients):
+eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
 eval['recurse'](%, {
@@ -1228,7 +1226,6 @@ dim_to_nondim := {
   xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
 }:
 dim_to_nondim := eval['recurse'](%, nondim_vals):
-dim_to_nondim := eval(%, nondim_orders): # Apply nondim_orders
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin)
 physical_units := {
@@ -1239,6 +1236,7 @@ physical_units := {
 }:
 
 eval(dim_to_nondim, physical_units): # express answers in terms of (m, s, kg, K)
+eval(%, nondim_orders): # Apply nondim_orders
 #print(%):
 #print(evalf(%)):
 
@@ -1286,7 +1284,7 @@ end if:
 # Write observables in terms of amplitude
 eval(%, c1 = amplitude/n0_*n0/epsilon_var):
 
-eval(%, coefficients):
+eval(%, eval(coefficients, nondim_orders)):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
 #eval(%, nondim_vals): # eval any remaining nondim quantities like $d$ or $kappa$
 #eval(%, physical_units): # express answers in terms of (m, s, kg, K)
@@ -1299,7 +1297,7 @@ frontend(simplify, [%], [{`+`,`*`},{epsilon_var}]) assuming epsilon_var>0,d>0,d:
 
 # Verify solution
 eval(KdVB,n1 = unapply(sol,X,t__1)):
-eval(%, coefficients):
+eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_orders): # Apply nondim_orders
 verify(%,0,simplify):
