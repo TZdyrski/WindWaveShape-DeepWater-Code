@@ -574,23 +574,23 @@ pdes := %:
 
 # Define a Kronecker delta function
 # Source: https://stackoverflow.com/questions/15389034/is-there-a-kronecker-symbol-in-maple
-delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be compared
+delta__def := delta = ((m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be compared
   `if`(m=n,1,0), # if they can be compared, check for equality
-  'procname'(m,n)): # otherwise, return delta(m,n)
+  'procname'(m,n))): # otherwise, return delta(m,n)
 
 # Define indicator function mapping true->1 and false->0
 indicator := x -> eval(x, [true=1,false=0]):
 
 # Define deltas as a list so they can be applied at will, while retaining the option to *not* apply them
 deltas :=
-eval({
+eval['recurse']({
   P1_corrections_delta = delta(m,-1), # If in the Fermi-regime with m=-1, the thermodynamics requires P__1 depends on (T0/mu0)^2, which changes additional equations
   Thermo_sigma_Q_delta = Heaviside(-m), # If in the Fermi-regime, the sigma_Q*chempot and sigma_Q*temp terms are the same order as the sigma_Q*AA term and must be included
   T1_corrections_delta = delta(m,-1), # If in the adiabatic Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
   sigma_Q_delta = eval(sigma_Q*delta(q,0), nondim_orders), # Define nondim_orders dependent dissipative parameters
   eta_delta = eval(eta*delta(p,0),nondim_orders),
   zeta_delta = eval(zeta*delta(p,0),nondim_orders)
-}, nondim_orders):
+}, nondim_orders union {delta__def}) union {delta__def}:
 
 # Remove extra factors of Gamma
 pdes := map(x -> [x[1]/Gamma,x[2],x[3]*Gamma,x[4]], pdes):
@@ -625,7 +625,7 @@ Gamma^3*(e0+P0)*diff(u__2(x,t__0,t__1),t__0)+Gamma*u0*diff(P__2(x,t__0,t__1),t__
 
 [pdes[1,1..3],pdes[2,1..3]] - clean_pdes:
 
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 convert(%,diff):
 eval(%, Gamma=1/sqrt(1-u0^2)):
 map2(map, x->lhs(x)-rhs(x), %):
@@ -657,6 +657,7 @@ D[1](s__1)(x,t__0,t__1) =
 %-calculated_entropy_div:
 
 eval(%, nondim_orders): # Apply nondim_orders
+eval(%, delta__def): # Apply definition of delta
 
 verify(lhs(%)-rhs(%),0,simplify):
 CodeTools:-Test(%, true, label="Check Entropy Divergence", quiet=true):
@@ -784,7 +785,7 @@ else
   DiracEq:
 end if:
 
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 
 # Travelling wave solutions
 eval(%, {
@@ -802,7 +803,7 @@ eval['recurse'](%, {
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 result_assume := eval(%, nondim_orders): # Apply nondim_orders
 
 # Replace argument with left-moving coordinate
@@ -854,7 +855,7 @@ else
 end if:
 
 eval['recurse'](%, coefficients):
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
   eval(%, mu0 = n0/2/C__1/T0^(d-1)):
 end if:
@@ -928,6 +929,7 @@ coefficients_adi := eval(coefficients_adi, m=-1): # Apply Fermi m=-1 (\mathcal{F
 # Compare
 coefficients_adi - coefficients_iso:
 
+eval(%, delta__def): # Apply definition of delta
 eval(%, Correction = (d-1)/(d+1)):
 eval(%, Gamma=1/sqrt(1-u0^2)):
 radnormal(%):
@@ -964,7 +966,7 @@ else
 
   DiracEq:
 end if:
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 
 # Insert first-order solutions
 eval['recurse'](%, {
@@ -975,7 +977,7 @@ eval['recurse'](%, {
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 result_gen := eval(%, nondim_orders): # Apply nondim_orders
 
 # Replace argument with left-moving coordinate
@@ -1006,7 +1008,7 @@ else
 end if:
 
 eval['recurse'](%, coefficients):
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 if eval(m,nondim_orders)>0 then # Replace mu0 using thermo
   eval(%, mu0 = n0/2/C__1/T0^(d-1)):
 end if:
@@ -1050,7 +1052,7 @@ else
   HOT:
 end if:
 
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 result_HOT := %:
 
 if adiabatic then
@@ -1061,7 +1063,7 @@ else
   Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
 end if:
 
-eval(%, deltas): # Apply deltas
+eval['recurse'](%, deltas): # Apply deltas
 PDEtools:-dchange({chi0p=x+v0p*t__0,chi0m=x+v0m*t__0}, % , [x,t__0], params={v0m,v0p}):
 cleaner_HOT := %:
 
