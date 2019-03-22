@@ -581,38 +581,16 @@ delta := (m,n)-> `if`(evalb(m < n)::truefalse, # check if the two inputs can be 
 # Define indicator function mapping true->1 and false->0
 indicator := x -> eval(x, [true=1,false=0]):
 
-# If in the Fermi-regime with m=-1, the thermodynamics requires P__1 depends on (T0/mu0)^2, which changes additional equations
-eval(m, nondim_orders):
-if % = -1 then
-  P1_corrections_delta := 1:
-else
-  P1_corrections_delta := 0:
-end if:
-
-# If in the Fermi-regime, the sigma_Q*chempot and sigma_Q*temp terms are the same order as the sigma_Q*AA term and must be included
-eval(m, nondim_orders):
-if % < 0 then
-  Thermo_sigma_Q_delta := 1:
-else
-  Thermo_sigma_Q_delta := 0:
-end if:
-
-# If in the adiabatic Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
-eval(m, nondim_orders):
-if % = -1 and adiabatic then
-  T1_corrections_delta := 1:
-else
-  T1_corrections_delta := 0:
-end if:
-
-# Define nondim_orders dependent dissipative parameters
-sigma_Q_delta := eval(sigma_Q*delta(q,0), nondim_orders):
-eta_delta := eval(eta*delta(p,0),nondim_orders):
-if eval(zeta_order > eta_order, nondim_orders) then
-  zeta_delta := 0:
-else
-  zeta_delta := eval(zeta*delta(p,0),nondim_orders):
-end if:
+# Define deltas as a list so they can be applied at will, while retaining the option to *not* apply them
+deltas :=
+eval({
+  P1_corrections_delta = delta(m,-1), # If in the Fermi-regime with m=-1, the thermodynamics requires P__1 depends on (T0/mu0)^2, which changes additional equations
+  Thermo_sigma_Q_delta = Heaviside(-m), # If in the Fermi-regime, the sigma_Q*chempot and sigma_Q*temp terms are the same order as the sigma_Q*AA term and must be included
+  T1_corrections_delta = delta(m,-1), # If in the adiabatic Fermi-regime with m=-1, the thermodynamics requires T__1 depends on P__2 and n__2, which changes the way equations are eliminated
+  sigma_Q_delta = eval(sigma_Q*delta(q,0), nondim_orders), # Define nondim_orders dependent dissipative parameters
+  eta_delta = eval(eta*delta(p,0),nondim_orders),
+  zeta_delta = eval(zeta*delta(p,0),nondim_orders)
+}, nondim_orders):
 
 # Remove extra factors of Gamma
 pdes := map(x -> [x[1]/Gamma,x[2],x[3]*Gamma,x[4]], pdes):
@@ -647,6 +625,7 @@ Gamma^3*(e0+P0)*diff(u__2(x,t__0,t__1),t__0)+Gamma*u0*diff(P__2(x,t__0,t__1),t__
 
 [pdes[1,1..3],pdes[2,1..3]] - clean_pdes:
 
+eval(%, deltas): # Apply deltas
 convert(%,diff):
 eval(%, Gamma=1/sqrt(1-u0^2)):
 map2(map, x->lhs(x)-rhs(x), %):
@@ -805,6 +784,8 @@ else
   DiracEq:
 end if:
 
+eval(%, deltas): # Apply deltas
+
 # Travelling wave solutions
 eval(%, {
   n__2 = ((x,t0,t1) -> n2(x+v0*t0,t1)),
@@ -821,6 +802,7 @@ eval['recurse'](%, {
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
+eval(%, deltas): # Apply deltas
 result_assume := eval(%, nondim_orders): # Apply nondim_orders
 
 # Replace argument with left-moving coordinate
@@ -875,6 +857,7 @@ else
 end if:
 
 eval['recurse'](%, coefficients):
+eval(%, deltas): # Apply deltas
 convert(%,D):
 value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
@@ -899,8 +882,6 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (assuming right-moving)
 
 ## Check relation between adiabatic and isothermal coefficients
 
-temp := P1_corrections_delta: # save P1_corrections value
-P1_corrections_delta := delta(m,-1): # unevaluate definition
 coefficients_adi :=
 [
   A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*(d+1)/n0*(v0*(d-u0^2)+u0*(d-1)),
@@ -909,12 +890,10 @@ coefficients_adi :=
   F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-Correction*(1+u0*v0)^2)),
   G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 ]:
+eval(%,{sigma_Q_delta=sigma_Q,eta_delta=eta,zeta_delta=zeta,P1_corrections_delta=delta(m,-1)}): # Apply fake deltas
 coefficients_adi := map(x->lhs(x)-rhs(x),%):
 coefficients_adi := eval(%, v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))):
-P1_corrections_delta := temp: # restore P1_corrections value
 
-temp := Thermo_sigma_Q_delta: # save Thermo_sigma_Q value
-Thermo_sigma_Q_delta := Heaviside(-m): # unevaluate definition
 coefficients_iso :=
 [
   A = 2*Gamma^2*(u0+v0)/(1+u0*v0)*P0*d/n0*(v0*(d+1-u0^2*K0)+u0*(d+1-K0)),
@@ -926,18 +905,18 @@ coefficients_iso :=
   G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 ]:
+eval(%,{sigma_Q_delta=sigma_Q,eta_delta=eta,zeta_delta=zeta,Thermo_sigma_Q_delta=delta(m,-1)}): # Apply fake deltas
 coefficients_iso := map(x->lhs(x)-rhs(x),%):
 coefficients_iso := eval(%, v0 = (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)):
 coefficients_iso := eval(%, K0 = (d+1)/d*Heaviside(-m)):
-Thermo_sigma_Q_delta := temp: # restore Thermo_sigma_Q value
 
 # Apply Dirac m=1 to G's sigma_Q terms
-eval(coefficients_iso[5], sigma_Q_delta=0):
+eval(coefficients_iso[5], sigma_Q=0):
 coefficients_iso[5]-%:
 temp := eval(%, m=1):
 
 # Apply Fermi m=-1 to G's eta/zeta (ie, all other) terms
-eval(coefficients_iso[5], sigma_Q_delta=0):
+eval(coefficients_iso[5], sigma_Q=0):
 eval(%, m=-1):
 % + temp:
 coefficients_iso := [op(1..4,coefficients_iso), %]:
@@ -985,6 +964,7 @@ else
 
   DiracEq:
 end if:
+eval(%, deltas): # Apply deltas
 
 # Insert first-order solutions
 eval['recurse'](%, {
@@ -995,6 +975,7 @@ eval['recurse'](%, {
   P__1 = ((x,t__0,t__1) -> P0*(d+1)/d/n0*n1(x+v0*t__0,t__1)+P1_corrections_delta*P0*(C__1/C__0/d*(T0/mu0)^2)), # only applied for adiabatic since, for isothermal, P__1 substitution was already made
   u__1 = ((x,t__0,t__1) -> -1/n0/Gamma^2*(v0+u0)/(1+u0*v0)*n1(x+v0*t__0,t__1)+U1)}
 ):
+eval(%, deltas): # Apply deltas
 result_gen := eval(%, nondim_orders): # Apply nondim_orders
 
 # Replace argument with left-moving coordinate
@@ -1025,6 +1006,7 @@ else
 end if:
 
 eval['recurse'](%, coefficients):
+eval(%, deltas): # Apply deltas
 convert(%,D):
 value(%): # Now that we've applied the form of G, evaluate sigma_Q=0
 
@@ -1065,6 +1047,7 @@ else
   HOT:
 end if:
 
+eval(%, deltas): # Apply deltas
 result_HOT := %:
 
 if adiabatic then
@@ -1075,6 +1058,7 @@ else
   Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
 end if:
 
+eval(%, deltas): # Apply deltas
 PDEtools:-dchange({chi0p=x+v0p*t__0,chi0m=x+v0m*t__0}, % , [x,t__0], params={v0m,v0p}):
 cleaner_HOT := %:
 
