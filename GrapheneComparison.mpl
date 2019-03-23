@@ -75,6 +75,23 @@ convert(%, signum):
 
 CodeTools:-Test(%,{0}):
 
+# Test partial inversion of expansion, mu(n,T) and P(n,T): note: this also applies to adiabatic case
+{
+  mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0*C__0),
+  P0 = (abs(n0)/(d+1))^((d+1)/d)/abs(C__0)^(1/d)*signum(C__0)
+}:
+
+eval['recurse'](%, FermiExpansion):
+
+eval(%, m=-1): # Valid for m<0 integer
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+simplify(%) assuming mu0::real, d::integer, d>0, T0::positive, C__0::real:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
 # Verify expansion of P(n) for isothermal (dT = 0) case
 {
   mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0/C__0),
@@ -151,6 +168,23 @@ map(x->lhs(x)-rhs(x),%):
 expand(%):
 convert(%, signum):
 simplify(%) assuming mu0::real, d::integer, d>0, T0::positive:
+convert(%, signum):
+
+CodeTools:-Test(%,{0}):
+
+# Test partial inversion of expansion, mu(n,T) and P(n,T): note: this also applies to adiabatic case
+{
+  P0 = T0^(d+1)*C__0,
+  mu0 = n0/2/C__1/T0^(d-1)
+}:
+
+eval['recurse'](%, DiracExpansion):
+
+eval(%, m=-1): # Valid for m<0 integer
+map(x->lhs(x)-rhs(x),%):
+expand(%):
+convert(%, signum):
+simplify(%) assuming mu0::real, d::integer, d>0, T0::positive, C__0::real:
 convert(%, signum):
 
 CodeTools:-Test(%,{0}):
