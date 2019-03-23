@@ -1292,29 +1292,27 @@ simplify(%) assuming l__ee>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
 
 ## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
-{width = sqrt(12*C/B/c1)*xi__dim, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A),
+{width = sqrt(12*C/B/c1)*xi__char, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
     + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }:
-eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
-eval(%, nondim_vals):
+#eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
-# As long as p or q is 0, then decay G is non-zero and decay_time is finite
+# As long as p or q is 0, then decay G is non-zero and decay_rate is finite;
+# use decay_rate rather than decay_time since its easier for maple to simplify
+# and cancel factors of epsilon
 if eval(p,nondim_orders) = 0 or eval(q,nondim_orders) = 0 then
-  % union {decay_time = 1/epsilon_var*45/4*A*C/G/B/c1*xi__dim/v__F}:
+  % union {decay_rate = 1/(1/epsilon_var*45/4*A*C/G/B/c1*xi__char/v__F)}:
 end if:
 
 # Write observables in terms of amplitude
-eval(%, c1 = amplitude/n0_*n0/epsilon_var):
+eval(%, c1 = amplitude__dim/n0__char/epsilon_var):
 
-eval(%, eval(coefficients, nondim_orders)):
+eval(%, coefficients):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
-#eval(%, nondim_vals): # eval any remaining nondim quantities like $d$ or $kappa$
-#eval(%, physical_units): # express answers in terms of (m, s, kg, K)
-eval(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0:
-
-# Simplify the epsilon_var powers
-frontend(simplify, [%], [{`+`,`*`},{epsilon_var}]) assuming epsilon_var>0,d>0,d::integer:
+eval(%, char_units):
+simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0,
+  m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0:
 
 #print(%):
 
