@@ -1154,8 +1154,8 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 # (see paper for discussion)
 {
   alpha = 4/(4/alpha0+ln(T0__cutoff/T0)), # renormalized (screened) electromagnetic coupling
-  P0 = T0^3*3*Zeta(3)/Pi,
-  mu0 = Pi*n0/4/ln(2)/T0,
+  P0 = (abs(n0)/(d+1))^((d+1)/d)/abs(C__0)^(1/d)*signum(C__0)*Heaviside(-m)+T0^(d+1)*C__0*Heaviside(m),
+  mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0*C__0)*Heaviside(-m)+n0/2/C__1/T0^(d-1)*Heaviside(m),
   Gamma = 1/sqrt(1-u0^2),
   sigma_Q = ee^2*0.76/32/Pi*ln(T0__cutoff/T0)^2*epsilon_var^(-1/2), # https://doi.org/10.1103/PhysRevB.78.085416
   zeta = 0, # Ignore these
