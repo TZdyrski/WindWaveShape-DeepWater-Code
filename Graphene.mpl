@@ -1194,6 +1194,7 @@ eval['recurse'](%, {
   C__2 = 8*surfNsphere__dMinus1/(2*Pi)*(7*Pi^4/720),
   surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2)
 }):
+eval['recurse'](%, deltas): # Apply deltas
 eval['recurse'](%, nondim_vals): # give nondimensional, order-1 results
 
 #print(%):
