@@ -1188,14 +1188,29 @@ T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = 
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
-eval['recurse'](%, {
-  C__0 = 8*surfNsphere__dMinus1/(2*Pi)*(1/(2*(d+1)*d)),
-  C__1 = 8*surfNsphere__dMinus1/(2*Pi)*(Pi^2/12),
-  C__2 = 8*surfNsphere__dMinus1/(2*Pi)*(7*Pi^4/720),
-  surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2)
-}):
 eval['recurse'](%, deltas): # Apply deltas
 eval['recurse'](%, nondim_vals): # give nondimensional, order-1 results
+if eval(m,nondim_orders)<0 then
+  # Fermi
+  eval['recurse'](%, {
+    C__0 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(0)*1/((d+1)*d),
+    C__1 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(2),
+    C__2 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(4)*(d-1)*(d-2),
+    surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2),
+    eta = (z -> piecewise(z=1,ln(2),(1-2^(1-z))*Zeta(z)))
+  }):
+else
+  # Dirac
+  eval['recurse'](%, {
+    C__0 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d+1),
+    C__1 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d-1)/2,
+    C__2 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d-3)/4!,
+    surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2),
+    eta = (z -> piecewise(z=1,ln(2),(1-2^(1-z))*Zeta(z)))
+  }):
+end if:
+eval(%, nondim_orders): # Apply nondim_orders
+eval(%, d=2):
 
 #print(%):
 #print(evalf(%)):
