@@ -1241,7 +1241,8 @@ physical_units := {
   hbar = 1.05e-34 # Planck's constant 6.6e-30 cm^2 kg / s
 }:
 
-eval(dim_to_nondim, physical_units): # express answers in terms of (m, s, kg, K)
+dim_to_nondim:
+eval(%, physical_units): # express answers in terms of (m, s, kg, K)
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, d=2):
