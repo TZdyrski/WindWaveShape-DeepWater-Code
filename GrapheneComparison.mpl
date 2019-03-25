@@ -8,6 +8,106 @@
 
 #############
 
+### Test electrostatic derivation for two regions completely filled with dielectric
+# Note: dI,dIV>0 and region I is 0<z<dI while region IV is -dIV<z<0
+
+## Check Fourier solution
+laplace := {
+  -k^2*phiFourierI(z) + diff(phiFourierI(z),z$2)=0,
+  -k^2*phiFourierIV(z) + diff(phiFourierIV(z),z$2)=0
+}:
+BCs := {
+  phiFourierI(dI)=0,phiFourierIV(-dIV)=0,
+  phiFourierI(0)=phiFourierIV(0),
+  kappaI*D(phiFourierI)(0)-kappaIV*D(phiFourierIV)(0)=-4*Pi*n
+}:
+sols := {
+  phiFourierI = (z -> 4*Pi*n/k/(kappaI*coth(k*dI)+kappaIV*coth(k*dIV))*(cosh(k*z)-coth(k*dI)*sinh(k*z))),
+  phiFourierIV = (z -> 4*Pi*n/k/(kappaI*coth(k*dI)+kappaIV*coth(k*dIV))*(cosh(k*z)+coth(k*dIV)*sinh(k*z)))
+}:
+
+eval(laplace union BCs, sols):
+map(x -> lhs(x)-rhs(x), %):
+simplify(%):
+
+CodeTools:-Test(%,{0}):
+
+# Check Taylor expansion
+eval(phiFourierI(0),sols):
+result := convert(taylor(%, k=0,4),polynom):
+cleaner := 4*Pi*n*dI*dIV/(dIV*kappaI+dI*kappaIV)*(1-k^2*dI*dIV/3*(kappaI*dI+kappaIV*dIV)/(kappaI*dIV+kappaIV*dI)):
+
+result-cleaner:
+simplify(%):
+CodeTools:-Test(%,0):
+
+# Check Taylor expansion for kappaI=kappaIV=kappa
+cleanerKappa := 4*Pi*n*dI*dIV/kappa/(dIV+dI)*(1-k^2*dI*dIV/3):
+
+cleaner-cleanerKappa:
+eval(%, {kappaI=kappa,kappaIV=kappa}):
+simplify(%):
+CodeTools:-Test(%,0):
+
+
+### Test electrostatic derivation for four regions, two (I and IV) completely filled with dielectric
+# Note: dI,dII,dIII,dIV>0 and region I is dII<z<dI, region II is 0<z<dII, region III is -dIII<z<0, and region IV is -dIV<z<-dIII
+
+## Check Fourier solution
+laplace := {
+  -k^2*phiFourierI(z) + diff(phiFourierI(z),z$2)=0,
+  -k^2*phiFourierII(z) + diff(phiFourierII(z),z$2)=0,
+  -k^2*phiFourierIII(z) + diff(phiFourierIII(z),z$2)=0,
+  -k^2*phiFourierIV(z) + diff(phiFourierIV(z),z$2)=0
+}:
+BCs := {
+  phiFourierI(dI)=0,phiFourierIV(-dIV)=0,
+  phiFourierII(0)=phiFourierIII(0),phiFourierI(dII)=phiFourierII(dII),phiFourierIII(-dIII)=phiFourierIV(-dIII),
+  kappaI*D(phiFourierI)(dII)=D(phiFourierII)(dII),
+  D(phiFourierIII)(-dIII)=kappaIV*D(phiFourierIV)(-dIII),
+  D(phiFourierII)(0)-D(phiFourierIII)(0)=-4*Pi*n
+}:
+
+phiFunc := ((dGate,dDiel,kappa) -> (coth(k*dGate)*tanh(k*dDiel)*(kappa-1)+1-kappa*tanh(k*dDiel)^2)/
+  (tanh(k*dDiel)*(kappa-1)+coth(k*dGate)*(tanh(k*dDiel)^2-kappa))):
+sols := {
+  phiFourierI = (z -> 4*Pi*n/k*phiFunc(dI,dII,kappaI)*phiFunc(-dIV,-dIII,kappaIV)/(phiFunc(dI,dII,kappaI)-phiFunc(-dIV,-dIII,kappaIV))*(1+tanh(k*dII)/phiFunc(dI,dII,kappaI))/(1-tanh(k*dII)/tanh(k*dI))*
+    (cosh(k*z)-sinh(k*z)/tanh(k*dI))),
+  phiFourierII = (z -> 4*Pi*n/k*phiFunc(dI,dII,kappaI)*phiFunc(-dIV,-dIII,kappaIV)/(phiFunc(dI,dII,kappaI)-phiFunc(-dIV,-dIII,kappaIV))*
+    (cosh(k*z)+sinh(k*z)/phiFunc(dI,dII,kappaI))),
+  phiFourierIII = (z -> 4*Pi*n/k*phiFunc(dI,dII,kappaI)*phiFunc(-dIV,-dIII,kappaIV)/(phiFunc(dI,dII,kappaI)-phiFunc(-dIV,-dIII,kappaIV))*
+    (cosh(k*z)+sinh(k*z)/phiFunc(-dIV,-dIII,kappaIV))),
+  phiFourierIV = (z -> 4*Pi*n/k*phiFunc(dI,dII,kappaI)*phiFunc(-dIV,-dIII,kappaIV)/(phiFunc(dI,dII,kappaI)-phiFunc(-dIV,-dIII,kappaIV))*(1+tanh(-k*dIII)/phiFunc(-dIV,-dIII,kappaIV))/(1-tanh(-k*dIII)/tanh(-k*dIV))*
+    (cosh(k*z)-sinh(k*z)/tanh(-k*dIV)))
+}:
+
+eval(laplace union BCs, sols):
+map(x -> lhs(x)-rhs(x), %):
+simplify(%):
+
+CodeTools:-Test(%,{0}):
+
+# Check Taylor expansion
+eval(phiFourierII(0),sols):
+result := convert(taylor(%, k=0,3),polynom):
+cleaner := -4*Pi*n*(dII*(1-kappaI)-dI)*(dIII*(1-kappaIV)-dIV)/(kappaIV*(dII*(1-kappaI)-dI)+kappaI*(dIII*(1-kappaIV)-dIV)):
+
+result-cleaner:
+simplify(%):
+
+CodeTools:-Test(%,0):
+
+# Check Taylor expansion for kappaI=kappaIV=kappa
+cleanerKappa := -4*Pi*n*(dII*(1-kappaI)-dI)*(dIII*(1-kappaIV)-dIV)/(kappaIV*(dII*(1-kappaI)-dI)+kappaI*(dIII*(1-kappaIV)-dIV)):
+
+cleaner-cleanerKappa:
+eval(%, {kappaI=kappa,kappaIV=kappa}):
+simplify(%):
+
+CodeTools:-Test(%,0):
+
+#############
+
 ### Check Thermo expansion
 
 # Define a Kronecker delta function
