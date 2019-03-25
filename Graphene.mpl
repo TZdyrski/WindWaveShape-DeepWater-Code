@@ -1132,7 +1132,7 @@ nondim_vals :=
   n0 = 1.0,
   d1 = 0.95,
   d2 = 0.95,
-  kappa=66.5, # dielectric constant (dimensioneless)
+  kappa=16, # dielectric constant (dimensioneless)
 #  u0 = 0,
   u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
   U1 = 0
