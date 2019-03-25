@@ -1173,7 +1173,7 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
   P0 = (abs(n0)/(d+1))^((d+1)/d)/abs(C__0)^(1/d)*signum(C__0)*Heaviside(-m)+T0^(d+1)*C__0*Heaviside(m),
   mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0*C__0)*Heaviside(-m)+n0/2/C__1/T0^(d-1)*Heaviside(m),
   Gamma = 1/sqrt(1-u0^2),
-  sigma_Q = ee^2*0.76/32/Pi*ln(T0__cutoff/T0)^2*epsilon_var^(-1/2), # https://doi.org/10.1103/PhysRevB.78.085416
+  sigma_Q = ee^2*0.76/32/Pi*ln(T0__cutoff/T0)^2/epsilon_var^(sigma_Q_order), # https://doi.org/10.1103/PhysRevB.78.085416; to nondimensionalize, see paper
   zeta = 0, # Ignore these
   eta = 0 # Ignore these
 }:
