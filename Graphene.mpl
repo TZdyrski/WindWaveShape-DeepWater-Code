@@ -1141,7 +1141,8 @@ nondim_vals :=
   d2 = 0.95,
   kappa = kappa__norm, # dielectric constant (normalized)
 #  u0 = 0,
-  u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
+  u0 = sqrt((1/d+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(adiabatic) # This gives v0=0
+      +sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(not adiabatic),
   U1 = 0
 }:
 nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
