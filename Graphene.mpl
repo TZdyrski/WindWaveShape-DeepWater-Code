@@ -1123,6 +1123,13 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 
 ## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ee = hbar = v__F = k__B = 1
 
+# It is more useful to specify kappa unnormalized; however, we need its
+# (epsilon_var) normalized value below. Note: kappa doesn't need to be
+# order-unity since it doesn't appear on its own: instead, AA must be
+# order-unity, and we're absorbing AA/di normalization to ensure AA is
+# order-unity
+kappa__norm := 4*epsilon_var^(1/2+q-sigma_Q_order):
+
 # Define values of independent variables we can choose
 nondim_vals :=
 {
@@ -1132,7 +1139,7 @@ nondim_vals :=
   n0 = 1.0,
   d1 = 0.95,
   d2 = 0.95,
-  kappa=16, # dielectric constant (dimensioneless)
+  kappa = kappa__norm, # dielectric constant (normalized)
 #  u0 = 0,
   u0 = sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1))), # This gives v0=0
   U1 = 0
@@ -1215,7 +1222,7 @@ dim_to_nondim := {
   n0__dim = n0/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
   d1__dim = d1*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
   d2__dim = d2*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
-  kappa=kappa,
+  kappa__dim=kappa*epsilon_var^(-1/2-q+sigma_Q_order),
   u0__dim = u0*v__F,
   U1__dim = U1*v__F*epsilon_var,
   T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
@@ -1258,7 +1265,7 @@ nondim_to_dim := {
   n0 = n0__dim*l__ee^d/epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
   d1 = d1__dim/l__ee/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
   d2 = d2__dim/l__ee/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
-  kappa=kappa,
+  kappa=kappa__dim/epsilon_var^(-1/2-q+sigma_Q_order),
   u0 = u0__dim/v__F,
   U1 = U1__dim/v__F/epsilon_var,
   T0__cutoff = T0__cutoff__dim*k__B/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
