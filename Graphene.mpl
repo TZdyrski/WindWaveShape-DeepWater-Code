@@ -1137,8 +1137,8 @@ nondim_vals :=
   epsilon_var = 0.01,
   T0 = 1.243,
   n0 = 1.0,
-  d1 = 0.95,
-  d2 = 0.95,
+  d1 = 5,
+  d2 = 5,
   kappa = kappa__norm, # dielectric constant (normalized)
 #  u0 = 0,
   u0 = sqrt((1/d+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(adiabatic) # This gives v0=0
