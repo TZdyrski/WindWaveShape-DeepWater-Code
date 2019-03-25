@@ -1218,6 +1218,7 @@ eval['recurse'](%, deltas): # Apply deltas
 eval['recurse'](%, nondim_vals): # Give nondimensional, order-1 results
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
+eval(%, delta__def):
 eval(%, d=2):
 
 #print(%):
