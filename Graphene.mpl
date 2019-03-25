@@ -1144,8 +1144,17 @@ nondim_vals :=
   u0 = sqrt((1/d+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(adiabatic) # This gives v0=0
       +sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(not adiabatic),
   U1 = 0
+#  U1 = # This gives v1=0
+#1/6*(((-C__0*c1*d*mu0^2+3*C__1*T0^2*n0*P1_corrections_delta+C__0*c1*mu0^2)*v0^2+3*d*(C__0*c1*d*mu0^2-C__1*T0^2*n0*
+#P1_corrections_delta-C__0*c1*mu0^2))*u0^2+6*v0*(d-1)*(C__0*c1*d*mu0^2-P1_corrections_delta*C__1*T0^2*n0-1/3*c1*C__0*mu0^2)*u0+3*d*(
+#C__0*c1*d*mu0^2-C__1*T0^2*n0*P1_corrections_delta-C__0*c1*mu0^2)*v0^2-C__0*c1*d*mu0^2+3*P1_corrections_delta*C__1*T0^2*n0+c1*C__0*mu0^
+#2)/n0/d/C__0/mu0^2/Gamma^2/(d-1)/(v0+u0)/(u0*v0+1)*indicator(adiabatic)
+#+1/6*(-3*n0*(((v0+u0)^2*d^2+((-v0^2+1)*u0^2+v0^2-1)*d+(u0*v0+1)^2)*delta(m,-1)+d^2*((v0+u0)^2*d+(-2*v0^2+1)*u0^2-2*u0*v0+v0^2-2)*delta
+#(m,1))*C__1*(mu0/T0)^(2*m)-C__0*c1*((u0*v0+1)^2*(d+1)*Heaviside(m)+(v0+u0)^2*(K0-4)*d^3+((K0*v0^2+3*K0-4)*u0^2+8*v0*(K0-1)*u0+(3*K0-4)
+#*v0^2+K0)*d^2-(u0*v0+1)^2*d-(u0*v0+1)^2))/n0/d^2/C__0/Gamma^2/(v0+u0)/(u0*v0+1)/(d+1-K0)*indicator(not adiabatic)
 }:
 nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+nondim_vals := eval(%, c1=1):
 
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
