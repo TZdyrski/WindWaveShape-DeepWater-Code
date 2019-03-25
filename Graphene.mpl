@@ -1143,7 +1143,6 @@ nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
 {
   T0__cutoff = 131/epsilon_var^(1/4), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ee / k__B
-  cc = 300, # speed of light c = 300 v_F
   alpha0 = 1 # bare coupling constant for graphene
 }:
 eval(%, nondim_vals):
@@ -1166,7 +1165,7 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
 # Calculate variables of common groupings
 {
-  AA=alpha*cc*d1*d2/kappa/(d1+d2)
+  AA=alpha*d1*d2/kappa/(d1+d2)
 }:
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
@@ -1220,7 +1219,6 @@ dim_to_nondim := {
   u0__dim = u0*v__F,
   U1__dim = U1*v__F*epsilon_var,
   T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  cc__dim = cc*v__F,
   alpha0 = alpha0,
   alpha = alpha,
   P0__dim = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
@@ -1263,7 +1261,6 @@ nondim_to_dim := {
   u0 = u0__dim/v__F,
   U1 = U1__dim/v__F/epsilon_var,
   T0__cutoff = T0__cutoff__dim*k__B/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  cc = cc__dim/v__F,
   alpha0 = alpha0,
   alpha = alpha,
   P0 = P0__dim/hbar/v__F*l__ee^(d+1)/epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
