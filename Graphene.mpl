@@ -1180,6 +1180,16 @@ eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
+# Define thermo coefficients
+thermo_coeffs :=
+{
+  C__0 = 8*surfNsphere__dMinus1/(2*Pi)^d*(eta(0)*1/((d+1)*d)*Heaviside(-m)+(d-1)!*eta(d+1)*Heaviside(m)),
+  C__1 = 8*surfNsphere__dMinus1/(2*Pi)^d*(eta(2)*Heaviside(-m)+(d-1)!*eta(d-1)/2*Heaviside(m)),
+  C__2 = 8*surfNsphere__dMinus1/(2*Pi)^d*(eta(4)*(d-1)*(d-2)*Heaviside(-m)+(d-1)!*eta(d-3)/4!*Heaviside(m)),
+  surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2),
+  eta = (z -> piecewise(z=1,ln(2),(1-2^(1-z))*Zeta(z)))
+}:
+
 ## Calculate values of coefficients and quantities of interest
 # Display -G to match notation in paper
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, d1_= d1, n0_=n0,
@@ -1189,26 +1199,8 @@ eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
 eval['recurse'](%, deltas): # Apply deltas
-eval['recurse'](%, nondim_vals): # give nondimensional, order-1 results
-if eval(m,nondim_orders)<0 then
-  # Fermi
-  eval['recurse'](%, {
-    C__0 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(0)*1/((d+1)*d),
-    C__1 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(2),
-    C__2 = 8*surfNsphere__dMinus1/(2*Pi)^d*eta(4)*(d-1)*(d-2),
-    surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2),
-    eta = (z -> piecewise(z=1,ln(2),(1-2^(1-z))*Zeta(z)))
-  }):
-else
-  # Dirac
-  eval['recurse'](%, {
-    C__0 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d+1),
-    C__1 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d-1)/2,
-    C__2 = 8*surfNsphere__dMinus1/(2*Pi)^d*(d-1)!*eta(d-3)/4!,
-    surfNsphere__dMinus1 = 2*Pi^(d/2)/GAMMA(d/2),
-    eta = (z -> piecewise(z=1,ln(2),(1-2^(1-z))*Zeta(z)))
-  }):
-end if:
+eval['recurse'](%, nondim_vals): # Give nondimensional, order-1 results
+eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, d=2):
 
@@ -1252,6 +1244,7 @@ physical_units := {
 }:
 
 eval(dim_to_nondim, physical_units): # express answers in terms of (m, s, kg, K)
+eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
 #print(%):
 #print(evalf(%)):
