@@ -1233,7 +1233,7 @@ dim_to_nondim := {
   v0__dim = v0*v__F,
   xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
 }:
-dim_to_nondim := eval['recurse'](%, nondim_vals):
+dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin)
 physical_units := {
@@ -1246,6 +1246,8 @@ physical_units := {
 eval(dim_to_nondim, physical_units): # express answers in terms of (m, s, kg, K)
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
+eval(%, d=2):
+
 #print(%):
 #print(evalf(%)):
 
