@@ -1149,7 +1149,7 @@ nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
 {
-  T0__cutoff = 131/epsilon_var^(1/4), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ee / k__B
+  T0__cutoff = 131/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ee / k__B
   alpha0 = 1 # bare coupling constant for graphene
 }:
 eval(%, nondim_vals):
