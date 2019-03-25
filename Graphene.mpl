@@ -1256,7 +1256,8 @@ physical_units := {
   l__ee = 1e-7, # electron-electron mean-free path 100 nm = 1e-7 m
   v__F = 1e6, # Fermi velocity 1e8 m / s
   k__B = 1.38e-23, # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
-  hbar = 1.05e-34 # Planck's constant 6.6e-30 cm^2 kg / s
+  hbar = 1.05e-34, # Planck's constant 6.6e-30 cm^2 kg / s
+  ee = 1.602e-19 # Elementary charge 1.602e-19 C
 }:
 
 dim_to_nondim:
