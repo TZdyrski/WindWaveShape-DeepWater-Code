@@ -1260,7 +1260,7 @@ dim_to_nondim := {
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
 
-## Display variables in units of (meters, seconds, kilograms, kelvin)
+## Display variables in units of (meters, seconds, kilograms, kelvin, ohms)
 physical_units := {
   l__ee = 1e-7, # electron-electron mean-free path 100 nm = 1e-7 m
   v__F = 1e6, # Fermi velocity 1e8 m / s
