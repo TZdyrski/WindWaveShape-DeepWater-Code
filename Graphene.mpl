@@ -1196,6 +1196,13 @@ eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
+# Add calculated value of decay time t_d
+{t__decay = -45*A*C/4/G/B }:
+eval(%, coefficients):
+eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
+eval['recurse'](%, deltas): # Apply deltas
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
+
 # Define thermo coefficients
 thermo_coeffs :=
 {
@@ -1210,7 +1217,7 @@ thermo_coeffs :=
 # Display -G to match notation in paper
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
-`45`*A_*C_/`4`/G_/B_ = 45*A*C/4/G/B, U1_=U1}:
+t__decay_ = t__decay, U1_=U1}:
 
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
@@ -1248,7 +1255,8 @@ dim_to_nondim := {
   eta__dim = eta*hbar/l__ee^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ee*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
-  xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2) # characteristic length, inverse of partial_x
+  xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
+  t__decay__dim = t__decay/epsilon_var*l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v__F # t__decay*xi__dim/v__F/epsilon
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
 
