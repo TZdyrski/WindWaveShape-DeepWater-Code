@@ -1270,13 +1270,15 @@ dim_to_nondim := {
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
 
+with(Units[Standard]):
+
 ## Display variables in units of (meters, seconds, kilograms, kelvin, ohms)
 physical_units := {
-  l__ee = 1e-7, # electron-electron mean-free path 100 nm = 1e-7 m
-  v__F = 1e6, # Fermi velocity 1e8 m / s
-  k__B = 1.38e-23, # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
-  hbar = 1.05e-34, # Planck's constant 6.6e-30 cm^2 kg / s
-  ee = 1.602e-19 # Elementary charge 1.602e-19 C
+  l__ee = 1e-7*Unit(`m`), # electron-electron mean-free path 100 nm = 1e-7 m
+  v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
+  k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
+  hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
+  ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
 }:
 
 dim_to_nondim:
