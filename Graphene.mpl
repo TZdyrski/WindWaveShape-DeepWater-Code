@@ -572,6 +572,7 @@ adiabatic := false:
 # Frame choice
 v0equals0 := true: # choose u0 such that v0=0
 v1equals0 := false: # choose U1 such that v1=0
+v1HalfEquals0 := false: # choose U1 such that it is half the required value for v1=0 (this can give a nicer plot)
 
 ## Printing options
 print_num_values := false: # Print numerical values of variables
@@ -1169,6 +1170,17 @@ C__0*c1*d*mu0^2-C__1*T0^2*n0*P1_corrections_delta-C__0*c1*mu0^2)*v0^2-C__0*c1*d*
 +1/6*(-3*n0*(((v0+u0)^2*d^2+((-v0^2+1)*u0^2+v0^2-1)*d+(u0*v0+1)^2)*delta(m,-1)+d^2*((v0+u0)^2*d+(-2*v0^2+1)*u0^2-2*u0*v0+v0^2-2)*delta
 (m,1))*C__1*(mu0/T0)^(2*m)-C__0*c1*((u0*v0+1)^2*(d+1)*Heaviside(m)+(v0+u0)^2*(K0-4)*d^3+((K0*v0^2+3*K0-4)*u0^2+8*v0*(K0-1)*u0+(3*K0-4)
 *v0^2+K0)*d^2-(u0*v0+1)^2*d-(u0*v0+1)^2))/n0/d^2/C__0/Gamma^2/(v0+u0)/(u0*v0+1)/(d+1-K0)*indicator(not adiabatic)}:
+elif v1HalfEquals0 then
+  % union {U1 = # This is 1/2 the required value for v1=0
+1/2*(
+1/6*(((-C__0*c1*d*mu0^2+3*C__1*T0^2*n0*P1_corrections_delta+C__0*c1*mu0^2)*v0^2+3*d*(C__0*c1*d*mu0^2-C__1*T0^2*n0*
+P1_corrections_delta-C__0*c1*mu0^2))*u0^2+6*v0*(d-1)*(C__0*c1*d*mu0^2-P1_corrections_delta*C__1*T0^2*n0-1/3*c1*C__0*mu0^2)*u0+3*d*(
+C__0*c1*d*mu0^2-C__1*T0^2*n0*P1_corrections_delta-C__0*c1*mu0^2)*v0^2-C__0*c1*d*mu0^2+3*P1_corrections_delta*C__1*T0^2*n0+c1*C__0*mu0^
+2)/n0/d/C__0/mu0^2/Gamma^2/(d-1)/(v0+u0)/(u0*v0+1)*indicator(adiabatic)
++1/6*(-3*n0*(((v0+u0)^2*d^2+((-v0^2+1)*u0^2+v0^2-1)*d+(u0*v0+1)^2)*delta(m,-1)+d^2*((v0+u0)^2*d+(-2*v0^2+1)*u0^2-2*u0*v0+v0^2-2)*delta
+(m,1))*C__1*(mu0/T0)^(2*m)-C__0*c1*((u0*v0+1)^2*(d+1)*Heaviside(m)+(v0+u0)^2*(K0-4)*d^3+((K0*v0^2+3*K0-4)*u0^2+8*v0*(K0-1)*u0+(3*K0-4)
+*v0^2+K0)*d^2-(u0*v0+1)^2*d-(u0*v0+1)^2))/n0/d^2/C__0/Gamma^2/(v0+u0)/(u0*v0+1)/(d+1-K0)*indicator(not adiabatic)
+)}:
 else
   % union {U1 = 0}:
 end if:
