@@ -1318,6 +1318,7 @@ eval(%, physical_constants):
 eval(%, physical_units): # express answers in terms of (m, s, kg, K)
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
+eval(%, delta__def):
 eval(%, d=2):
 combine(%, `units`):
 
