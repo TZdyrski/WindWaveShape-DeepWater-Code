@@ -569,6 +569,13 @@ nondim_orders := {m=1,p=0,q=0,sigma_Q_order=1/2,eta_order=0,zeta_order=0}:
 ## Adiabatic or isothermal conditions
 adiabatic := false:
 
+## Printing options
+print_num_values := false: # Print numerical values of variables
+print_dimensional := false: # Print dimensional form of variables
+print_coeffs_of_dim_vars := false: # Print KdVB coeffs using dimensional variables
+print_observables_without_free_param := false: # Print observables after eliminating free param c1
+verify_full_sol := false: # Verify final form of fullly substituted solution
+
 Graphene:-Graphene(2, 't_num'=2, ':-nondim_orders'=nondim_orders):
 pdes := %:
 
@@ -1215,6 +1222,7 @@ thermo_coeffs :=
 
 ## Calculate values of coefficients and quantities of interest
 # Display -G to match notation in paper
+if print_num_values then
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
 t__decay_ = t__decay, U1_=U1}:
@@ -1229,11 +1237,13 @@ eval(%, nondim_orders): # Apply nondim_orders
 eval(%, delta__def):
 eval(%, d=2):
 
-#print(%):
-#print(evalf(%)):
+print(%):
+print(evalf(%)):
+end if:
 
 
 ## Specify values of dimesionful variables
+if print_dimensional then
 dim_to_nondim := {
   d = d,
   epsilon_var = epsilon_var,
@@ -1275,8 +1285,9 @@ eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, d=2):
 
-#print(%):
-#print(evalf(%)):
+print(%):
+print(evalf(%)):
+end if:
 
 ## Convert nondim, order-1 vars to dimensionful, non-order-1 vars
 nondim_to_dim := {
@@ -1310,7 +1321,7 @@ char_units :=
 }:
 
 ## Calculate dimensional coefficients
-
+if print_coeffs_of_dim_vars then
 # Absorb dimensional factors and epsilon factors from KdV equation into coefficients
 common_factor := 1/epsilon_var^(p/2-q/2-eta_order/2+sigma_Q_order/2): # Factor out common epsilon term
 {A__dim = A/v__F*common_factor, B__dim = B/n0__char*common_factor, C__dim = C*xi__char^2*common_factor,
@@ -1325,8 +1336,10 @@ eval(%, nondim_to_dim):
 eval(%, char_units):
 simplify(%) assuming l__ee>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
 
-#print(%):
+print(%):
+end if:
 
+if print_observables_without_free_param then
 ## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
 {width = sqrt(12*C/B/c1)*xi__char, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
@@ -1351,9 +1364,11 @@ eval(%, char_units):
 simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0,
   m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0:
 
-#print(%):
+print(%):
+end if:
 
 # Verify solution
+if verify_full_sol then
 eval(KdVB,n1 = unapply(sol,X,t__1)):
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
@@ -1364,3 +1379,4 @@ CodeTools:-Test(%, true, label="Verify Soliton Solution", quiet=true):
 # Show soliton
 print(`Soliton Solution`):
 print(sol):
+end if:
