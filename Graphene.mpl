@@ -1258,8 +1258,8 @@ end if:
 ## Specify values of dimesionful variables
 if print_dimensional then
 dim_to_nondim := {
-  d = d,
-  epsilon_var = epsilon_var,
+  d__ = d,
+  epsilon_var__ = epsilon_var,
   T0__dim = T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   n0__dim = n0/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
   d1__dim = d1*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
@@ -1268,23 +1268,24 @@ dim_to_nondim := {
   u0__dim = u0*v__F,
   U1__dim = U1*v__F*epsilon_var,
   T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  alpha0 = alpha0,
-  alpha = alpha,
+  alpha0__ = alpha0,
+  alpha__ = alpha,
   P0__dim = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
   mu0__dim = mu0*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  Gamma = Gamma,
+  Gamma__ = Gamma,
   sigma_Q__dim = sigma_Q/hbar*epsilon_var^(sigma_Q_order),
   zeta__dim = zeta*hbar/l__ee^d*epsilon_var^(zeta_order),
   eta__dim = eta*hbar/l__ee^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ee*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
   xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
-  t__passing__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v0/v__F, # xi__dim/v0__dim
-  bandwidth__dim = 1/(l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v0/v__F), # 1/t__passing__dim
-  t__decay__dim = t__decay/epsilon_var*l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v__F, # t__decay*xi__dim/v__F/epsilon
-  radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2))^4 # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
+  t__passing__dim = xi__dim/v0__dim, # time to travel one body length
+  bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
+  t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
+  radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4 # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
 }:
-dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
+dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
+dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
 
 with(Units[Standard]):
 
