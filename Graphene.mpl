@@ -1282,7 +1282,11 @@ dim_to_nondim := {
   t__passing__dim = xi__dim/v0__dim, # time to travel one body length
   bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
   t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
-  radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4 # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
+  specific__heat__dim = graphene__specific__heat,
+  conductive__power__dim = graphene__thermal__cond*epsilon_var*T0__dim,
+  t__cond__dim = 1/conductive__power__dim*graphene__specific__heat*epsilon_var*T0__dim,
+  radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
+  t__radiat__dim = 1/radiative__power__dim*graphene__specific__heat*epsilon_var*T0__dim
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
@@ -1301,7 +1305,9 @@ physical_units := {
 ## Define additional physical constants
 physical_constants := {
   stefan__boltzmann = 5.670e-8*Unit(`W`/`m`^2/`K`^4),
-  graphene__emissivity=0.01
+  graphene__thermal__cond = 3*Unit(`kW`/`cm`^2/`K`), # Temperature dependent
+  graphene__emissivity = 0.01,
+  graphene__specific__heat = 40*Unit(`mJ`/`g`/`K`)*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2) # Temperature dependent
 }:
 
 dim_to_nondim:
