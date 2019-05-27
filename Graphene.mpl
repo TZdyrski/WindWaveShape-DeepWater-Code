@@ -1281,13 +1281,14 @@ dim_to_nondim := {
   xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   t__passing__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v0/v__F, # xi__dim/v0__dim
   bandwidth__dim = 1/(l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v0/v__F), # 1/t__passing__dim
-  t__decay__dim = t__decay/epsilon_var*l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v__F # t__decay*xi__dim/v__F/epsilon
+  t__decay__dim = t__decay/epsilon_var*l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2)/v__F, # t__decay*xi__dim/v__F/epsilon
+  radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2))^4 # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%):
 
 with(Units[Standard]):
 
-## Display variables in units of (meters, seconds, kilograms, kelvin, ohms)
+## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
 physical_units := {
   l__ee = 1e-7*Unit(`m`), # electron-electron mean-free path 100 nm = 1e-7 m
   v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
@@ -1296,7 +1297,14 @@ physical_units := {
   ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
 }:
 
+## Define additional physical constants
+physical_constants := {
+  stefan__boltzmann = 5.670e-8*Unit(`W`/`m`^2/`K`^4),
+  graphene__emissivity=0.01
+}:
+
 dim_to_nondim:
+eval(%, physical_constants):
 eval(%, physical_units): # express answers in terms of (m, s, kg, K)
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
