@@ -1297,8 +1297,9 @@ dim_to_nondim := {
   specific__heat__dim = graphene__specific__heat,
   radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
   t__radiat__dim = 1/radiative__power__dim*graphene__specific__heat*epsilon_var*T0__dim,
-  xi__phonon__dim = xi__phonon__experimental__value/T0__dim/n0__dim^(1/2), # electron-phonon mean-free-path; source: DOI: 10.1038/s41467-018-07004-4
-  t__phonon__dim = xi__phonon__dim/(v0__dim+u0__dim) # average time needed for one electron to encounter one phonon
+  k__F = sqrt(Pi*n0__dim), # Fermi wavenumber
+  t__phonon__dim = 8*hbar^2*v__F*v__s__dim^2*graphene__density/acoustic__def__pot^2/(k__B*T0__dim)/k__F, # electron-phonon momentum relaxation time; source: DOI:10.1103/PhysRevB.76.205423
+  xi__phonon__dim = t__phonon__dim*(v0__dim*u0__dim) # average distance needed for one electron to encounter one phonon
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
@@ -1317,9 +1318,11 @@ physical_units := {
 ## Define additional physical constants
 physical_constants := {
   stefan__boltzmann = 5.670e-8*Unit(`W`/`m`^2/`K`^4),
+  graphene__density = 7.6e-7*Unit(`kg`/`m`^2),
+  acoustic__def__pot = 20*Unit(`eV`), # acoustic phonon deformation potential for graphene; sources vary from 10eV to 30eV
+  v__s__dim = 2e4*Unit(`m`/`s`), # acoustic phonon sound speed in graphene
   graphene__emissivity = 0.01,
-  graphene__specific__heat = 40*Unit(`mJ`/`g`/`K`)*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2), # Temperature dependent
-  xi__phonon__experimental__value=6*Unit(`um`)*(10^12*Unit(`cm`^(-2)))^(1/2)*100*Unit(`K`) # electron-phonon mean-free-path; source: DOI: 10.1038/s41467-018-07004-4
+  graphene__specific__heat = 40*Unit(`mJ`/`g`/`K`)*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2) # Temperature dependent
 }:
 
 dim_to_nondim:
