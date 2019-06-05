@@ -1285,10 +1285,10 @@ dim_to_nondim := {
   P0__dim = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
   mu0__dim = mu0*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma__ = Gamma,
-  sigma_Q__dim = sigma_Q/hbar*epsilon_var^(sigma_Q_order),
+  sigma_Q__dim = sigma_Q/hbar*l__ee^(2-d)*epsilon_var^(sigma_Q_order),
   zeta__dim = zeta*hbar/l__ee^d*epsilon_var^(zeta_order),
   eta__dim = eta*hbar/l__ee^d*epsilon_var^(eta_order),
-  AA__dim = AA*hbar*v__F*l__ee*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
+  AA__dim = AA*hbar*v__F*l__ee^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
   xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   t__passing__dim = xi__dim/v0__dim, # time to travel one body length
@@ -1355,10 +1355,10 @@ nondim_to_dim := {
   P0 = P0__dim/hbar/v__F*l__ee^(d+1)/epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
   mu0 = mu0__dim/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma = Gamma,
-  sigma_Q_delta = sigma_Q__dim*hbar/epsilon_var^(sigma_Q_order)*delta(q,0),
+  sigma_Q_delta = sigma_Q__dim*hbar/l__ee^(2-d)/epsilon_var^(sigma_Q_order)*delta(q,0),
   zeta_delta = zeta__dim/hbar*l__ee^d/epsilon_var^(zeta_order)*delta(p,0),
   eta_delta = eta__dim/hbar*l__ee^d/epsilon_var^(eta_order)*delta(p,0),
-  AA=AA__dim/hbar/v__F/l__ee/epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
+  AA=AA__dim/hbar/v__F/l__ee^(d-1)/epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0 = v0__dim/v__F
 }:
 
@@ -1398,6 +1398,7 @@ if print_observables_without_free_param then
 
 # Note that the observables should all be independent of epsilon_var and c1
 # (only dependent on their combination amplitude__dim=c1*epsilon_var*n0__char)
+# Likewise, all observables should be independent of l__ee
 {width = sqrt(12*C/B/c1)*xi__order*l__ee, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
     + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
@@ -1418,7 +1419,7 @@ eval(%, coefficients):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
 eval(%, char_units):
 simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0,
-  m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0:
+  m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0,l__ee>0:
 
 print(%):
 end if:
