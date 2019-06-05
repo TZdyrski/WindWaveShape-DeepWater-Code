@@ -1362,21 +1362,25 @@ nondim_to_dim := {
   v0 = v0__dim/v__F
 }:
 
-# Define characteristic dimensions with both units and factors of epsilon
+# Define orders of parameters (with factors of epsilon, without dimensions)
 char_units :=
 {
-  xi__char = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
-  n0__char = 1/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2)
+  xi__order = 1/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
+  n0__order = epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2)
 }:
 
-## Calculate dimensional coefficients
+## Calculate coefficients in terms of dimensional, non-order-1 quantities
+## Replace n0__order with dummy variable n0__order__ since its cleaner
 if print_coeffs_of_dim_vars then
-# Absorb dimensional factors and epsilon factors from KdV equation into coefficients
-common_factor := 1/epsilon_var^(p/2-q/2-eta_order/2+sigma_Q_order/2): # Factor out common epsilon term
-{A__dim = A/v__F*common_factor, B__dim = B/n0__char*common_factor, C__dim = C*xi__char^2*common_factor,
-  F__dim = F*common_factor, G__dim = -G*xi__char*common_factor, v0__dim_/v_F =
-(-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)+
-(u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)}:
+common_factor := epsilon_var^(p/2-q/2-eta_order/2+sigma_Q_order/2): # Factor out common epsilon term
+{A__dim = A*(common_factor__/common_factor), B__dim =
+  B*(n0__order__/n0__order)*(common_factor__/common_factor),
+  C__dim = C*(xi__order/xi__order__)^2*(common_factor__/common_factor),
+  F__dim = F*(common_factor__/common_factor),
+  G__dim = -G*(xi__order/xi__order__)*(common_factor__/common_factor),
+  v0__dim_/v_F = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)+
+  (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
+}:
 
 eval(%, coefficients):
 #eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
@@ -1391,7 +1395,10 @@ end if:
 if print_observables_without_free_param then
 ## Calculate observables (there is still a free, order-1 parameter $c1$); use total $u_0' = u_0 + eps*U1$ and
 # $P_0' = P_0 + eps*Theta*(T0/mu)^2...$ (see writeup)
-{width = sqrt(12*C/B/c1)*xi__char, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
+
+# Note that the observables should all be independent of epsilon_var and c1
+# (only dependent on their combination amplitude__dim=c1*epsilon_var*n0__char)
+{width = sqrt(12*C/B/c1)*xi__order*l__ee, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
     + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }:
@@ -1401,11 +1408,11 @@ v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1
 # use decay_rate rather than decay_time since its easier for maple to simplify
 # and cancel factors of epsilon
 if eval(p,nondim_orders) = 0 or eval(q,nondim_orders) = 0 then
-  % union {decay_rate = 1/(1/epsilon_var*45/4*A*C/G/B/c1*xi__char/v__F)}:
+  % union {decay_rate = 1/(1/epsilon_var*45/4*A*C/G/B/c1*xi__order*l__ee/v__F)}:
 end if:
 
 # Write observables in terms of amplitude
-eval(%, c1 = amplitude__dim/n0__char/epsilon_var):
+eval(%, c1 = amplitude__dim/n0__order/l__ee^(-d)/epsilon_var):
 
 eval(%, coefficients):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
