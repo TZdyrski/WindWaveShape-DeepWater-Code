@@ -1342,6 +1342,8 @@ combine(%, `units`):
 
 #print(%):
 print(evalf(%)):
+
+unwith(Units[Standard]):
 end if:
 
 ## Convert nondim, order-1 vars to dimensionful, non-order-1 vars
