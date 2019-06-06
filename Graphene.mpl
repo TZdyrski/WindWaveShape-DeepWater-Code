@@ -1144,8 +1144,6 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 ## point, everything is expressed in, eg., mass units or geometrized units
 
 
-with(Units[Standard]):
-
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
 # order-unity since it doesn't appear on its own: instead, AA must be
@@ -1435,8 +1433,6 @@ simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::in
 
 print(%):
 end if:
-
-unwith(Units[Standard]):
 
 # Verify solution
 if verify_full_sol then
