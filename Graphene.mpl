@@ -1265,7 +1265,7 @@ eval(%, nondim_orders): # Apply nondim_orders
 eval(%, delta__def):
 eval(%, d=2):
 
-print(%):
+#print(%):
 print(evalf(%)):
 end if:
 
@@ -1340,7 +1340,7 @@ eval(%, delta__def):
 eval(%, d=2):
 combine(%, `units`):
 
-print(%):
+#print(%):
 print(evalf(%)):
 end if:
 
