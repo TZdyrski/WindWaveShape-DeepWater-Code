@@ -180,7 +180,7 @@
 ## epsilon^p = Diff__dim*Eta__dim/P__dim/epsilon
 ## epsilon^q = T__dim*epsilon^p*epsilon^(abs(m))*Sigma_Q__dim/Eta__dim
 #
-## Make choices (with hbar=v__F=l__ee=1)
+## Make choices (with k__B=hbar=v__F=l__ee=1)
 #PDEs := eval['recurse'](%, {
 #  Mu__dim = epsilon^(m/2)*T__dim, # definition of epsilon^m
 #  Phi__dim = N__dim*AA__dim, # Electrostatic calculation: O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(A=4\pi/\kappa from notes)
