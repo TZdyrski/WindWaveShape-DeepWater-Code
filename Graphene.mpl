@@ -444,9 +444,6 @@ PDEs := eval(PDEs, %):
 
 # AA:=4*Pi*ee^2*d1*d2/kappa/(d1+d2):
 
-# Dirac fluid
-#PDEs := eval(PDEs, {e = ((t,x) -> d*P(t,x))}):
-
 ind_vars := {x}:
 
 pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(PDEs,
