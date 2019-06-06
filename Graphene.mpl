@@ -180,7 +180,7 @@
 ## epsilon^p = Diff__dim*Eta__dim/P__dim/epsilon
 ## epsilon^q = T__dim*epsilon^p*epsilon^(abs(m))*Sigma_Q__dim/Eta__dim
 #
-## Make choices (with k__B=hbar=v__F=l__ee=1)
+## Make choices (with k__B=hbar=v__F=l__ref=1)
 #PDEs := eval['recurse'](%, {
 #  Mu__dim = epsilon^(m/2)*T__dim, # definition of epsilon^m
 #  Phi__dim = N__dim*AA__dim, # Electrostatic calculation: O(phi) = O(n)*O(AA) = O(n)*O(d_i)*O(A=4\pi/\kappa from notes)
@@ -1133,7 +1133,10 @@ sol := 3*G^2/25/B/C*(sech(-G/C/10*X+(F*G/10/C/A+3*G^3/125/A/C^2)*t__1)^2-2*tanh(
 sol := eval(sol, eval(coefficients, nondim_orders)):
 
 
-## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ee = hbar = v__F = k__B = 1
+## Specify numerical values of order-1, nondim variables (denoted by primes in paper); here, l__ref = hbar = v__F = k__B = 1
+## Note: l__ee doesn't appear in any of the equations/definitions, so even
+## after setting hbar=k__B=v__F=1, we have one undeteremined dimension (at this
+## point, everything is expressed in, eg., mass units or geometrized units
 
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
@@ -1191,7 +1194,7 @@ nondim_vals := eval(%, c1=1):
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
 {
-  T0__cutoff = 131/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ee / k__B
+  T0__cutoff = 131/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ref / k__B
   alpha0 = 1 # bare coupling constant for graphene
 }:
 eval(%, nondim_vals):
@@ -1272,25 +1275,25 @@ if print_dimensional then
 dim_to_nondim := {
   d__ = d,
   epsilon_var__ = epsilon_var,
-  T0__dim = T0/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  n0__dim = n0/l__ee^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
-  d1__dim = d1*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
-  d2__dim = d2*l__ee*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  T0__dim = T0/k__B*hbar*v__F/l__ref*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  n0__dim = n0/l__ref^d*epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
+  d1__dim = d1*l__ref*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  d2__dim = d2*l__ref*epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
   kappa__dim=kappa*epsilon_var^(-1/2-q+sigma_Q_order),
   u0__dim = u0*v__F,
   U1__dim = U1*v__F*epsilon_var,
-  T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  T0__cutoff__dim = T0__cutoff/k__B*hbar*v__F/l__ref*epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   alpha0__ = alpha0,
   alpha__ = alpha,
-  P0__dim = P0*hbar*v__F/l__ee^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
-  mu0__dim = mu0*hbar*v__F/l__ee*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  P0__dim = P0*hbar*v__F/l__ref^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
+  mu0__dim = mu0*hbar*v__F/l__ref*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma__ = Gamma,
-  sigma_Q__dim = sigma_Q/hbar*l__ee^(2-d)*epsilon_var^(sigma_Q_order),
-  zeta__dim = zeta*hbar/l__ee^d*epsilon_var^(zeta_order),
-  eta__dim = eta*hbar/l__ee^d*epsilon_var^(eta_order),
-  AA__dim = AA*hbar*v__F*l__ee^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
+  sigma_Q__dim = sigma_Q/hbar*l__ref^(2-d)*epsilon_var^(sigma_Q_order),
+  zeta__dim = zeta*hbar/l__ref^d*epsilon_var^(zeta_order),
+  eta__dim = eta*hbar/l__ref^d*epsilon_var^(eta_order),
+  AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
-  xi__dim = l__ee/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
+  xi__dim = l__ref/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   t__passing__dim = xi__dim/v0__dim, # time to travel one body length
   bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
   t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
@@ -1308,7 +1311,7 @@ with(Units[Standard]):
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
 physical_units := {
-  l__ee = 1e-7*Unit(`m`), # electron-electron mean-free path 100 nm = 1e-7 m
+  l__ref = 1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
   v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
   k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
   hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
@@ -1342,23 +1345,23 @@ end if:
 nondim_to_dim := {
   d = d,
   epsilon_var = epsilon_var,
-  T0 = T0__dim*k__B/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  n0 = n0__dim*l__ee^d/epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
-  d1 = d1__dim/l__ee/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
-  d2 = d2__dim/l__ee/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  T0 = T0__dim*k__B/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  n0 = n0__dim*l__ref^d/epsilon_var^(q*d/2-p*d/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*d/2-sigma_Q_order*d/2),
+  d1 = d1__dim/l__ref/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
+  d2 = d2__dim/l__ref/epsilon_var^(-1/2-q*(d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d+1)/2),
   kappa=kappa__dim/epsilon_var^(-1/2-q+sigma_Q_order),
   u0 = u0__dim/v__F,
   U1 = U1__dim/v__F/epsilon_var,
-  T0__cutoff = T0__cutoff__dim*k__B/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  T0__cutoff = T0__cutoff__dim*k__B/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   alpha0 = alpha0,
   alpha = alpha,
-  P0 = P0__dim/hbar/v__F*l__ee^(d+1)/epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
-  mu0 = mu0__dim/hbar/v__F*l__ee/epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
+  P0 = P0__dim/hbar/v__F*l__ref^(d+1)/epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
+  mu0 = mu0__dim/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma = Gamma,
-  sigma_Q_delta = sigma_Q__dim*hbar/l__ee^(2-d)/epsilon_var^(sigma_Q_order)*delta(q,0),
-  zeta_delta = zeta__dim/hbar*l__ee^d/epsilon_var^(zeta_order)*delta(p,0),
-  eta_delta = eta__dim/hbar*l__ee^d/epsilon_var^(eta_order)*delta(p,0),
-  AA=AA__dim/hbar/v__F/l__ee^(d-1)/epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
+  sigma_Q_delta = sigma_Q__dim*hbar/l__ref^(2-d)/epsilon_var^(sigma_Q_order)*delta(q,0),
+  zeta_delta = zeta__dim/hbar*l__ref^d/epsilon_var^(zeta_order)*delta(p,0),
+  eta_delta = eta__dim/hbar*l__ref^d/epsilon_var^(eta_order)*delta(p,0),
+  AA=AA__dim/hbar/v__F/l__ref^(d-1)/epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0 = v0__dim/v__F
 }:
 
@@ -1387,7 +1390,7 @@ eval(%, coefficients):
 
 eval(%, nondim_to_dim):
 eval(%, char_units):
-simplify(%) assuming epsilon_var>0,l__ee>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
+simplify(%) assuming epsilon_var>0,l__ref>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
 
 print(%):
 end if:
@@ -1398,8 +1401,8 @@ if print_observables_without_free_param then
 
 # Note that the observables should all be independent of epsilon_var and c1
 # (only dependent on their combination amplitude__dim=c1*epsilon_var*n0__char)
-# Likewise, all observables should be independent of l__ee
-{width = sqrt(12*C/B/c1)*xi__order*l__ee, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
+# Likewise, all observables should be independent of l__ref since l__ref is arbitrary
+{width = sqrt(12*C/B/c1)*xi__order*l__ref, speed = v0*v__F - epsilon_var*v__F*(c1*B/3/A+F/A),
 v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1)*(d-u0^2)))*indicator(adiabatic)
     + (u0*(K0-(d+1))+1/Gamma*sqrt(K0*(d+1)/Gamma^2+AA*n0^2/P0*(d+1-K0*u0^2)))/(d+1-u0^2*K0)*indicator(not adiabatic)
 }:
@@ -1409,17 +1412,17 @@ v0 = (-u0*(d-1)/(d-u0^2)+sqrt(d)/Gamma^2/(d-u0^2)*sqrt(1+AA*Gamma^2*n0^2/P0/(d+1
 # use decay_rate rather than decay_time since its easier for maple to simplify
 # and cancel factors of epsilon
 if eval(p,nondim_orders) = 0 or eval(q,nondim_orders) = 0 then
-  % union {decay_rate = 1/(1/epsilon_var*45/4*A*C/G/B/c1*xi__order*l__ee/v__F)}:
+  % union {decay_rate = 1/(1/epsilon_var*45/4*A*C/G/B/c1*xi__order*l__ref/v__F)}:
 end if:
 
 # Write observables in terms of amplitude
-eval(%, c1 = amplitude__dim/n0__order/l__ee^(-d)/epsilon_var):
+eval(%, c1 = amplitude__dim/n0__order/l__ref^(-d)/epsilon_var):
 
 eval(%, coefficients):
 eval(%, nondim_to_dim): # convert to dimensionful, non-order-1 results
 eval(%, char_units):
 simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::integer,d>0,
-  m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0,l__ee>0:
+  m::real,p>=0,q>=0,sigma_Q_order>=0,eta_order>=0,zeta_order>=0,l__ref>0:
 
 print(%):
 end if:
