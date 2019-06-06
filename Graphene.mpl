@@ -1143,6 +1143,9 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 ## after setting hbar=k__B=v__F=1, we have one undeteremined dimension (at this
 ## point, everything is expressed in, eg., mass units or geometrized units
 
+
+with(Units[Standard]):
+
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
 # order-unity since it doesn't appear on its own: instead, AA must be
@@ -1314,8 +1317,6 @@ dim_to_nondim := {
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
 
-with(Units[Standard]):
-
 ## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
 physical_units := {
   l__ref = 1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
@@ -1347,8 +1348,6 @@ combine(%, `units`):
 
 #print(%):
 print(evalf(%)):
-
-unwith(Units[Standard]):
 end if:
 
 ## Convert nondim, order-1 vars to dimensionful, non-order-1 vars
@@ -1436,6 +1435,8 @@ simplify(%) assuming AA__dim>0,P0__dim>0,d1__dim>0,d2__dim>0,epsilon_var>0,d::in
 
 print(%):
 end if:
+
+unwith(Units[Standard]):
 
 # Verify solution
 if verify_full_sol then
