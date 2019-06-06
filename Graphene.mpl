@@ -1143,6 +1143,14 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 ## after setting hbar=k__B=v__F=1, we have one undeteremined dimension (at this
 ## point, everything is expressed in, eg., mass units or geometrized units
 
+## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
+physical_units := {
+  l__ref = 1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
+  v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
+  k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
+  hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
+  ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
+}:
 
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
@@ -1200,9 +1208,11 @@ nondim_vals := eval(%, c1=1):
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
 {
-  T0__cutoff = 131/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2), # Temperature cutoff T0__cutoff = 10^4 kelvin = 131 hbar v__F / l__ref / k__B
+  T0__cutoff = 1e4*Unit('K')*k__B/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2), # Temperature cutoff T0__cutoff = 10^4 kelvin
   alpha0 = 1 # bare coupling constant for graphene
 }:
+eval(%, physical_units):
+combine(%, `units`):
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
@@ -1314,15 +1324,6 @@ dim_to_nondim := {
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
-
-## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
-physical_units := {
-  l__ref = 1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
-  v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
-  k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
-  hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
-  ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
-}:
 
 ## Define additional physical constants
 physical_constants := {
