@@ -444,6 +444,12 @@ PDEs := eval(PDEs, %):
 
 # AA:=4*Pi*ee^2*d1*d2/kappa/(d1+d2):
 
+# Choose units where ee=1 (we already set hbar=k__B=v__F=1); don't do this
+# earlier since it's useful (in top "calculate equations") section to see where
+# ee is, especially since it can sometime be unclear if ee is postive or
+# negative.
+PDEs := eval(PDEs,ee=1):
+
 ind_vars := {x}:
 
 pdes, IndDefs, DepDefs, new_ind_vars := MultipleScales:-GenEqns(PDEs,
@@ -632,6 +638,8 @@ Gamma^3*(e0+P0)*diff(u__2(x,t__0,t__1),t__0)+Gamma*u0*diff(P__2(x,t__0,t__1),t__
 =-(e0+P0)*Gamma^3*diff(u__1(x,t__0,t__1),t__1)-u0*Gamma*diff(P__1(x,t__0,t__1),t__1)-Gamma^3*(2*u0*u__1(x,t__0,t__1)*Gamma^2*(e0+P0)+(e__1(x,t__0,t__1)+P__1(x,t__0,t__1)))*diff(u__1(x,t__0,t__1),t__0)-u__1(x,t__0,t__1)*Gamma*diff(P__1(x,t__0,t__1),t__0)-Gamma^3*(u0*(e__1(x,t__0,t__1)+P__1(x,t__0,t__1))+(1+u0^2)*u__1(x,t__0,t__1)*Gamma^2*(e0+P0))*diff(u__1(x,t__0,t__1),x)-AA*n__1(x,t__0,t__1)*Gamma*diff(n__1(x,t__0,t__1),x)-AA*n0*Gamma*d1*d2/3*diff(n__1(x,t__0,t__1),x,x,x)-AA*n0^2*(1+u0^2)*u__1(x,t__0,t__1)*Gamma^5*diff(u__1(x,t__0,t__1),x)-AA*n0^2*u0*Gamma^3*d1*d2/3*diff(u__1(x,t__0,t__1),x,x,x)-2*AA*n0*u0*n__1(x,t__0,t__1)*Gamma^3*diff(u__1(x,t__0,t__1),x)+Gamma^4*(zeta_delta+2*eta_delta*(1-1/d))*(u0^2*diff(u__1(x,t__0,t__1),t__0,t__0)+2*u0*diff(u__1(x,t__0,t__1),t__0,x)+diff(u__1(x,t__0,t__1),x,x))
 ]]:
 
+clean_pdes := eval(clean_pdes, ee=1):
+
 [pdes[1,1..3],pdes[2,1..3]] - clean_pdes:
 
 eval['recurse'](%, deltas): # Apply deltas
@@ -659,7 +667,7 @@ min_order := min(p,p+zeta_order-eta_order,q,q+m/2+abs(m)/2,q+m+abs(m)):
 # Known form of entropy divergence for u0=0
 D[1](s__1)(x,t__0,t__1) =
 ((D[1](chempot__1)(x,t__0,t__1)-mu0/T0*D[1](temp__1)(x,t__0,t__1))*delta(q+m+abs(m),min_order)
-  +AA*D[1](n__1)(x,t__0,t__1)*delta(q,min_order))^2*sigma_Q/ee^2/T0
+  +AA*D[1](n__1)(x,t__0,t__1)*delta(q,min_order))^2*sigma_Q/T0
 +1/T0*D[1](u__1)(x,t__0,t__1)^2*(zeta*delta(p+zeta_order-eta_order,min_order)+2*eta*(1-1/d)*delta(p,min_order)):
 
 # Compare calculated and known forms
@@ -783,7 +791,7 @@ if adiabatic then
   FermiTerms:=-%[2]*(1+u0*v0)+Gamma*%[3]*(v0*(u0^2+d)+u0*(d+1))
     +AA*d*n0^2/P0/(d+1)*(Gamma*u0*%[3]-%[2]):
 
-  (u0+v0)*DiracEq+T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
+  (u0+v0)*DiracEq+T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*(1+u0*v0)^2*diff(FermiTerms,x):
 else
   Gamma^2*d*(AA*n0+P0/n0*K0*(1+u0*v0))*%[1]-Gamma*d*(u0+v0)*%[2]:
   DiracEq:=eval(%, K0 = (d+1)/d*Heaviside(-m)):
@@ -833,7 +841,7 @@ if adiabatic then
   B = -Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*(3*d*(u0+v0)^2-(1+u0*v0)^2),
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
   F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-(1+u0*v0)^2)),
-  G = -d*Gamma*(1+u0*v0)/n0*((n0^2*AA^2/(1+u0*v0)+mu0*AA*n0/d*Gamma^2*(1+u0*v0)*Heaviside(-m-1.5))*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
+  G = -d*Gamma*(1+u0*v0)/n0*((n0^2*AA^2/(1+u0*v0)+mu0*AA*n0/d*Gamma^2*(1+u0*v0)*Heaviside(-m-1.5))*sigma_Q_delta+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
 else
   coefficients:=
@@ -844,7 +852,7 @@ else
   F = Gamma^2*d*P0/n0*(u0+v0)/(1+u0*v0)*(2*Gamma^2*(u0+v0)*(1+u0*v0)*(d+1-K0)*U1
       +C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
                                                    -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
-  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
+  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
   }:
 end if:
@@ -856,7 +864,7 @@ KdVB := -(A*D[2](n1)(X,t__1)+F*D[1](n1)(X,t__1)+B*n1(X,t__1)*D[1](n1)(X,t__1) +C
 # since we assumed u2,n2,etc were right moving waves at the correct
 # phase speed
 if adiabatic then
-  0=(u0+v0)*KdVB-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*diff(Eval(KdVB,sigma_Q=0),X):
+  0=(u0+v0)*KdVB-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*diff(Eval(KdVB,sigma_Q=0),X):
 else
   0=KdVB:
 end if:
@@ -896,7 +904,7 @@ coefficients_adi :=
   B = -Gamma^2*P0*(d+1)/n0^2*(u0+v0)/(1+u0*v0)*(d-1)/d*(3*d*(u0+v0)^2-(1+u0*v0)^2),
   C = -AA*n0*d*d1*d2/3*(u0+v0)/(1+u0*v0),
   F = Gamma^2*P0*(d+1)/n0*(u0+v0)/(1+u0*v0)*(2*U1*Gamma^2*(d-1)*(u0+v0)*(1+u0*v0) +P1_corrections_delta/d*C__1/C__0*(T0/mu0)^2*(d*(u0+v0)^2-Correction*(1+u0*v0)^2)),
-  G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta/ee^2+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
+  G = -d*Gamma*(1+u0*v0)/n0*(n0^2*AA^2/(1+u0*v0)*sigma_Q_delta+Gamma^2*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 ]:
 eval(%,{sigma_Q_delta=sigma_Q,eta_delta=eta,zeta_delta=zeta,P1_corrections_delta=delta(m,-1)}): # Apply fake deltas
 coefficients_adi := map(x->lhs(x)-rhs(x),%):
@@ -910,7 +918,7 @@ coefficients_iso :=
   F = Gamma^2*d*P0/n0*(u0+v0)/(1+u0*v0)*(2*Gamma^2*(u0+v0)*(1+u0*v0)*(d+1-K0)*U1
       +C__1/C__0*(mu0/T0)^(2*m)*(   (d+1)*(u0+v0)^2*(1/d*delta(m,-1)+delta(m,1))
                                                    -(1+u0*v0)^2*((d-1)/d^2*delta(m,-1)+2*delta(m,1)))),
-  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta/ee^2*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
+  G = -Gamma^3*(1+u0*v0)/n0*(Gamma^2*(u0+v0)*(1+u0*v0)*(d+1)*sigma_Q_delta*P0^2/n0^2*((v0*(d+1-K0*u0^2)+u0*(d+1-K0))*(d*(u0+v0)^2/(1+u0*v0)^2+Thermo_sigma_Q_delta-K0*d/(d+1)))
     +d*(u0+v0)^2*(zeta_delta+2*eta_delta*(1-1/d)))
 ]:
 eval(%,{sigma_Q_delta=sigma_Q,eta_delta=eta,zeta_delta=zeta,Thermo_sigma_Q_delta=delta(m,-1)}): # Apply fake deltas
@@ -962,7 +970,7 @@ if adiabatic then
     +AA*d*n0^2/P0/(d+1)*diff(Gamma*u0*%[3]-%[2],x):
 
   diff(DiracEq,t__0) + u0*diff(DiracEq,x)
-    +T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
+    +T1_corrections_delta*Gamma/2*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*(diff(FermiTerms,x$2)
     +2*u0*diff(FermiTerms,x,t__0)+u0^2*diff(FermiTerms,t__0$2)):
 else
   Gamma^2*d*(AA*n0*diff(%[1],x)+P0/n0*K0*(u0*diff(%[1],t__0)+diff(%[1],x)))-Gamma*d*(diff(%[2],t__0)+u0*diff(%[2],x)):
@@ -1008,8 +1016,8 @@ HOT := -Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p*v0m*diff(U2,x$2)-(v0p+v0m)*diff(U2,x,t__
 # Add higher order terms to KdVB to get full (n1,u1,etc as well as n2,u2,etc
 # terms), cleaner compat equations
 if adiabatic then
-  diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
-    =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*Eval(diff(KdVB__deriv,X$2),sigma_Q=0):
+  diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2))
+    =(u0+v0)*diff(KdVB__deriv,X)-(1+u0*v0)^2*T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*Eval(diff(KdVB__deriv,X$2),sigma_Q=0):
 else
   HOT=KdVB__deriv:
 end if:
@@ -1054,7 +1062,7 @@ CodeTools:-Test(%, 0=0, label="Check cleaner form of KdV (w/o assuming right-mov
 
 ## Check diff eq for HOT in terms of left and right moving coordinates, chi_0^(+) and chi_0^(-)
 if adiabatic then
-  diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2)):
+  diff(HOT,t__0)+u0*diff(HOT,x)-T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*(diff(HOT,x$2)+2*u0*diff(HOT,x,t__0)+u0^2*diff(HOT,t__0$2)):
 else
   HOT:
 end if:
@@ -1065,7 +1073,7 @@ result_HOT := %:
 if adiabatic then
   Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
   (u0+v0p)*diff(%,chi0p)+(u0+v0m)*diff(%,chi0m)
-    -T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta/ee^2*mu0^3/T0^2*(d+1)/n0*((1+u0*v0p)^2*diff(%,chi0p,chi0p)+2*(1+u0*v0p)*(1+u0*v0m)*diff(%,chi0p,chi0m)+(1+u0*v0m)^2*diff(%,chi0m,chi0m)):
+    -T1_corrections_delta/2*Gamma*C__0/C__1*sigma_Q_delta*mu0^3/T0^2*(d+1)/n0*((1+u0*v0p)^2*diff(%,chi0p,chi0p)+2*(1+u0*v0p)*(1+u0*v0m)*diff(%,chi0p,chi0m)+(1+u0*v0m)^2*diff(%,chi0m,chi0m)):
 else
   Gamma^4*P0*d*(d+1-u0^2*K0)*(v0p-v0m)^2*diff(u__2(chi0p,chi0m,t__1),chi0p,chi0m):
 end if:
@@ -1205,7 +1213,7 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
   P0 = (abs(n0)/(d+1))^((d+1)/d)/abs(C__0)^(1/d)*signum(C__0)*Heaviside(-m)+T0^(d+1)*C__0*Heaviside(m),
   mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0*C__0)*Heaviside(-m)+n0/2/C__1/T0^(d-1)*Heaviside(m),
   Gamma = 1/sqrt(1-u0^2),
-  sigma_Q = ee^2*0.76/32/Pi*ln(T0__cutoff/T0)^2/epsilon_var^(sigma_Q_order), # https://doi.org/10.1103/PhysRevB.78.085416; to nondimensionalize, see paper
+  sigma_Q = 0.76/32/Pi*ln(T0__cutoff/T0)^2/epsilon_var^(sigma_Q_order), # https://doi.org/10.1103/PhysRevB.78.085416; to nondimensionalize, see paper
   zeta = 0, # Ignore these
   eta = 0 # Ignore these
 }:
@@ -1249,7 +1257,7 @@ thermo_coeffs :=
 # Display -G to match notation in paper
 if print_num_values then
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
-T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_/ee_^2 = sigma_Q/ee^2, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
+T0_ = T0, P0_ = P0, mu0_ = mu0, sigma_Q_ = sigma_Q, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
 t__decay_ = t__decay, U1_=U1}:
 
 eval(%, eval(coefficients, nondim_orders)):
@@ -1285,7 +1293,7 @@ dim_to_nondim := {
   P0__dim = P0*hbar*v__F/l__ref^(d+1)*epsilon_var^(q*(d+1)/2-p*(d+1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d+1)/2-sigma_Q_order*(d+1)/2),
   mu0__dim = mu0*hbar*v__F/l__ref*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma__ = Gamma,
-  sigma_Q__dim = sigma_Q/hbar*l__ref^(2-d)*epsilon_var^(sigma_Q_order),
+  sigma_Q__dim = sigma_Q*ee^2/hbar*l__ref^(2-d)*epsilon_var^(sigma_Q_order),
   zeta__dim = zeta*hbar/l__ref^d*epsilon_var^(zeta_order),
   eta__dim = eta*hbar/l__ref^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
