@@ -1153,14 +1153,14 @@ physical_units := {
 }:
 
 # Make choice of l__ref
-LL:=0.1:
+LL:=0.3:
 
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
 # order-unity since it doesn't appear on its own: instead, AA must be
 # order-unity, and we're absorbing AA/di normalization to ensure AA is
 # order-unity
-kappa__norm := 3*epsilon_var^(1/2+q-sigma_Q_order):
+kappa__norm := 1*epsilon_var^(1/2+q-sigma_Q_order):
 
 ## Note: when choosing params, we have two approaches:
 # 1) set dimensional parmeters (eg T0=100K,d1=3um,etc)
@@ -1183,7 +1183,7 @@ nondim_vals :=
   n0 = 3.0*LL^2,
   d1 = 0.5/LL,
   d2 = 0.5/LL,
-  c1 = 100*LL^d,
+  c1 = 30*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
