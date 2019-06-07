@@ -1329,6 +1329,7 @@ dim_to_nondim := {
   eta__dim = eta*hbar/l__ref^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
+  K0__dim = -ee*n0__dim*u0__dim, # current density
   xi__dim = l__ref/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   W__dim = W*xi__dim, # width of soliton
   t__ee__dim = t__ee__K/T0__dim, # electron-electron scattering time
