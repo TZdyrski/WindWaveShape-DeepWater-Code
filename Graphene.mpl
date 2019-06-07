@@ -1159,6 +1159,18 @@ physical_units := {
 # order-unity
 kappa__norm := 4*epsilon_var^(1/2+q-sigma_Q_order):
 
+## Note: when choosing params, we have two approaches:
+# 1) set dimensional parmeters (eg T0=100K,d1=3um,etc)
+#   -all observables are independent of l__ref
+#   -nondimensional quantities (including c1) *do* vary with l__ref
+#   -l__ref changes are dangerous b/c nondimensional parameters can be made not order-1
+#   -we use this method for l__ref
+# 2) set nondimensional parameters (eg n0=1,T0=1,etc)
+#   -nondim parameters (including c1) are independent of l__ref
+#   -dimenional quantities *do* vary with l__ref
+#   -l__ref changes are dangerous b/c dimensional variables can be made unrealistic
+#   -we use this method for epsilon
+
 # Define values of independent variables we can choose
 nondim_vals :=
 {
