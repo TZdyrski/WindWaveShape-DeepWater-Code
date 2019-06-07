@@ -1172,6 +1172,10 @@ nondim_vals :=
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
+# In the manuscript, when enumerating the system's free parameters, we neglect
+# l__ref and epsilon_var; that's because these are simply artifacts of working
+# in nondimensional variables. Upon redimensionalizing, they go away.
+
 if v0equals0 then
   % union {u0 = sqrt((1/d+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(adiabatic) # This gives v0=0
     +sqrt((K0/(d+1)+AA*n0^2/P0/(d+1))/(1+AA*n0^2/P0/(d+1)))*indicator(not adiabatic)}:
