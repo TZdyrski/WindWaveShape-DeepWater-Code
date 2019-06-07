@@ -1145,7 +1145,7 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 
 ## Display variables in units of (meters, seconds, kilograms, kelvin, ohms); ie, define a unit system
 physical_units := {
-  l__ref = 1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
+  l__ref = LL*1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
   v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
   k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
   hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
@@ -1164,11 +1164,11 @@ nondim_vals :=
 {
   d = 2,
   epsilon_var = 0.01,
-  T0 = 1.243,
-  n0 = 1.0,
-  d1 = 5,
-  d2 = 5,
-  c1 = 1,
+  T0 = 1.243*LL,
+  n0 = 1.0*LL^2,
+  d1 = 5/LL,
+  d2 = 5/LL,
+  c1 = 1*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
@@ -1283,6 +1283,7 @@ eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
 eval(%, nondim_orders): # Apply nondim_orders
 eval(%, delta__def):
 eval(%, d=2):
+simplify(%) assuming LL>0:
 
 #print(%):
 print(evalf(%)):
@@ -1348,6 +1349,7 @@ eval(%, nondim_orders): # Apply nondim_orders
 eval(%, delta__def):
 eval(%, d=2):
 combine(%, `units`):
+simplify(%) assuming LL>0:
 
 #print(%):
 print(evalf(%)):
