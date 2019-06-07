@@ -1359,6 +1359,7 @@ physical_constants := {
   graphene__specific__heat = 40*Unit(`mJ`/`g`/`K`)*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2) # Temperature dependent
 }:
 
+with(Units[Standard]):
 dim_to_nondim:
 eval(%, physical_constants):
 eval(%, physical_units): # express answers in terms of (m, s, kg, K)
@@ -1367,10 +1368,12 @@ eval(%, nondim_orders): # Apply nondim_orders
 eval(%, delta__def):
 eval(%, d=2):
 combine(%, `units`):
-simplify(%) assuming LL>0:
+simplify(%) assuming LL::positive:
 
 #print(%):
 print(evalf(%)):
+unwith(Units[Standard]):
+
 end if:
 
 ## Convert nondim, order-1 vars to dimensionful, non-order-1 vars
