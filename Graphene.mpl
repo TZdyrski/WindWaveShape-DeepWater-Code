@@ -1247,8 +1247,11 @@ eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
-# Add calculated value of decay time t_d
-{t__decay = -45*A*C/4/G/B }:
+# Add calculated value of decay time t_d and width W
+{
+  t__decay = -45*A*C/4/G/B/c1,
+  W = sqrt(12*C/B/c1)
+ }:
 eval(%, coefficients):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval['recurse'](%, deltas): # Apply deltas
@@ -1310,9 +1313,10 @@ dim_to_nondim := {
   AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
   xi__dim = l__ref/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
+  W__dim = W*xi__dim, # width of soliton
   t__ee__dim = t__ee__K/T0__dim, # electron-electron scattering time
   l__ee__dim = t__ee__dim*v__F, # electron-electron mean free path
-  t__passing__dim = xi__dim/v0__dim, # time to travel one body length
+  t__passing__dim = W__dim/v0__dim, # time to travel one body length
   bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
   t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
   specific__heat__dim = graphene__specific__heat,
