@@ -1168,6 +1168,7 @@ nondim_vals :=
   n0 = 1.0,
   d1 = 5,
   d2 = 5,
+  c1 = 1,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
@@ -1203,7 +1204,6 @@ else
 end if:
 
 nondim_vals := eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
-nondim_vals := eval(%, c1=1):
 
 # Define values of independent variable set by nature; note: T0__cutoff is dependent on
 # epsilon_var since T0__cutoff is a real, non-order-1, dimensionful quantity; to nondimensionalize, we use the same procedure as nondimensionalizting the temperature T0 (see paper)
