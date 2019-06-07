@@ -1152,6 +1152,9 @@ physical_units := {
   ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
 }:
 
+# Make choice of l__ref
+LL:=0.1:
+
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
 # order-unity since it doesn't appear on its own: instead, AA must be
