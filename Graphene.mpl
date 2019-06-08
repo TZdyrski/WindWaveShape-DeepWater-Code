@@ -1343,6 +1343,9 @@ dim_to_nondim := {
   t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
   specific__heat__dim = graphene__specific__heat,
   radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
+  graphene__thermal__cond__ = graphene__thermal__cond, # out-of-plane thermal conductivity
+  JoulePower__dim = K0__dim^2/sigma_Q__dim, # power density from Joule heating
+  TJoule__dim = JoulePower__dim/graphene__thermal__cond, # Steady-state temperature increment from Joule heating
   t__radiat__dim = 1/radiative__power__dim*graphene__specific__heat*epsilon_var*T0__dim,
   k__F = sqrt(Pi*n0__dim), # Fermi wavenumber
   t__phonon__dim = 8*hbar^2*v__F*v__s__dim^2*graphene__density/acoustic__def__pot^2/(k__B*T0__dim)/k__F, # electron-phonon momentum relaxation time; source: DOI:10.1103/PhysRevB.76.205423
@@ -1358,6 +1361,7 @@ physical_constants := {
   t__ee__K = 0.1*Unit(`ps`)*100*Unit(`K`), # electron-electron scattering time at 100K, times 100K (for converting T to t__ee)
   acoustic__def__pot = 20*Unit(`eV`), # acoustic phonon deformation potential for graphene; sources vary from 10eV to 30eV
   v__s__dim = 2e4*Unit(`m`/`s`), # acoustic phonon sound speed in graphene
+  graphene__thermal__cond = 2.5*Unit(`kW`/`cm`^2/`K`),
   graphene__emissivity = 0.01,
   graphene__specific__heat = 40*Unit(`mJ`/`g`/`K`)*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2) # Temperature dependent
 }:
