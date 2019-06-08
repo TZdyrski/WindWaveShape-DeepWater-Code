@@ -1336,7 +1336,7 @@ dim_to_nondim := {
   xi__dim = l__ref/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   W__dim = W*xi__dim, # width of soliton
   l__ref__dim = l__ref,
-  t__ee__dim = t__ee__K/T0__dim, # electron-electron scattering time
+  t__ee__dim = t__ee__ratio/T0__dim, # electron-electron scattering time
   l__ee__dim = t__ee__dim*v__F, # electron-electron mean free path
   t__passing__dim = W__dim/v0__dim, # time to travel one body length
   bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
@@ -1358,7 +1358,7 @@ dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give n
 physical_constants := {
   stefan__boltzmann = 5.670e-8*Unit(`W`/`m`^2/`K`^4),
   graphene__density = 7.6e-7*Unit(`kg`/`m`^2),
-  t__ee__K = 0.1*Unit(`ps`)*100*Unit(`K`), # electron-electron scattering time at 100K, times 100K (for converting T to t__ee)
+  t__ee__ratio = 0.1*Unit(`ps`)*100*Unit(`K`), # electron-electron scattering time at 100K, times 100K (for converting T to t__ee)
   acoustic__def__pot = 20*Unit(`eV`), # acoustic phonon deformation potential for graphene; sources vary from 10eV to 30eV
   v__s__dim = 2e4*Unit(`m`/`s`), # acoustic phonon sound speed in graphene
   graphene__thermal__cond = 2.5*Unit(`kW`/`cm`^2/`K`),
