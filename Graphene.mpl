@@ -1273,6 +1273,14 @@ eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 eval['recurse'](%, deltas): # Apply deltas
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
 
+# Add coefficient of (partial_x x)^2 in entropy divergence: div s = entropy__div__coeff*(diff(n1(x,t),x))^2
+{
+  entropy__div__coeff = AA^2*delta(q,min_order)*sigma_Q/T0+1/T0*v0^2/n0^2*(zeta*delta(p+zeta_order-eta_order,min_order)
+    +2*eta*(1-1/d)*delta(p,min_order))
+}:
+eval(%, coefficients):
+nondim_vals := nondim_vals union %: # Append to list of nondim_vals
+
 # Define thermo coefficients
 thermo_coeffs :=
 {
@@ -1289,15 +1297,16 @@ if print_num_values then
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, P0__ = P0/T0^3*T0_^3, mu0_ = mu0, mu0__ = mu0/n0*n0_*T0/T0_,
 sigma_Q_ = sigma_Q, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
-t__decay_ = t__decay, U1_=U1, c1_ = c1, eta_ = eta}:
+t__decay_ = t__decay, U1_=U1, c1_ = c1, eta_ = eta, entropy__div__coeff_ = entropy__div__coeff}:
 
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
 
+eval(%, nondim_orders): # Apply nondim_orders before deltas
 eval['recurse'](%, deltas): # Apply deltas
 eval['recurse'](%, nondim_vals): # Give nondimensional, order-1 results
 eval['recurse'](%, thermo_coeffs): # Apply thermo coeffs
-eval(%, nondim_orders): # Apply nondim_orders
+eval(%, nondim_orders): # Apply nondim_orders again
 eval(%, delta__def):
 eval(%, d=2):
 simplify(%) assuming LL>0:
@@ -1341,6 +1350,9 @@ dim_to_nondim := {
   t__passing__dim = W__dim/v0__dim, # time to travel one body length
   bandwidth__dim = 1/t__passing__dim, # bandwidth of signal
   t__decay__dim = t__decay/epsilon_var*xi__dim/v__F,
+  char__entropy0__dim = 1/l__ref^d*k__B*epsilon_var^(eta_order+1+q*d/2+p*(-d+2)/2+m*(d+1)/4+abs(m)*(d-1)/4+eta_order*(d-2)/2-sigma_Q_order*d/2-1+2-p+min(p,p+zeta_order-eta_order,q,q+m/2+abs(m)/2,q+m+abs(m))), # chracteristic entropy; order(s) = order(eta*diff/T*epsilon^(-1+2-p+min(p,p+zeta_order-eta_order,q,q+m/2+abs(m)/2,q+m+abs(m)))); see writeup, and note that the -1 comes from the fact that order(partial_x s) = epsilon*order(partial)*order(s), with order(partial_x s) given in the writeup
+  char__entropy__div__dim = char__entropy0__dim/xi__dim*epsilon_var, # characteristic entropy density; order(partial_x s) = epsilon*order(partial)*order(s)
+  char__entropy__div__int__dim = char__entropy__div__dim*xi__dim, # integral of characteristic entropy density
   graphene__specific__heat__dim = graphene__specific__heat__ratio*T0__dim, # specific heat; accurate T=0.3K-100K. Source: ln-ln interpolation from DOI:10.1103/PhysRevB.66.153408
   radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
   graphene__thermal__cond__dim = graphene__thermal__cond__ratio*(T0__dim/Unit(`K`))^(0.557), # out-of-plane thermal conductance; accurate T=30K-100K. Source: ln-ln interpolation from DOI:10.1063/1.3245315
