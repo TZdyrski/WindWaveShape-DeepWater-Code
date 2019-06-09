@@ -1342,6 +1342,7 @@ dim_to_nondim := {
   v0__dim = v0*v__F,
   voltage__dim = mu0__dim/ee, # gate voltage mu0/ee
   voltage__signal__dim = epsilon_var*mu0__dim/ee, # signal voltage epsilon*mu0/ee
+  char__soliton__height = epsilon_var*c1*n0__dim/n0, # characteristic soliton height = eps*mag(n1) = eps*c1*order(n0*l_ref^d)/l_ref^d = eps*c1*n0__dim/n0
   K0__dim = -ee*n0__dim*u0__dim, # current density
   xi__dim = l__ref/epsilon_var^(1+q*(d+1)/2-p*(d-1)/2+m*(d+1)/4+abs(m)*(d+1)/4+eta_order*(d-1)/2-sigma_Q_order*(d+1)/2), # characteristic length, inverse of partial_x
   W__dim = W*xi__dim, # width of soliton
