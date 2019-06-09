@@ -1445,7 +1445,7 @@ eval(%, coefficients):
 
 eval(%, nondim_to_dim):
 eval(%, char_units):
-simplify(%) assuming epsilon_var>0,l__ref>0,d>0,v__F>0,hbar>0,k__b>0,p>0,q>0,m::real:
+simplify(%) assuming epsilon_var>0,l__ref>0,d>0,v__F>0,hbar>0,k__B>0,p>0,q>0,m::real:
 
 print(%):
 end if:
