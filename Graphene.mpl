@@ -1335,6 +1335,7 @@ dim_to_nondim := {
   mu0__dim = mu0*hbar*v__F/l__ref*epsilon_var^(q/2-p/2+m/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   Gamma__ = Gamma,
   sigma_Q__dim = sigma_Q*ee^2/hbar*l__ref^(2-d)*epsilon_var^(sigma_Q_order),
+  rho_Q__dim = 1/sigma_Q__dim,
   zeta__dim = zeta*hbar/l__ref^d*epsilon_var^(zeta_order),
   eta__dim = eta*hbar/l__ref^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
