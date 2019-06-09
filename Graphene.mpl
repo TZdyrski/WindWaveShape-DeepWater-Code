@@ -1242,7 +1242,8 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
   Gamma = 1/sqrt(1-u0^2),
   sigma_Q = 0.76/32/Pi*ln(T0__cutoff/T0)^2/epsilon_var^(sigma_Q_order), # https://doi.org/10.1103/PhysRevB.78.085416; to nondimensionalize, see paper
   zeta = 0, # Ignore these
-  eta = 0 # Ignore these
+  eta = 0, # Ignore these
+  eta__nonzero = 0.45*T0^2/alpha^2*Heaviside(m)+1/64/Pi/alpha^2/ln(1/alpha)*mu0^2*n0/T0^2*Heaviside(-m) # Calculate what eta should be, just for reference
 }:
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
@@ -1289,7 +1290,7 @@ if print_num_values then
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, P0__ = P0/T0^3*T0_^3, mu0_ = mu0, mu0__ = mu0/n0*n0_*T0/T0_,
 sigma_Q_ = sigma_Q, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
-t__decay_ = t__decay, U1_=U1, c1_ = c1}:
+t__decay_ = t__decay, U1_=U1, c1_ = c1, eta__nonzero_ = eta__nonzero}:
 
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
@@ -1328,6 +1329,7 @@ dim_to_nondim := {
   sigma_Q__dim = sigma_Q*ee^2/hbar*l__ref^(2-d)*epsilon_var^(sigma_Q_order),
   zeta__dim = zeta*hbar/l__ref^d*epsilon_var^(zeta_order),
   eta__dim = eta*hbar/l__ref^d*epsilon_var^(eta_order),
+  eta__nonzero__dim = eta__nonzero*hbar/l__ref^d*epsilon_var^(eta_order),
   AA__dim = AA*hbar*v__F*l__ref^(d-1)*epsilon_var^(q*(-d+1)/2+p*(d-1)/2-m*(d+1)/4-abs(m)*(d+1)/4-eta_order*(d-1)/2+sigma_Q_order*(d-1)/2),
   v0__dim = v0*v__F,
   voltage__dim = mu0__dim/ee, # gate voltage mu0/ee
