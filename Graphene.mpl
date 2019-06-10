@@ -1160,7 +1160,7 @@ LL:=0.3:
 # order-unity since it doesn't appear on its own: instead, AA must be
 # order-unity, and we're absorbing AA/di normalization to ensure AA is
 # order-unity
-kappa__norm := 3*epsilon_var^(1/2+q-sigma_Q_order):
+kappa__norm := 1*epsilon_var^(1/2+q-sigma_Q_order):
 
 ## Note: when choosing params, we have two approaches:
 # 1) set dimensional parmeters (eg T0=100K,d1=3um,etc)
@@ -1183,7 +1183,7 @@ nondim_vals :=
   n0 = 10*LL^2,
   d1 = 3*0.3/LL,
   d2 = 3*0.3/LL,
-  c1 = 2*10*LL^d,
+  c1 = 10*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
