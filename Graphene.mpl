@@ -1296,8 +1296,8 @@ thermo_coeffs :=
 if print_num_values then
 {A_ = A, B_ = B, C_ = C, F_ = F, G_ = -G, u0_=u0, v0_ = v0, AA_ = AA, kappa_ = kappa, d1_= d1, n0_=n0,
 T0_ = T0, P0_ = P0, P0__ = P0/T0^3*T0_^3, mu0_ = mu0, mu0__ = mu0/n0*n0_*T0/T0_,
-sigma_Q_ = sigma_Q, G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
-t__decay_ = t__decay, U1_=U1, c1_ = c1, eta_ = eta, entropy__div__coeff_ = entropy__div__coeff}:
+sigma_Q_ = sigma_Q, sigma_Q__unnorm_ = sigma_Q*epsilon_var^(sigma_Q_order), G_/sqrt(B_*C_) = G/sqrt(B*C), alpha_ = alpha, T0__cutoff_ = T0__cutoff,
+t__decay_ = t__decay, U1_=U1, c1_ = c1, eta_ = eta, eta__unnorm_ = eta*epsilon_var^(eta_order), entropy__div__coeff_ = entropy__div__coeff}:
 
 eval(%, eval(coefficients, nondim_orders)):
 eval(%, K0 = (d+1)/d*indicator(adiabatic or eval(m,nondim_orders)<0)):
