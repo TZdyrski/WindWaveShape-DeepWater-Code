@@ -1153,7 +1153,7 @@ physical_units := {
 }:
 
 # Make choice of l__ref
-LL:=0.3:
+LL:=0.5:
 
 # It is more useful to specify kappa unnormalized; however, we need its
 # (epsilon_var) normalized value below. Note: kappa doesn't need to be
