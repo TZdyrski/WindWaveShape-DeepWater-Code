@@ -1244,8 +1244,8 @@ nondim_vals := nondim_vals union %: # Append to list of nondim_vals
   mu0 = (abs(n0)/abs(C__0)/(d+1))^(1/d)*signum(n0*C__0)*Heaviside(-m)+n0/2/C__1/T0^(d-1)*Heaviside(m),
   Gamma = 1/sqrt(1-u0^2),
   sigma_Q = 0.76/32/Pi*ln(T0__cutoff/T0)^2/epsilon_var^(sigma_Q_order), # https://doi.org/10.1103/PhysRevB.78.085416; to nondimensionalize, see paper
-  eta = 0.45*T0^2/alpha^2*Heaviside(m)+1/64/Pi/alpha^2/ln(1/alpha)*mu0^2*n0/T0^2*Heaviside(-m), # Calculate what eta should be, just for reference
-  zeta = 0 # Ignore this
+  eta = (0.45*T0^2/alpha^2*Heaviside(m)+1/64/Pi/alpha^2/ln(1/alpha)*mu0^2*n0/T0^2*Heaviside(-m))/epsilon_var^(eta_order), # Calculate what eta should be, just for reference
+  zeta = 0/epsilon_var^(zeta_order) # Ignore this
 }:
 eval(%, nondim_vals):
 nondim_vals := nondim_vals union %: # Append to list of nondim_vals
