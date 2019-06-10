@@ -1183,7 +1183,7 @@ nondim_vals :=
   n0 = 10*LL^2,
   d1 = 3*0.3/LL,
   d2 = 3*0.3/LL,
-  c1 = 10*LL^d,
+  c1 = 100/9*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
