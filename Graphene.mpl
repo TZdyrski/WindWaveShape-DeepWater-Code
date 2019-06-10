@@ -1180,10 +1180,10 @@ nondim_vals :=
   d = 2,
   epsilon_var = 0.1,
   T0 = 1.4*LL,
-  n0 = 3.0*LL^2,
-  d1 = 1/LL,
-  d2 = 1/LL,
-  c1 = 30*LL^d,
+  n0 = 10*LL^2,
+  d1 = 0.3/LL,
+  d2 = 0.3/LL,
+  c1 = 10*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
