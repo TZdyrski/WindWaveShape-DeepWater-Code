@@ -1172,20 +1172,24 @@ kappa__norm := 1*epsilon_var^(1/2+q-sigma_Q_order):
 #   -nondim parameters (including c1) are independent of l__ref
 #   -dimenional quantities *do* vary with l__ref
 #   -l__ref changes are dangerous b/c dimensional variables can be made unrealistic
-#   -we use this method for epsilon
+#   -we use this method for epsilon (except for T0, where we use method 1 for both epsilon and l_ref)
 
 # Define values of independent variables we can choose
 nondim_vals :=
 {
   d = 2,
   epsilon_var = 0.1,
-  T0 = 1.4*LL,
+  T0 = 60*Unit(`K`)*k__B/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
   n0 = 10*LL^2,
   d1 = 3*0.3/LL,
   d2 = 3*0.3/LL,
   c1 = 100/9*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
+map(x->lhs(x)=eval['recurse'](rhs(x), %),%): # evaluate nested definitions
+eval(%, physical_units):
+eval(%, nondim_orders): # Apply nondim_orders before deltas
+combine(%, 'units'):
 
 # In the manuscript, when enumerating the system's free parameters, we neglect
 # l__ref and epsilon_var; that's because these are simply artifacts of working
