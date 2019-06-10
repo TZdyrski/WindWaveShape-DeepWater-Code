@@ -567,7 +567,7 @@ local Latex := proc(eq::equation)
 end proc:
 
 ## Specify factors of epsilon (see writeup for meaning of m, p, q, etc)
-nondim_orders := {m=1,p=0,q=0,sigma_Q_order=0,eta_order=0,zeta_order=0}:
+nondim_orders := {m=1,p=0,q=0,sigma_Q_order=1,eta_order=1/2,zeta_order=1/2}:
 
 ## Adiabatic or isothermal conditions
 adiabatic := false:
@@ -1160,7 +1160,7 @@ LL:=0.3:
 # order-unity since it doesn't appear on its own: instead, AA must be
 # order-unity, and we're absorbing AA/di normalization to ensure AA is
 # order-unity
-kappa__norm := 1*epsilon_var^(1/2+q-sigma_Q_order):
+kappa__norm := 3*epsilon_var^(1/2+q-sigma_Q_order):
 
 ## Note: when choosing params, we have two approaches:
 # 1) set dimensional parmeters (eg T0=100K,d1=3um,etc)
@@ -1181,9 +1181,9 @@ nondim_vals :=
   epsilon_var = 0.1,
   T0 = 1.4*LL,
   n0 = 10*LL^2,
-  d1 = 0.3/LL,
-  d2 = 0.3/LL,
-  c1 = 10*LL^d,
+  d1 = 3*0.3/LL,
+  d2 = 3*0.3/LL,
+  c1 = 2*10*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 
