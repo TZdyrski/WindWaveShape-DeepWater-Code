@@ -567,7 +567,7 @@ local Latex := proc(eq::equation)
 end proc:
 
 ## Specify factors of epsilon (see writeup for meaning of m, p, q, etc)
-nondim_orders := {m=1,p=0,q=0,sigma_Q_order=1/2,eta_order=0,zeta_order=0}:
+nondim_orders := {m=1,p=0,q=0,sigma_Q_order=0,eta_order=0,zeta_order=0}:
 
 ## Adiabatic or isothermal conditions
 adiabatic := false:
