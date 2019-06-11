@@ -1363,7 +1363,7 @@ dim_to_nondim := {
   char__entropy__div__dim = char__entropy0__dim/xi__dim*epsilon_var, # characteristic entropy density; order(partial_x s) = epsilon*order(partial)*order(s)
   char__entropy__div__int__dim = char__entropy__div__dim*xi__dim, # integral of characteristic entropy density
   graphene__specific__heat__mass__dim = graphene__specific__heat__ratio*T0__dim, # specific heat per unit mass; accurate T=0.3K-100K. Source: ln-ln interpolation from DOI:10.1103/PhysRevB.66.153408
-  graphene__specific__heat__area__dim = graphene__specific__heat__mass__dim*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2), # specific heat per unit area
+  graphene__specific__heat__area__dim = graphene__specific__heat__mass__dim*12.01*Unit(`g`/`mol`)*6.3e-9*Unit(`mol`/`cm`^2), # specific heat per unit area
   radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
   graphene__thermal__cond__dim = graphene__thermal__cond__ratio*(T0__dim/Unit(`K`))^(0.557), # out-of-plane thermal conductance; accurate T=30K-100K. Source: ln-ln interpolation from DOI:10.1063/1.3245315
   JoulePower__dim = K0__dim^2/sigma_Q__dim, # power density from Joule heating
@@ -1395,7 +1395,7 @@ physical_constants := {
   v__s__dim = 2e4*Unit(`m`/`s`), # acoustic phonon sound speed in graphene
   graphene__thermal__cond__ratio = 5.13e6*Unit(`W`/`m`^2/`K`), # out-of-plane thermal conductivity conversion ratio; accurate T=30K-100K. Source: ln-ln interpolation from DOI:10.1063/1.3245315
   graphene__emissivity = 0.01,
-  graphene__specific__heat__ratio = 1*Unit(`mJ`/`g`/`K`^2)*12.01 # specific heat ratio; accurate T=0.3K-100K. Source: ln-ln interpolation from DOI:10.1103/PhysRevB.66.153408
+  graphene__specific__heat__ratio = 1*Unit(`mJ`/`g`/`K`^2) # specific heat ratio; accurate T=0.3K-100K. Source: ln-ln interpolation from DOI:10.1103/PhysRevB.66.153408
 }:
 
 with(Units[Standard]):
