@@ -1180,9 +1180,9 @@ nondim_vals :=
   d = 2,
   epsilon_var = 0.1,
   T0 = 60*Unit(`K`)*k__B/hbar/v__F*l__ref/epsilon_var^(q/2-p/2+abs(m)/2+eta_order/2-sigma_Q_order/2),
-  n0 = 0.4*10*LL^2,
-  d1 = 10/9*0.5*3*0.3/LL,
-  d2 = 10/9*0.5*3*0.3/LL,
+  n0 = 4*LL^2,
+  d1 = 0.5/LL,
+  d2 = 0.5/LL,
   c1 = 4*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
