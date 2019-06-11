@@ -1147,9 +1147,9 @@ sol := eval(sol, eval(coefficients, nondim_orders)):
 physical_units := {
   l__ref = LL*1e-7*Unit(`m`), # reference length 100 nm = 1e-7 m
   v__F = 1e6*Unit(`m`/`s`), # Fermi velocity 1e8 m / s
-  k__B = 1.38e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
-  hbar = 1.055e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
-  ee = 1.602e-19*Unit(`C`) # Elementary charge 1.602e-19 C
+  k__B = 1.38064852e-23*Unit(`kg`*`m`^2/`s`^2/`K`), # Boltzmann constant 1.4e-19 kg m^2 / s^2 / K
+  hbar = 1.0545718e-34*Unit(`kg`*`m`^2/`s`), # Planck's constant 1.055e-34 kg m^2 / s
+  ee = 1.60217662e-19*Unit(`C`) # Elementary charge 1.602e-19 C
 }:
 
 # Make choice of l__ref
