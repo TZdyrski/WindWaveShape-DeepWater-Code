@@ -1183,7 +1183,7 @@ nondim_vals :=
   n0 = 0.4*10*LL^2,
   d1 = 10/9*0.5*3*0.3/LL,
   d2 = 10/9*0.5*3*0.3/LL,
-  c1 = 0.5*100/9*LL^d,
+  c1 = 4*LL^d,
   kappa = kappa__norm # dielectric constant (normalized)
 }:
 map(x->lhs(x)=eval['recurse'](rhs(x), %),%): # evaluate nested definitions
