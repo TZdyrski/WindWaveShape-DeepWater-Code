@@ -1365,7 +1365,16 @@ dim_to_nondim := {
   t__radiat__dim = epsilon_var*T0__dim/T__radiat__rate__dim, # characteristic radiation temperature change time
   k__F = sqrt(Pi*n0__dim), # Fermi wavenumber
   t__phonon__dim = 8*hbar^2*v__F*v__s__dim^2*graphene__density/acoustic__def__pot^2/(k__B*T0__dim)/k__F, # electron-phonon momentum relaxation time; source: DOI:10.1103/PhysRevB.76.205423
-  xi__phonon__dim = t__phonon__dim*(v0__dim*u0__dim) # average distance needed for one electron to encounter one phonon
+  xi__phonon__dim = t__phonon__dim*(v0__dim*u0__dim), # average distance needed for one electron to encounter one phonon
+  n0__units = l__ref^(-d), # non-normalized units of n0
+  d1__units = l__ref, # non-normalized units of d1
+  d2__units = l__ref, # non-normalized units of d2
+  AA__units = hbar*v__F*l__ref^(d-1), # non-normalized units of AA
+  T0__units = 1/k__B*hbar*v__F/l__ref, # non-normalized units of T0
+  P0__units = hbar*v__F/l__ref^(d+1), # non-normalized units of P0
+  mu0__units = hbar*v__F/l__ref, # non-normalized units of mu0
+  sigma_Q__units = ee^2/hbar*l__ref^(2-d), # non-normalized units of sigma_Q
+  eta__units = hbar/l__ref^d # non-normalized units of eta
 }:
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), dim_to_nondim),%): # evaluate nested definitions
 dim_to_nondim := map(x->lhs(x)=eval['recurse'](rhs(x), nondim_vals),%): # Give nondimensional, order-1 results
