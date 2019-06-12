@@ -1367,7 +1367,9 @@ dim_to_nondim := {
   radiative__power__dim = 4*stefan__boltzmann*graphene__emissivity*epsilon_var*(T0__dim)^4, # approximation emissivity*stefan_boltzmann*(T0__dim^4-(T0__dim+epsilon*T0__dim)^4) = 4*emissivity*boltzmann*epsilon*T0__dim^4
   graphene__thermal__cond__dim = graphene__thermal__cond__ratio*(T0__dim/Unit(`K`))^(0.557), # out-of-plane thermal conductance; accurate T=30K-100K. Source: ln-ln interpolation from DOI:10.1063/1.3245315
   joule__power__dim = K0__dim^2/sigma_Q__dim, # power density from Joule heating
-  TJoule__dim = joule__power__dim/graphene__thermal__cond__dim, # Steady-state temperature increment from Joule heating
+  TJoule__dim = joule__power__dim/graphene__thermal__cond__dim, # Steady-state temperature increment from Joule heating (only if on substrate, ie kappa<>1)
+  T__Joule__rate__dim = joule__power__dim/graphene__specific__heat__area__dim, # temperature change rate from radiation
+  t__Joule__dim = epsilon_var*T0__dim/T__Joule__rate__dim, # characteristic radiation temperature change time
   T__radiat__rate__dim = radiative__power__dim/graphene__specific__heat__area__dim, # temperature change rate from radiation
   t__radiat__dim = epsilon_var*T0__dim/T__radiat__rate__dim, # characteristic radiation temperature change time
   k__F = sqrt(Pi*n0__dim), # Fermi wavenumber
