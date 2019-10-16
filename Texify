@@ -1,0 +1,27 @@
+#!/bin/bash
+
+set -e
+
+cd "CompileLatex"
+
+echo "" > texoutput
+
+echo "\\documentclass{standalone}" >> texoutput
+echo "\\usepackage{amsmath}" >> texoutput
+echo "\\renewenvironment{gather*}{$\gathered}{\endgathered$}" >> texoutput
+ 
+
+
+echo "\\begin{document}" >> texoutput
+#echo "\\[" >> texoutput
+#echo "$" >> texoutput
+echo "\\begin{gather*}" >> texoutput
+cat -- "$@" >> texoutput
+#echo "\\]" >> texoutput
+#echo "$" >> texoutput
+echo "\\end{gather*}" >> texoutput
+echo "\\end{document}" >> texoutput
+
+pdflatex texoutput
+
+mupdf texoutput.pdf
