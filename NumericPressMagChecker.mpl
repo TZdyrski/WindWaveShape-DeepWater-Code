@@ -85,12 +85,31 @@ c0 := sqrt(g*h); # unforced phase speed
 # law of the wall height conversion from lambda/2 to z
 Z := ln(z*lambda^(4.5)/(1200*H^(3.5)))/ln(lambda^(5.5)/(2400*H^(3.5)));
 
-S__lambda__on__2 := 0.17: # Jeffreys sheltering coefficient from Donelan 1999
-`S_(lambda/2)` = S__lambda__on__2;
-
 Pk__on__rhoW__g := 0.25*epsilon: # Pressure magnitude
 `Pk/(rho_w*g)` = Pk__on__rhoW__g;
 
+# Shape constant
+s := int(diff(sech(x/2)^2,x)^2,x=-infinity..infinity)/int((sech(x/2)^2)^2,x=-infinity..infinity);
+
+#S__lambda__on__2 := 0.17: # Jeffreys sheltering coefficient from Donelan 1999
+
+# Jeffreys sheltering coefficient from Donelan 2006
+b := 4.91:
+q := 3.98:
+if s*Pk__on__rhoW__g < b*rhoAonrhoW then
+        print(`Non-separated`):
+        print(cat(`s*Pk/(rho_w g) = `,s*Pk__on__rhoW__g,`< b*rho_a/rho_w = `,b*rhoAonrhoW)):
+
+        S__lambda__on__2 := ak*b:
+        `S_(lambda/2)` = S__lambda__on__2;
+else:
+        print(`Separated`):
+        print(cat(`s*Pk/(rho_w g) = `,s*Pk__on__rhoW__g,`> b*rho_a/rho_w = `,b*rhoAonrhoW)):
+
+        S__lambda__on__2 := ak*(b-q): # Jeffreys sheltering coefficient from Donelan 2006
+        `S_(lambda/2)` = S__lambda__on__2;
+end if:
+
 # Calculate wind speed
-Uonz := c0*Z*(1+sqrt(Pk__on__rhoW__g*sin(psiP)/rhoAonrhoW/S__lambda__on__2)):
+Uonz := c0*Z*(1+sqrt(s*Pk__on__rhoW__g*sin(psiP)/rhoAonrhoW/S__lambda__on__2)):
 cat(`U_`,z) = Uonz;
