@@ -59,124 +59,38 @@ restart:
 
 print(`Shallow Water`):
 
-print(`Sample Field Data`):
+print(`Jeffreys Forcing: Donelan 1999 Parameterization`):
+
+print(`Parameters from Numerics`):
 epsilon := 0.1; # a/h
-mu := epsilon; # (kh)^2
+mu := 6*epsilon; # (kh)^2
 
 rhoAonrhoW := 1.225*10^(-3):
 psiP := Pi/2:
 
-'rhoAonrhoW*csc(psiP)' = evalf(rhoAonrhoW*csc(psiP));
+lambda := 20; # wavelength in meters
+z := lambda/2; # wind speed measurement height in meters
 
-h := 10; # depth in meters
-
-z := 10: # wind speed measurement height in meters
-
+k := 2*Pi/lambda: # wavenumber in meters^(-1)
 kh := sqrt(mu): # kh
-k := kh/h: # wavenumber in meters^(-1)
-lambda := 2*Pi/k: # wavelength in meters
+h := kh/k; # depth in meters
 
 a := epsilon*h: # amplitude in meters
 ak := epsilon*sqrt(mu): # ak
-H := 2*a: # wave height in meters
+H := 2*a; # wave height in meters
 
 g := 9.8: # acceleration due to gravity in meter per second^2
-c0 := sqrt(g/k*tanh(kh)): # unforced phase speed
+c0 := sqrt(g*h); # unforced phase speed
 
-# Calculate uLambdaOn2 and y separately
-z0 := H*1200*(H/lambda)^(4.5): # roughness length in meters
-uLambdaOn2 := Uonz*ln(lambda/2/z0)/ln(z/z0): # wind speed measured at z=lambda/2
-y := ak*(uLambdaOn2/c0-1)^2:
+# law of the wall height conversion from lambda/2 to z
+Z := ln(z*lambda^(4.5)/(1200*H^(3.5)))/ln(lambda^(5.5)/(2400*H^(3.5)));
 
-# Calculate y all at once
-y := ak*(Uonz/c0*(ln(2400)+5.5*ln(epsilon*sqrt(mu)/Pi))/(ln(1200)+4.5*ln(epsilon*sqrt(mu)/Pi)+ln(H/z))-1)^2:
-'y' = evalf(%);
+S__lambda__on__2 := 0.17: # Jeffreys sheltering coefficient from Donelan 1999
+`S_(lambda/2)` = S__lambda__on__2;
 
-b := 4.91:
-q := 3.98:
+Pk__on__rhoW__g := 0.25*epsilon: # Pressure magnitude
+`Pk/(rho_w*g)` = Pk__on__rhoW__g;
 
-solve(y-1=0,Uonz):
-op(select(x -> type(x,positive),{%})):
-print(cat(`For U_`,z,`<`,%,`:`)):
-
-P := rhoAonrhoW*csc(psiP)*y*(b-q*G):
-eval(%,G=0):
-eval(%, Uonz=1/UonzInv):
-convert(MultiSeries:-series(%,UonzInv=0,1),polynom):
-eval(%, UonzInv=1/Uonz):
-'P' = evalf(%);
-
-Uonz := 50: # U_z wind speed in meter per second
+# Calculate wind speed
+Uonz := c0*Z*(1+sqrt(Pk__on__rhoW__g*sin(psiP)/rhoAonrhoW/S__lambda__on__2)):
 cat(`U_`,z) = Uonz;
-y := eval(y, 'Uonz'=Uonz):
-
-G := Heaviside(y-1):
-
-P := rhoAonrhoW*csc(psiP)*y*(b-q*G):
-'P' = evalf(%);
-'P' = 'epsilon'^(evalf(ln(P)/ln(epsilon)));
-
-restart:
-
-print(`Feddersen & Veron Values`):
-# Location I values
-kh := 1.2:
-epsilon := 0.14: # a/h
-h := 0.37: # depth in meters
-
-# Location II values
-#kh := 0.85:
-#epsilon := 0.25: # a/h
-#h := 0.23: # depth in meters
-
-rhoAonrhoW := 1.225*10^(-3):
-psiP := Pi/2:
-
-'rhoAonrhoW*csc(psiP)' = evalf(rhoAonrhoW*csc(psiP));
-
-
-z := 0.3: # wind speed measurement height in meters
-
-k := kh/h: # wavenumber in meters^(-1)
-lambda := 2*Pi/k: # wavelength in meters
-mu := kh^2:
-
-a := epsilon*h: # amplitude in meters
-ak := epsilon*sqrt(mu): # ak
-H := 2*a: # wave height in meters
-
-g := 9.8: # acceleration due to gravity in meter per second^2
-c0 := sqrt(g/k*tanh(kh)): # unforced phase speed
-
-# Calculate uLambdaOn2 and y separately
-z0 := H*1200*(H/lambda)^(4.5): # roughness length in meters
-uLambdaOn2 := Uonz*ln(lambda/2/z0)/ln(z/z0): # wind speed measured at z=lambda/2
-y := ak*(uLambdaOn2/c0-1)^2:
-
-# Calculate y all at once
-y := ak*(Uonz/c0*(ln(2400)+5.5*ln(epsilon*sqrt(mu)/Pi))/(ln(1200)+4.5*ln(epsilon*sqrt(mu)/Pi)+ln(H/z))-1)^2:
-'y' = evalf(%);
-
-b := 4.91:
-q := 3.98:
-
-solve(y-1=0,Uonz):
-op(select(x -> type(x,positive),{%})):
-print(cat(`For U_`,z,`>`,%,`:`)):
-
-P := rhoAonrhoW*csc(psiP)*y*G:
-eval(%, G=b-q):
-eval(%, Uonz=1/UonzInv):
-convert(MultiSeries:-series(%,UonzInv=0,1),polynom):
-eval(%, UonzInv=1/Uonz):
-'P' = evalf(%);
-
-Uonz := 8: # U_z wind speed in meter per second
-cat(`U_`,z) = Uonz;
-y := eval(y, 'Uonz'=Uonz):
-
-G := b-q*Heaviside(y-1):
-
-P := rhoAonrhoW*csc(psiP)*y*G:
-'P' = evalf(%);
-'P' = 'epsilon'^(evalf(ln(P)/ln(epsilon)));
