@@ -59,8 +59,6 @@ restart:
 
 print(`Shallow Water`):
 
-print(`Jeffreys Forcing: Donelan 1999 Parameterization`):
-
 print(`Parameters from Numerics`):
 epsilon := 0.1; # a/h
 mu := 6*epsilon; # (kh)^2
@@ -91,8 +89,14 @@ Pk__on__rhoW__g := 0.25*epsilon: # Pressure magnitude
 # Shape constant
 s := int(diff(sech(x/2)^2,x)^2,x=-infinity..infinity)/int((sech(x/2)^2)^2,x=-infinity..infinity);
 
-#S__lambda__on__2 := 0.17: # Jeffreys sheltering coefficient from Donelan 1999
+print(`Jeffreys Forcing: Donelan 1999 Parameterization`):
+S__lambda__on__2 := 0.17; # Jeffreys sheltering coefficient from Donelan 1999
 
+# Calculate wind speed
+Uonz := c0*Z*(1+sqrt(s*Pk__on__rhoW__g*sin(psiP)/rhoAonrhoW/S__lambda__on__2)):
+cat(`U_`,z) = Uonz;
+
+print(`Jeffreys Forcing: Donelan 1999 Parameterization`):
 # Jeffreys sheltering coefficient from Donelan 2006
 b := 4.91:
 q := 3.98:
