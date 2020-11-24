@@ -831,12 +831,12 @@ coefficients_iso := eval(%, K0 = (d+1)/d*Heaviside(-m)):
 # Apply Dirac m=1 to G's sigma_Q terms
 eval(coefficients_iso[5], sigma_Q=0):
 coefficients_iso[5]-%:
-temp := eval(%, m=1):
+sigma_q_terms := eval(%, m=1):
 
 # Apply Fermi m=-1 to G's eta/zeta (ie, all other) terms
 eval(coefficients_iso[5], sigma_Q=0):
 eval(%, m=-1):
-% + temp:
+% + sigma_q_terms:
 coefficients_iso := [op(1..4,coefficients_iso), %]:
 
 coefficients_iso := eval(coefficients_iso, m=-1): # Apply Fermi m=-1 to all other coefficients
